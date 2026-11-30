@@ -18,6 +18,8 @@ Import `QEC.Stabilizer.Codes.HyperbolicColor`. The namespace of an instance is
 - `C5376a`: `8.8.8 △(4,4,4)₂₇₁`, side 2; quoted `[[5376, 340, 18–20]]`; `d = 20`.
 - `C2048`: `8.8.8 △(4,4,4)₅₈`, side 4; quoted `[[2048, 36, 20–24]]`; `d = 24`.
 - `C5376b`: `8.8.8 △(4,4,4)₉₆`, side 4; quoted `[[5376, 88, 26–28]]`; `d = 28`.
+- `C6912`: `12.12.12 △(6,6,6)₄₄₅`, side 4; quoted `[[6912, 220, 20–24]]`;
+  `d = 24`.
 
 Each has
 
@@ -71,7 +73,10 @@ scripts/hypcolor/guard.sh env LEAN_NUM_THREADS=1 \
   lake build QEC.Stabilizer.Codes.HyperbolicColor.C1344.Code
 ```
 
-Build times on a laptop: 10 s (`C1344`) to 100 s (`C5376b`).
+Build times on a laptop: 10 s (`C1344`) to 100 s (`C5376b`). `C6912` has many
+more cycles to check (4272 per color); it is generated with a final argument
+`split`, which puts the checks of each color in a file of its own
+(`Color0.lean`, `Color2.lean`, about 160 s each).
 
 ## What the certificate does not cover
 

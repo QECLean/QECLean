@@ -6,6 +6,7 @@ public import QEC.Stabilizer.Codes.HyperbolicColor.C2048.Code
 public import QEC.Stabilizer.Codes.HyperbolicColor.C2688.Code
 public import QEC.Stabilizer.Codes.HyperbolicColor.C5376a.Code
 public import QEC.Stabilizer.Codes.HyperbolicColor.C5376b.Code
+public import QEC.Stabilizer.Codes.HyperbolicColor.C6912.Code
 
 /-!
 # Semi-hyperbolic color codes
