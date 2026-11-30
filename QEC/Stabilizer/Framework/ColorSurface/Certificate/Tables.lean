@@ -125,6 +125,12 @@ theorem testBit_xorBelow {n : ℕ} (hn : n ≤ 2 ^ 32) (g : ℕ → ℕ) (j : �
   simp only [Finset.mem_filter, Finset.mem_Ico, Finset.mem_range]
   omega
 
+/-- A number assembled from 256-bit pieces, least significant first. Large
+tables are written this way to respect the line limit. -/
+def packChunks : List ℕ → ℕ
+  | [] => 0
+  | c :: cs => Nat.lor c (Nat.shiftLeft (packChunks cs) 256)
+
 /-! ## Tables -/
 
 /-- A colored triangulation as tables on natural numbers, with a certificate

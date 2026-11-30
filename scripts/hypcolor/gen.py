@@ -1,20 +1,29 @@
 """Generate the kernel-checked certificate of a semi-hyperbolic color code.
 
-    python3 scripts/hypcolor/gen.py SPEC L NAME [--colors c1,c2]
+    python3 scripts/hypcolor/gen.py SPEC L NAME OUT.lean [c1,c2]
 
-SPEC and L are a tiling spec and a side length as in tools/hypdist/codes.txt;
-NAME is the Lean namespace / file stem. The construction of the tiling is
-imported from tools/hypdist (HYPDIST environment variable, default: the
-untracked directory of the main checkout); everything written to the Lean file
-is re-checked by the kernel, so none of this script is trusted.
+SPEC and L are a tiling spec and a side length as in tools/hypdist/codes.txt,
+NAME is the Lean namespace, and c1,c2 are the two colors whose restrictions
+are searched (default 0,1). The construction of the tiling is imported from
+tools/hypdist (HYPDIST environment variable; default: the untracked directory
+of the main checkout). Nothing computed here is trusted: every table written
+to the Lean file is re-checked by the kernel. `simulate` mirrors the Lean
+checks so that a bad certificate is caught here rather than by a slow build.
 """
-import os, sys
+import heapq
+import os
+import sys
 from collections import deque
 
 HYPDIST = os.environ.get("HYPDIST", "/Users/stavanjain/Code/QECLean/tools/hypdist")
 sys.path.insert(0, HYPDIST)
 from hyp import Code  # noqa: E402
 from tilings import tiling  # noqa: E402
+from witness import string_logical, left_action, syndrome_zero  # noqa: E402
+
+
+def bits(m):
+    return max(1, int(m).bit_length())
 
 
 def pack(values, width):
@@ -25,36 +34,52 @@ def pack(values, width):
     return x
 
 
-def bits(m):
-    return max(1, int(m).bit_length())
-
-
 class Gen:
     def __init__(self, spec, L):
         self.spec, self.L = spec, L
         self.code = code = Code(tiling(spec), L)
-        self.n, self.nv = code.n, code.nv
-        self.defs = []  # (name, lean term)
+        self.n, self.nv, self.per = code.n, code.nv, code.per
+        self.out = []
+
+    # ---------------------------------------------------------- Lean output
+    def emit(self, s=""):
+        for line in s.split("\n"):
+            self.out.append(line.rstrip())
 
     def table(self, name, values, width=None):
+        """Emit a packed table; return the Lean lookup `fun i => ...` body."""
         width = width or bits(max(values) if values else 0)
-        self.defs.append((name + "Tab", "0x%x" % pack(values, width)))
+        x = pack(values, width)
+        chunks = []
+        while x:
+            chunks.append(x & ((1 << 256) - 1))
+            x >>= 256
+        self.emit("/-- Packed table `%s`: %d entries of %d bits. -/" % (name, len(values), width))
+        self.emit("def %s : ℕ := packChunks [" % name)
+        for i, ch in enumerate(chunks):
+            self.emit("    0x%x%s" % (ch, "," if i + 1 < len(chunks) else ""))
+        self.emit("  ]")
+        self.emit()
         return width
 
-    # -- the triangulation and its link certificate
+    @staticmethod
+    def look(name, width, index):
+        mask = str((1 << width) - 1) if width <= 32 else "(Nat.sub (Nat.pow 2 %d) 1)" % width
+        return "\n    Nat.land (Nat.shiftRight %s (Nat.mul %d (%s)))\n      %s" % (name, width, index, mask)
+
+    # ------------------------------------------- triangulation and symmetry
     def base(self):
         code, n, nv = self.code, self.n, self.nv
         wq, wv = bits(n - 1), bits(nv - 1)
         self.wq, self.wv = wq, wv
-        self.table("nb", [code.nb[q][c] for q in range(n) for c in range(3)], wq)
-        self.table("vtx", [code.tri[q][c] for q in range(n) for c in range(3)], wv)
-        self.table("col", code.vcol, 2)
+        self.table("nbTab", [code.nb[q][c] for q in range(n) for c in range(3)], wq)
+        self.table("vtxTab", [code.tri[q][c] for q in range(n) for c in range(3)], wv)
+        self.table("colTab", code.vcol, 2)
         rep = [None] * nv
         for q in range(n):
             for c in range(3):
-                f = code.tri[q][c]
-                if rep[f] is None:
-                    rep[f] = q
+                if rep[code.tri[q][c]] is None:
+                    rep[code.tri[q][c]] = q
         lrank = [[0] * 3 for _ in range(n)]
         for f in range(nv):
             c = code.vcol[f]
@@ -63,38 +88,364 @@ class Gen:
             while dq:
                 q = dq.popleft()
                 for a in range(3):
-                    if a != c:
-                        q2 = code.nb[q][a]
-                        if q2 not in dist:
-                            dist[q2] = dist[q] + 1
-                            dq.append(q2)
+                    if a != c and code.nb[q][a] not in dist:
+                        dist[code.nb[q][a]] = dist[q] + 1
+                        dq.append(code.nb[q][a])
             for q, d in dist.items():
                 lrank[q][c] = d
-        self.wr = self.table("lrank", [lrank[q][c] for q in range(n) for c in range(3)])
-        self.table("lrep", rep, wq)
+        wr = self.table("lrankTab", [lrank[q][c] for q in range(n) for c in range(3)])
+        self.table("lrepTab", rep, wq)
+        self.emit("/-- The triangulation. -/")
+        self.emit("def tables : Tables where")
+        self.emit("  n := %d" % n)
+        self.emit("  nv := %d" % nv)
+        self.emit("  nb := fun c q => " + self.look("nbTab", wq, "Nat.add (Nat.mul 3 q) c"))
+        self.emit("  vtx := fun c q => " + self.look("vtxTab", wv, "Nat.add (Nat.mul 3 q) c"))
+        self.emit("  col := fun f => " + self.look("colTab", 2, "f"))
+        self.emit("  lrep := fun f => " + self.look("lrepTab", wq, "f"))
+        self.emit("  lrank := fun c q => " + self.look("lrankTab", wr, "Nat.add (Nat.mul 3 q) c"))
+        self.emit()
 
-    def lean_base(self, ns):
-        out = []
-        out.append("/-- The tables of the triangulation. -/")
-        out.append("def tables : Tables where")
-        out.append("  n := %d" % self.n)
-        out.append("  nv := %d" % self.nv)
-        out.append("  nb := fun c q => Nat.land (Nat.shiftRight nbTab (Nat.mul %d (Nat.add (Nat.mul 3 q) c))) %d" % (self.wq, (1 << self.wq) - 1))
-        out.append("  vtx := fun c q => Nat.land (Nat.shiftRight vtxTab (Nat.mul %d (Nat.add (Nat.mul 3 q) c))) %d" % (self.wv, (1 << self.wv) - 1))
-        out.append("  col := fun f => Nat.land (Nat.shiftRight colTab (Nat.mul 2 f)) 3")
-        out.append("  lrep := fun f => Nat.land (Nat.shiftRight lrepTab (Nat.mul %d f)) %d" % (self.wq, (1 << self.wq) - 1))
-        out.append("  lrank := fun c q => Nat.land (Nat.shiftRight lrankTab (Nat.mul %d (Nat.add (Nat.mul 3 q) c))) %d" % (self.wr, (1 << self.wr) - 1))
-        return out
+    def sym(self):
+        code, n, per = self.code, self.n, self.per
+        tab = code.tab
+        N = len(tab)
+        auts = []
+        for x in range(3):
+            img = {0: tab[0][x]}
+            dq = deque([0])
+            while dq:
+                g = dq.popleft()
+                for y in range(3):
+                    if tab[g][y] not in img:
+                        img[tab[g][y]] = tab[img[g]][y]
+                        dq.append(tab[g][y])
+            auts.append([img[g] for g in range(N)])
+        wl = [None] * N
+        wl[0] = 0
+        dq = deque([0])
+        while dq:
+            g = dq.popleft()
+            for y in range(3):
+                if wl[tab[g][y]] is None:
+                    wl[tab[g][y]] = wl[g] + 1
+                    dq.append(tab[g][y])
+        self.aut = [[auts[x][q // per] * per + q % per for q in range(n)] for x in range(3)]
+        self.arank = [wl[q // per] for q in range(n)]
+        for q in range(n):
+            assert q < per or any(self.arank[self.aut[x][q]] < self.arank[q] for x in range(3))
+            for x in range(3):
+                assert self.aut[x][self.aut[x][q]] == q
+                for c in range(3):
+                    assert self.aut[x][code.nb[q][c]] == code.nb[self.aut[x][q]][c]
+        self.table("autTab", [self.aut[x][q] for q in range(n) for x in range(3)], self.wq)
+        wa = self.table("arankTab", self.arank)
+        self.emit("/-- Three automorphisms and the orbit certificate. -/")
+        self.emit("def sym : SymTables where")
+        self.emit("  aut := fun g q => " + self.look("autTab", self.wq, "Nat.add (Nat.mul 3 q) g"))
+        self.emit("  per := %d" % per)
+        self.emit("  arank := fun q => " + self.look("arankTab", wa, "q"))
+        self.emit()
+
+    # ------------------------------------------------------------ one color
+    def color(self, c, lim, sys_):
+        code, n, nv, per = self.code, self.n, self.nv, self.per
+        a, b = [x for x in range(3) if x != c]
+        darts = [q for q in range(n) if q < code.nb[q][c]]
+        key = lambda q: (code.tri[q][a], code.tri[q][b])
+        darts.sort(key=key)
+        ne = len(darts)
+        assert all(key(darts[i]) < key(darts[i + 1]) for i in range(ne - 1)), "parallel edges"
+        num = [0] * n
+        for e, q in enumerate(darts):
+            num[q] = e
+            num[code.nb[q][c]] = e
+        left = [code.tri[q][a] for q in darts]
+        right = [code.tri[q][b] for q in darts]
+        fL = [code.tri[q][c] for q in darts]
+        fR = [code.tri[code.nb[q][c]][c] for q in darts]
+        adj = [[] for _ in range(nv)]
+        for e in range(ne):
+            adj[left[e]].append((e, right[e]))
+            adj[right[e]].append((e, left[e]))
+        dmax = max(len(x) for x in adj)
+        # tree
+        up, depth, seen = [0] * nv, [0] * nv, [False] * nv
+        kind, wit = [None] * ne, [0] * ne
+        for r in range(nv):
+            if seen[r] or not adj[r]:
+                continue
+            seen[r] = True
+            dq = deque([r])
+            while dq:
+                u = dq.popleft()
+                for e, v in adj[u]:
+                    if not seen[v]:
+                        seen[v] = True
+                        up[v], depth[v] = e + 1, depth[u] + 1
+                        kind[e], wit[e] = 1, v
+                        dq.append(v)
+        # cotree
+        fadj = [[] for _ in range(nv)]
+        fedges = [[] for _ in range(nv)]
+        for e in range(ne):
+            if fL[e] != fR[e]:
+                fedges[fL[e]].append(e)
+                fedges[fR[e]].append(e)
+                if kind[e] is None:
+                    fadj[fL[e]].append((e, fR[e]))
+                    fadj[fR[e]].append((e, fL[e]))
+        par, pos, fseen, order = [0] * nv, [0] * nv, [False] * nv, []
+        for r in range(nv):
+            if fseen[r] or code.vcol[r] != c:
+                continue
+            fseen[r] = True
+            dq = deque([r])
+            while dq:
+                f = dq.popleft()
+                for e, g in fadj[f]:
+                    if not fseen[g]:
+                        fseen[g] = True
+                        par[g], pos[g] = e + 1, pos[f] + 1
+                        kind[e], wit[e] = 0, g
+                        order.append(g)
+                        dq.append(g)
+        sig, lo = [0] * ne, []
+        for e in range(ne):
+            if kind[e] is None:
+                kind[e], wit[e] = 2, len(lo)
+                sig[e] = 1 << len(lo)
+                lo.append(e)
+        w = max(1, len(lo))
+        for f in reversed(order):
+            e0 = par[f] - 1
+            s = 0
+            for e in fedges[f]:
+                if e != e0:
+                    s ^= sig[e]
+            sig[e0] = s
+        for f in range(nv):
+            s = 0
+            for e in fedges[f]:
+                s ^= sig[e]
+            assert s == 0, "signature is not a cocycle"
+        # potentials
+        cap = lim + 2
+        d0s, d1s, pres = [], [], []
+        for q0 in range(per):
+            s = left[num[q0]]
+            d0, pre = [None] * nv, [0] * nv
+            d0[s] = 0
+            dq = deque([s])
+            while dq:
+                u = dq.popleft()
+                for e, v in adj[u]:
+                    if d0[v] is None:
+                        d0[v], pre[v] = d0[u] + 1, pre[u] ^ sig[e]
+                        dq.append(v)
+            INF = 10 ** 9
+            d1 = [INF] * nv
+            heap = []
+            for e in range(ne):
+                u, v = left[e], right[e]
+                if d0[u] is None:
+                    continue
+                if pre[u] ^ sig[e] != pre[v]:
+                    for x, y in ((u, v), (v, u)):
+                        if d0[y] + 1 < d1[x]:
+                            d1[x] = d0[y] + 1
+                            heapq.heappush(heap, (d1[x], x))
+            while heap:
+                d, u = heapq.heappop(heap)
+                if d > d1[u]:
+                    continue
+                for e, v in adj[u]:
+                    if pre[u] ^ sig[e] == pre[v] and d + 1 < d1[v]:
+                        d1[v] = d + 1
+                        heapq.heappush(heap, (d + 1, v))
+            d0s.append([cap if x is None else min(x, cap) for x in d0])
+            d1s.append([min(x, cap) for x in d1])
+            pres.append(pre)
+        K = dict(c=c, a=a, b=b, ne=ne, num=num, dart=darts, sig=sig, w=w, par=par, pos=pos, up=up,
+                 depth=depth, kind=kind, wit=wit, lo=lo, adj=adj, lim=lim, sys=sys_, d0=d0s, d1=d1s,
+                 pre=pres, left=left, right=right, fL=fL, fR=fR, dmax=dmax)
+        self.simulate(K)
+        # Lean
+        t = "c%d" % c
+        we = bits(ne - 1)
+        wnum = self.table(t + "numTab", num, we)
+        self.table(t + "dartTab", darts, self.wq)
+        self.table(t + "sigTab", sig, w)
+        wpar = self.table(t + "parTab", par)
+        wpos = self.table(t + "posTab", pos)
+        wup = self.table(t + "upTab", up)
+        wdep = self.table(t + "depthTab", depth)
+        self.table(t + "kindTab", kind, 2)
+        wwit = self.table(t + "witTab", wit)
+        self.table(t + "loTab", lo if lo else [0], we)
+        rec = 1 + we + self.wv
+        recs = []
+        for v in range(nv):
+            for i in range(dmax):
+                if i < len(adj[v]):
+                    e, u = adj[v][i]
+                    recs.append(1 | (e << 1) | (u << (1 + we)))
+                else:
+                    recs.append(0)
+        self.table(t + "adjTab", recs, rec)
+        wd = bits(cap)
+        self.table(t + "d0Tab", [x for row in d0s for x in row], wd)
+        self.table(t + "d1Tab", [x for row in d1s for x in row], wd)
+        self.table(t + "preTab", [x for row in pres for x in row], w)
+        self.emit("/-- The certificate for the color %d. -/" % c)
+        self.emit("def color%d : ColorTables where" % c)
+        self.emit("  c := %d" % c)
+        self.emit("  a := %d" % a)
+        self.emit("  b := %d" % b)
+        self.emit("  ne := %d" % ne)
+        self.emit("  num := fun q => " + self.look(t + "numTab", wnum, "q"))
+        self.emit("  dart := fun e => " + self.look(t + "dartTab", self.wq, "e"))
+        self.emit("  sig := fun e => " + self.look(t + "sigTab", w, "e"))
+        self.emit("  w := %d" % w)
+        self.emit("  par := fun f => " + self.look(t + "parTab", wpar, "f"))
+        self.emit("  pos := fun f => " + self.look(t + "posTab", wpos, "f"))
+        self.emit("  up := fun v => " + self.look(t + "upTab", wup, "v"))
+        self.emit("  depth := fun v => " + self.look(t + "depthTab", wdep, "v"))
+        self.emit("  kind := fun e => " + self.look(t + "kindTab", 2, "e"))
+        self.emit("  wit := fun e => " + self.look(t + "witTab", wwit, "e"))
+        self.emit("  loEdge := fun i => " + self.look(t + "loTab", we, "i"))
+        self.emit("  adj := unpackAdj %sadjTab %d %d %d" % (t, we, self.wv, dmax))
+        self.emit("  lim := %d" % lim)
+        self.emit("  sys := %d" % sys_)
+        idx = "Nat.add (Nat.mul %d q0) v" % nv
+        self.emit("  d0 := fun q0 v => " + self.look(t + "d0Tab", wd, idx))
+        self.emit("  d1 := fun q0 v => " + self.look(t + "d1Tab", wd, idx))
+        self.emit("  pre := fun q0 v => " + self.look(t + "preTab", w, idx))
+        self.emit()
+
+    # --------------------------------------- mirror of the Lean-side checks
+    def simulate(self, K):
+        code, nv, per = self.code, self.nv, self.per
+        ne, left, right, sig, adj = K["ne"], K["left"], K["right"], K["sig"], K["adj"]
+        lim, sys_ = K["lim"], K["sys"]
+        assert sys_ <= lim + 1 and lim < sys_ + 3, (lim, sys_)
+        nodes = closed = 0
+        for q0 in range(per):
+            d0, d1, pre = K["d0"][q0], K["d1"][q0], K["pre"][q0]
+            e0 = K["num"][q0]
+            s, v0 = left[e0], right[e0]
+            assert pre[s] == 0 and d0[s] == 0
+            for e in range(ne):
+                for u, v in ((left[e], right[e]), (right[e], left[e])):
+                    assert d0[u] <= d0[v] + 1
+                    assert d1[u] <= (d1[v] if pre[u] ^ sig[e] == pre[v] else d0[v]) + 1
+
+            def ok(acc):
+                labs = {}
+                lab = lambda f: labs.get(f, f)
+                for e in acc:
+                    la, lb = lab(K["fL"][e]), lab(K["fR"][e])
+                    if la != lb:
+                        for k in list(labs):
+                            if labs[k] == lb:
+                                labs[k] = la
+                    labs[K["fL"][e]] = la
+                    labs[K["fR"][e]] = la
+                els = [lab(K["fL"][e]) for e in acc]
+                ers = [lab(K["fR"][e]) for e in acc]
+                R = [r for r in dict.fromkeys(els) if els.count(r) % 2 == 1]
+                return sys_ <= len(acc) and els == ers and lim < len(acc) + len(R)
+
+            def dfs(b, v, sg, vis, acc):
+                nonlocal nodes, closed
+                nodes += 1
+                if b == 0:
+                    return True
+                for e, u in adj[v]:
+                    s2 = sg ^ sig[e]
+                    if u == s:
+                        if s2 != 0:
+                            closed += 1
+                            if not ok([e] + acc):
+                                print("  FAILING closed walk", [e] + acc)
+                                return False
+                    elif u in vis:
+                        continue
+                    elif b - 1 < (d1[u] if s2 == pre[u] else d0[u]):
+                        continue
+                    elif not dfs(b - 1, u, s2, vis | {u}, [e] + acc):
+                        return False
+                return True
+            assert dfs(lim - 1, v0, sig[e0], {v0}, [e0]), "search fails"
+        print("  color %d: ne=%d w=%d dmax=%d  dfs nodes %d, closed walks %d" % (
+            K["c"], ne, K["w"], K["dmax"], nodes, closed))
+
+    # -------------------------------------------------------------- witness
+    def witness(self, d):
+        code = self.code
+        xs = [string_logical(code, C) for C in range(3)]
+        C = min(range(3), key=lambda c: len(xs[c]))
+        x = xs[C]
+        assert len(x) == d and syndrome_zero(code, x)
+        z = None
+        for C2 in range(3):
+            if C2 == C:
+                continue
+            for h in range(len(code.tab)):
+                act = left_action(code, h)
+                cand = {act(q) for q in xs[C2]}
+                if len(x & cand) % 2:
+                    z = cand
+                    break
+            if z:
+                break
+        assert z and syndrome_zero(code, z)
+        for nm, s, doc in (("witnessX", x, "A logical operator of weight %d." % d),
+                           ("witnessZ", z, "A zero-syndrome chain meeting `witnessX` oddly.")):
+            self.emit("/-- %s -/" % doc)
+            self.emit("def %s : List ℕ := [" % nm)
+            vals = sorted(s)
+            for i in range(0, len(vals), 12):
+                self.emit("    " + ", ".join(map(str, vals[i:i + 12])) + ("," if i + 12 < len(vals) else ""))
+            self.emit("  ]")
+            self.emit()
+
+
+def main():
+    spec, L, name, path = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
+    colors = [int(x) for x in sys.argv[5].split(",")] if len(sys.argv) > 5 else [0, 1]
+    g = Gen(spec, L)
+    code = g.code
+    dres, dstr, sres, sshr = code.bounds()
+    print("%s L=%d: n=%d nv=%d b1=%d per=%d dres=%d dstring=%d R-systoles %s" % (
+        spec, L, code.n, code.nv, code.b1, code.per, dres, dstr, sres))
+    g.emit("module")
+    g.emit()
+    g.emit("public import QEC.Stabilizer.Framework.ColorSurface.Certificate.Instance")
+    g.emit()
+    g.emit("/-!")
+    g.emit("# Certificate data for the color code `%s`, side length %d" % (spec, L))
+    g.emit()
+    g.emit("Generated by `scripts/hypcolor/gen.py %s %d %s`; do not edit. The code has" % (spec, L, name))
+    g.emit("%d qubits; the tables certify the distance %d." % (code.n, dstr))
+    g.emit("-/")
+    g.emit()
+    g.emit("@[expose] public section")
+    g.emit()
+    g.emit("namespace Quantum.Stabilizer.HyperbolicColor.%s" % name)
+    g.emit()
+    g.emit("open ColorSurface")
+    g.emit()
+    g.base()
+    g.sym()
+    for c in colors:
+        g.color(c, dstr - 2, sres[c])
+    g.witness(dstr)
+    g.emit("end Quantum.Stabilizer.HyperbolicColor.%s" % name)
+    with open(path, "w") as f:
+        f.write("\n".join(g.out) + "\n")
+    print("wrote %s: %d lines" % (path, len(g.out)))
 
 
 if __name__ == "__main__":
-    spec, L, name = sys.argv[1], int(sys.argv[2]), sys.argv[3]
-    g = Gen(spec, L)
-    g.base()
-    print(g.n, g.nv)
-    with open(sys.argv[4], "w") as f:
-        f.write("import QEC.Stabilizer.Framework.ColorSurface.Certificate.Tables\n\nopen Quantum.Stabilizer.ColorSurface\n\nnamespace %s\n\n" % name)
-        for nm, val in g.defs:
-            f.write("def %s : ℕ := %s\n\n" % (nm, val))
-        f.write("\n".join(g.lean_base(name)) + "\n\n")
-        f.write("theorem tables_check : tables.check = true := by decide +kernel\n\nend %s\n" % name)
+    main()
