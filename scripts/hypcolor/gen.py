@@ -40,32 +40,72 @@ class Gen:
         self.code = code = Code(tiling(spec), L)
         self.n, self.nv, self.per = code.n, code.nv, code.per
         self.out = []
+        self.tabs = {}
 
     # ---------------------------------------------------------- Lean output
     def emit(self, s=""):
         for line in s.split("\n"):
             self.out.append(line.rstrip())
 
+    LEAF_BITS = 4096
+
     def table(self, name, values, width=None):
-        """Emit a packed table; return the Lean lookup `fun i => ...` body."""
+        """Emit a table as a function from block index to a block of entries.
+
+        The entries are packed into blocks of at most LEAF_BITS bits, one
+        definition per block, reached through a binary tree of definitions.
+        A lookup then only ever shifts one block: the kernel caches every
+        intermediate number, so shifting a whole table per lookup costs
+        (number of lookups) x (table size) of memory.
+        """
         width = width or bits(max(values) if values else 0)
-        x = pack(values, width)
-        chunks = []
-        while x:
-            chunks.append(x & ((1 << 256) - 1))
-            x >>= 256
-        self.emit("/-- Packed table `%s`: %d entries of %d bits. -/" % (name, len(values), width))
-        self.emit("def %s : ℕ := packChunks [" % name)
-        for i, ch in enumerate(chunks):
-            self.emit("    0x%x%s" % (ch, "," if i + 1 < len(chunks) else ""))
-        self.emit("  ]")
-        self.emit()
+        m = max(1, self.LEAF_BITS // width)
+        self.tabs[name] = (width, m)
+        blocks = [values[i:i + m] for i in range(0, max(1, len(values)), m)]
+        for j, blk in enumerate(blocks):
+            x = pack(blk, width)
+            chunks = []
+            while x:
+                chunks.append(x & ((1 << 256) - 1))
+                x >>= 256
+            self.emit("/-- Block %d of the table `%s` (%d-bit entries). -/" % (j, name, width))
+            if not chunks:
+                self.emit("def %s_L%d : ℕ := 0" % (name, j))
+            else:
+                self.emit("def %s_L%d : ℕ := packChunks [" % (name, j))
+                for i, ch in enumerate(chunks):
+                    self.emit("    0x%x%s" % (ch, "," if i + 1 < len(chunks) else ""))
+                self.emit("  ]")
+            self.emit()
+        counter = [0]
+
+        def build(lo, hi, top=False):
+            if hi - lo == 1:
+                if top:
+                    self.emit("/-- The blocks of the table `%s`. -/" % name)
+                    self.emit("def %s (_ : ℕ) : ℕ := %s_L%d" % (name, name, lo))
+                    self.emit()
+                return "%s_L%d" % (name, lo)
+            mid = (lo + hi) // 2
+            left, right = build(lo, mid), build(mid, hi)
+            if top:
+                nm = name
+                self.emit("/-- The blocks of the table `%s`. -/" % name)
+            else:
+                nm = "%s_N%d" % (name, counter[0])
+                counter[0] += 1
+                self.emit("/-- Blocks %d to %d of the table `%s`. -/" % (lo, hi - 1, name))
+            self.emit("def %s (k : ℕ) : ℕ := bif Nat.blt k %d then %s else %s" % (nm, mid, left, right))
+            self.emit()
+            return nm + " k"
+        build(0, len(blocks), top=True)
         return width
 
-    @staticmethod
-    def look(name, width, index):
+    def look(self, name, index):
+        width, m = self.tabs[name]
         mask = str((1 << width) - 1) if width <= 32 else "(Nat.sub (Nat.pow 2 %d) 1)" % width
-        return "\n    Nat.land (Nat.shiftRight %s (Nat.mul %d (%s)))\n      %s" % (name, width, index, mask)
+        return ("\n    Nat.land (Nat.shiftRight (%s (Nat.div (%s) %d))\n      (Nat.mul %d (Nat.mod (%s) %d)))\n      %s"
+                % (name, index, m, width, index, m, mask))
 
     # ------------------------------------------- triangulation and symmetry
     def base(self):
@@ -99,11 +139,11 @@ class Gen:
         self.emit("def tables : Tables where")
         self.emit("  n := %d" % n)
         self.emit("  nv := %d" % nv)
-        self.emit("  nb := fun c q => " + self.look("nbTab", wq, "Nat.add (Nat.mul 3 q) c"))
-        self.emit("  vtx := fun c q => " + self.look("vtxTab", wv, "Nat.add (Nat.mul 3 q) c"))
-        self.emit("  col := fun f => " + self.look("colTab", 2, "f"))
-        self.emit("  lrep := fun f => " + self.look("lrepTab", wq, "f"))
-        self.emit("  lrank := fun c q => " + self.look("lrankTab", wr, "Nat.add (Nat.mul 3 q) c"))
+        self.emit("  nb := fun c q => " + self.look("nbTab", "Nat.add (Nat.mul 3 q) c"))
+        self.emit("  vtx := fun c q => " + self.look("vtxTab", "Nat.add (Nat.mul 3 q) c"))
+        self.emit("  col := fun f => " + self.look("colTab", "f"))
+        self.emit("  lrep := fun f => " + self.look("lrepTab", "f"))
+        self.emit("  lrank := fun c q => " + self.look("lrankTab", "Nat.add (Nat.mul 3 q) c"))
         self.emit()
 
     def sym(self):
@@ -142,9 +182,9 @@ class Gen:
         wa = self.table("arankTab", self.arank)
         self.emit("/-- Three automorphisms and the orbit certificate. -/")
         self.emit("def sym : SymTables where")
-        self.emit("  aut := fun g q => " + self.look("autTab", self.wq, "Nat.add (Nat.mul 3 q) g"))
+        self.emit("  aut := fun g q => " + self.look("autTab", "Nat.add (Nat.mul 3 q) g"))
         self.emit("  per := %d" % per)
-        self.emit("  arank := fun q => " + self.look("arankTab", wa, "q"))
+        self.emit("  arank := fun q => " + self.look("arankTab", "q"))
         self.emit()
 
     # ------------------------------------------------------------ one color
@@ -234,6 +274,8 @@ class Gen:
         d0s, d1s, pres = [], [], []
         for q0 in range(per):
             s = left[num[q0]]
+            # reference signatures: along a shortest-path tree from the start
+            # vertex, so that the second potential prunes as much as possible
             d0, pre = [None] * nv, [0] * nv
             d0[s] = 0
             dq = deque([s])
@@ -292,7 +334,8 @@ class Gen:
                     recs.append(1 | (e << 1) | (u << (1 + we)))
                 else:
                     recs.append(0)
-        self.table(t + "adjTab", recs, rec)
+        rows = [pack(recs[v * dmax:(v + 1) * dmax], rec) for v in range(nv)]
+        self.table(t + "adjTab", rows, dmax * rec)
         wd = bits(cap)
         self.table(t + "d0Tab", [x for row in d0s for x in row], wd)
         self.table(t + "d1Tab", [x for row in d1s for x in row], wd)
@@ -303,24 +346,24 @@ class Gen:
         self.emit("  a := %d" % a)
         self.emit("  b := %d" % b)
         self.emit("  ne := %d" % ne)
-        self.emit("  num := fun q => " + self.look(t + "numTab", wnum, "q"))
-        self.emit("  dart := fun e => " + self.look(t + "dartTab", self.wq, "e"))
-        self.emit("  sig := fun e => " + self.look(t + "sigTab", w, "e"))
+        self.emit("  num := fun q => " + self.look(t + "numTab", "q"))
+        self.emit("  dart := fun e => " + self.look(t + "dartTab", "e"))
+        self.emit("  sig := fun e => " + self.look(t + "sigTab", "e"))
         self.emit("  w := %d" % w)
-        self.emit("  par := fun f => " + self.look(t + "parTab", wpar, "f"))
-        self.emit("  pos := fun f => " + self.look(t + "posTab", wpos, "f"))
-        self.emit("  up := fun v => " + self.look(t + "upTab", wup, "v"))
-        self.emit("  depth := fun v => " + self.look(t + "depthTab", wdep, "v"))
-        self.emit("  kind := fun e => " + self.look(t + "kindTab", 2, "e"))
-        self.emit("  wit := fun e => " + self.look(t + "witTab", wwit, "e"))
-        self.emit("  loEdge := fun i => " + self.look(t + "loTab", we, "i"))
-        self.emit("  adj := unpackAdj %sadjTab %d %d %d" % (t, we, self.wv, dmax))
+        self.emit("  par := fun f => " + self.look(t + "parTab", "f"))
+        self.emit("  pos := fun f => " + self.look(t + "posTab", "f"))
+        self.emit("  up := fun v => " + self.look(t + "upTab", "v"))
+        self.emit("  depth := fun v => " + self.look(t + "depthTab", "v"))
+        self.emit("  kind := fun e => " + self.look(t + "kindTab", "e"))
+        self.emit("  wit := fun e => " + self.look(t + "witTab", "e"))
+        self.emit("  loEdge := fun i => " + self.look(t + "loTab", "i"))
+        self.emit("  adj := fun v => unpackAdjGo %d %d %d (%s)" % (we, self.wv, dmax, self.look(t + "adjTab", "v")))
         self.emit("  lim := %d" % lim)
         self.emit("  sys := %d" % sys_)
         idx = "Nat.add (Nat.mul %d q0) v" % nv
-        self.emit("  d0 := fun q0 v => " + self.look(t + "d0Tab", wd, idx))
-        self.emit("  d1 := fun q0 v => " + self.look(t + "d1Tab", wd, idx))
-        self.emit("  pre := fun q0 v => " + self.look(t + "preTab", w, idx))
+        self.emit("  d0 := fun q0 v => " + self.look(t + "d0Tab", idx))
+        self.emit("  d1 := fun q0 v => " + self.look(t + "d1Tab", idx))
+        self.emit("  pre := fun q0 v => " + self.look(t + "preTab", idx))
         self.emit()
 
     # --------------------------------------- mirror of the Lean-side checks
@@ -450,8 +493,27 @@ def main():
     code_path = os.path.join(os.path.dirname(path), "Code.lean")
     with open(code_path, "w") as f:
         f.write(CODE_TEMPLATE % dict(name=name, spec=spec, L=L, n=code.n, nv=code.nv, d=dstr,
-                                     lim=dstr - 2, c1=c1, c2=c2, quoted=quoted))
+                                     lim=dstr - 2, c1=c1, c2=c2, quoted=quoted,
+                                     starts1=start_block(c1, code.per),
+                                     starts2=start_block(c2, code.per)))
     print("wrote %s" % code_path)
+
+
+def start_block(c, per):
+    """One kernel-checked theorem per base dart (each check gets its own kernel
+    cache, so memory does not accumulate over the starts), and their union."""
+    out = []
+    for q0 in range(per):
+        out.append("theorem color%d_start_%d : color%d.startCheck tables %d = true := by decide +kernel"
+                   % (c, q0, c, q0))
+        out.append("")
+    out.append("theorem color%d_start : ∀ q0 < sym.per, color%d.startCheck tables q0 = true := by" % (c, c))
+    out.append("  intro q0 hq0")
+    out.append("  change q0 < %d at hq0" % per)
+    out.append("  interval_cases q0")
+    for q0 in range(per):
+        out.append("  · exact color%d_start_%d" % (c, q0))
+    return "\n".join(out)
 
 
 CODE_TEMPLATE = """module
@@ -489,21 +551,17 @@ theorem sym_valid : sym.Valid tables := sym.valid_of_check tables (by decide +ke
 
 theorem color%(c1)d_static : color%(c1)d.staticCheck tables = true := by decide +kernel
 
-theorem color%(c1)d_start :
-    allBelow sym.per (fun q0 => color%(c1)d.startCheck tables q0) = true := by
-  decide +kernel
+%(starts1)s
 
 theorem color%(c1)d_valid : color%(c1)d.Valid tables sym.per :=
-  color%(c1)d.valid_of_check tables color%(c1)d_static (allBelow_spec color%(c1)d_start)
+  color%(c1)d.valid_of_check tables color%(c1)d_static color%(c1)d_start
 
 theorem color%(c2)d_static : color%(c2)d.staticCheck tables = true := by decide +kernel
 
-theorem color%(c2)d_start :
-    allBelow sym.per (fun q0 => color%(c2)d.startCheck tables q0) = true := by
-  decide +kernel
+%(starts2)s
 
 theorem color%(c2)d_valid : color%(c2)d.Valid tables sym.per :=
-  color%(c2)d.valid_of_check tables color%(c2)d_static (allBelow_spec color%(c2)d_start)
+  color%(c2)d.valid_of_check tables color%(c2)d_static color%(c2)d_start
 
 /-- The colored triangulation: %(n)d triangles, %(nv)d vertices. -/
 def triangulation : ColorTriangulation := Tables.toTriangulation tables_valid

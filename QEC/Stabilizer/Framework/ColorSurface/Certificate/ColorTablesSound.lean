@@ -215,13 +215,14 @@ theorem lt_chainWeight (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D) (hK : K.V
       Encodes S.toMultigraph D' Fin.val Fin.val (S.left (σ.num q0)) ∧
       (∀ e : Fin K.ne, D'.sig e.val = sigA e) ∧
       D'.dfs (K.lim - 1) (S.right (σ.num q0)).val (sigA (σ.num q0))
-        (1 <<< (S.right (σ.num q0)).val) [(σ.num q0).val] = true ∧
-      ∀ W : List (Fin K.ne × Fin D.nv), D'.ok ((W.map fun st => st.1.val).reverse) = true →
-        WalkOK S K.lim K.sys W := by
+        (1 <<< (S.right (σ.num q0)).val) [(σ.num q0).val]
+        (D'.step [] (σ.num q0).val) = true ∧
+      ∀ (W : List (Fin K.ne × Fin D.nv)) (aux : List ℕ),
+        D'.ok ((W.map fun st => st.1.val).reverse) aux = true → WalkOK S K.lim K.sys W := by
     intro q0 hq0
     obtain ⟨hpre, hd0, hstep, hdfs⟩ := hK.start q0 hq0
-    refine ⟨K.searchData D q0, ?_, fun _ => rfl, hdfs, fun W h =>
-      walkOK_of_okWalk S Fin.val Fin.val (fun _ => rfl) (fun _ => rfl) W h⟩
+    refine ⟨K.searchData D q0, ?_, fun _ => rfl, hdfs, fun W aux h =>
+      walkOK_of_okWalk S Fin.val Fin.val (fun _ => rfl) (fun _ => rfl) W aux h⟩
     refine ⟨Fin.val_injective, rfl, ?_, hpre, hd0, ?_, ?_⟩
     · rintro e a v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
       · exact (hK.edge e e.2).2.2.2.1

@@ -159,8 +159,10 @@ theorem lt_chainWeight_of_search [Fintype E] {a b : Fin 3} (hac : a ≠ c) (hbc 
         ((T.restricted a b σ).left (σ.num q0)) ∧
       (∀ e, D.sig (encE e) = sig e) ∧
       D.dfs (lim - 1) (encV ((T.restricted a b σ).right (σ.num q0))) (sig (σ.num q0))
-        (1 <<< encV ((T.restricted a b σ).right (σ.num q0))) [encE (σ.num q0)] = true ∧
-      ∀ W : List (E × T.V), D.ok ((W.map fun st => encE st.1).reverse) = true →
+        (1 <<< encV ((T.restricted a b σ).right (σ.num q0))) [encE (σ.num q0)]
+        (D.step [] (encE (σ.num q0))) = true ∧
+      ∀ (W : List (E × T.V)) (aux : List ℕ),
+        D.ok ((W.map fun st => encE st.1).reverse) aux = true →
         WalkOK (T.restricted a b σ) lim sys W)
     (hsys : sys ≤ lim + 1) (hlim : lim < sys + 3)
     (x : T.Q → ZMod 2) (hx : x ∈ T.homologicalCode.cycles) (hnb : x ∉ T.resBoundaries c) :
@@ -205,12 +207,13 @@ theorem lt_chainWeight_of_search [Fintype E] {a b : Fin 3} (hac : a ≠ c) (hbc 
     have hW2 : S.toMultigraph.IsWalk (S.right e0) (p ++ [(e', S.left e0)]) := hW.2
     have hWlen : W.length = p.length + 2 := by simp [hWdef]
     have hsig' : sig e0 ^^^ walkSig sig (p ++ [(e', S.left e0)]) ≠ 0 := hsig
-    have := hEnc.dfs_sound (lim - 1) (S.right e0) (sig e0) _ [encE e0] p e' hdfs hW2 hvn''.2
+    obtain ⟨aux', this⟩ := hEnc.dfs_sound (lim - 1) (S.right e0) (sig e0) _ [encE e0] _ p e'
+      hdfs hW2 hvn''.2
       (fun u hu => ⟨fun h => hvn'.1 (h ▸ List.mem_cons_of_mem _ hu), by
         rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
         exact decide_eq_false fun h => hvn''.1 (hEnc.encV_injective h ▸ hu)⟩)
       (by omega) (by rw [hDs]; exact hsig')
-    refine ⟨W, hnd, hch, hlen, hok W ?_⟩
+    refine ⟨W, hnd, hch, hlen, hok W aux' ?_⟩
     simpa [hWdef] using this
   -- a decomposable restricted cycle splits into a nontrivial one and a nonzero one
   have split : ∀ y : T.Q → ZMod 2, y ∉ T.resBoundaries c → ∀ α : E → ZMod 2,

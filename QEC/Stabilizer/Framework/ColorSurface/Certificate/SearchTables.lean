@@ -37,68 +37,118 @@ namespace Quantum.Stabilizer.ColorSurface
 open scoped BigOperators
 open Homological
 
-/-! ## The predicate on closed walks -/
+/-! ## The predicate on closed walks
 
-/-- The label of a vertex in an association list; a vertex not listed is its
-own label. -/
-def labelOf (labs : List (ℕ × ℕ)) (f : ℕ) : ℕ :=
-  match labs.find? fun p => Nat.beq p.1 f with
-  | some p => p.2
-  | none => f
+A connected component of the walk's edges in the shrunk lattice is stored as
+one number: bit `f + 1` says that the vertex `f` belongs to it, and bit `0` is
+the parity of its number of edges. The search maintains the list of
+components along the walk (`addComp`, an untrusted computation), and `okWalk`
+checks, for the components of odd parity only, the three properties that the
+bound uses: they are pairwise disjoint, no edge of the walk leaves one of
+them, and each contains an odd number of edges. Keeping this to a few
+big-number operations per edge matters: the kernel spends about 50 µs and
+several kilobytes of cache on every step of a structural recursion. -/
 
-/-- Merge the classes of the two ends of an edge. -/
-def mergeLab (labs : List (ℕ × ℕ)) (st : ℕ × ℕ) : List (ℕ × ℕ) :=
-  (st.1, labelOf labs st.1) :: (st.2, labelOf labs st.1) ::
-    if Nat.beq (labelOf labs st.1) (labelOf labs st.2) then labs
-    else labs.map fun p =>
-      if Nat.beq p.2 (labelOf labs st.2) then (p.1, labelOf labs st.1) else p
+/-- Add the edge with sides `a` and `b` to a list of components: the
+components containing `a` or `b` are merged with the edge. -/
+def addComp (comps : List ℕ) (a b : ℕ) : List ℕ :=
+  (comps.filter fun c => Nat.testBit c (a + 1) || Nat.testBit c (b + 1)).foldl
+    (fun x c => Nat.xor (Nat.lor x c) (Nat.land (Nat.land x c) 1))
+    (Nat.lor (Nat.lor (Nat.shiftLeft 1 (a + 1)) (Nat.shiftLeft 1 (b + 1))) 1) ::
+  comps.filter fun c => !(Nat.testBit c (a + 1) || Nat.testBit c (b + 1))
+
+/-- The vertex sets of the listed components are pairwise disjoint. -/
+def disjointB : List ℕ → Bool
+  | [] => true
+  | c :: cs =>
+    (cs.all fun c' => Nat.beq (Nat.land (Nat.shiftRight c 1) (Nat.shiftRight c' 1)) 0) &&
+      disjointB cs
+
+theorem pairwise_of_disjointB : ∀ {l : List ℕ}, disjointB l = true →
+    l.Pairwise fun c c' => (c >>> 1) &&& (c' >>> 1) = 0
+  | [], _ => List.Pairwise.nil
+  | c :: cs, h => by
+    rw [disjointB, Bool.and_eq_true, List.all_eq_true] at h
+    exact List.pairwise_cons.2 ⟨fun c' hc' => Nat.eq_of_beq_eq_true (h.1 c' hc'),
+      pairwise_of_disjointB h.2⟩
+
+/-- Two predicates that agree on the elements of a list are first satisfied
+at the same position. -/
+theorem findIdx_congr_of_mem {α : Type*} {p q : α → Bool} : ∀ {l : List α},
+    (∀ x ∈ l, p x = q x) → l.findIdx p = l.findIdx q
+  | [], _ => rfl
+  | a :: l, h => by
+    rw [List.findIdx_cons, List.findIdx_cons, h a List.mem_cons_self,
+      findIdx_congr_of_mem fun x hx => h x (List.mem_cons_of_mem _ hx)]
 
 /-- The check on a closed walk with edges `acc`, whose two sides are given by
-`fL` and `fR`: at least `sys` edges, and more than `lim` edges and odd
-components together. -/
-def okWalk (lim sys : ℕ) (fL fR : ℕ → ℕ) (acc : List ℕ) : Bool :=
-  let labs := acc.foldl (fun l e => mergeLab l (fL e, fR e)) []
-  let els := acc.map fun e => labelOf labs (fL e)
-  let ers := acc.map fun e => labelOf labs (fR e)
-  let R := els.eraseDups.filter fun r => Nat.beq (els.count r % 2) 1
-  Nat.ble sys acc.length && (els == ers) && decide R.Nodup &&
-    Nat.blt lim (acc.length + R.length)
+`fL` and `fR`, with the candidate components `comps`: at least `sys` edges,
+and more than `lim` edges and odd components together. -/
+def okWalk (lim sys : ℕ) (fL fR : ℕ → ℕ) (acc comps : List ℕ) : Bool :=
+  Nat.ble sys acc.length &&
+    Nat.blt lim (acc.length + (comps.filter fun c => Nat.testBit c 0).length) &&
+    disjointB (comps.filter fun c => Nat.testBit c 0) &&
+    (comps.filter fun c => Nat.testBit c 0).all fun c =>
+      (acc.all fun e => Nat.testBit c (fL e + 1) == Nat.testBit c (fR e + 1)) &&
+        Nat.beq ((acc.countP fun e => Nat.testBit c (fL e + 1)) % 2) 1
 
 /-- `okWalk` establishes `WalkOK`. -/
 theorem walkOK_of_okWalk {V E F : Type} (S : SurfaceGraph V E F) (encE : E → ℕ)
     (encF : F → ℕ) {lim sys : ℕ} {fL fR : ℕ → ℕ}
     (hL : ∀ e, fL (encE e) = encF (S.faceL e)) (hR : ∀ e, fR (encE e) = encF (S.faceR e))
-    (W : List (E × V))
-    (h : okWalk lim sys fL fR ((W.map fun st => encE st.1).reverse) = true) :
+    (W : List (E × V)) (comps : List ℕ)
+    (h : okWalk lim sys fL fR ((W.map fun st => encE st.1).reverse) comps = true) :
     WalkOK S lim sys W := by
   set acc := (W.map fun st => encE st.1).reverse with hacc
-  set labs := acc.foldl (fun l e => mergeLab l (fL e, fR e)) [] with hlabs
-  set els := acc.map fun e => labelOf labs (fL e) with hels
-  set R := els.eraseDups.filter fun r => Nat.beq (els.count r % 2) 1 with hRdef
+  set odd := comps.filter fun c => Nat.testBit c 0 with hodd
   have hlen : acc.length = W.length := by simp [hacc]
-  have h' : (Nat.ble sys acc.length && (els == acc.map fun e => labelOf labs (fR e)) &&
-      decide R.Nodup && Nat.blt lim (acc.length + R.length)) = true := h
-  simp only [Bool.and_eq_true, Nat.ble_eq, beq_iff_eq, decide_eq_true_eq, Nat.blt_eq] at h'
-  obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h'
-  refine ⟨hlen ▸ h1, fun f => labelOf labs (encF f), R, h3, hlen ▸ h4, fun st hst => ?_,
+  rw [okWalk, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq,
+    List.all_eq_true] at h
+  obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
+  have hpair := List.pairwise_iff_getElem.1 (pairwise_of_disjointB h3)
+  have hmemacc : ∀ st ∈ W, encE st.1 ∈ acc := fun st hst => by
+    rw [hacc, List.mem_reverse]
+    exact List.mem_map.2 ⟨st, hst, rfl⟩
+  -- a vertex lies in at most one of the odd components
+  have hdisj : ∀ (f i j : ℕ) (hi : i < odd.length) (hj : j < odd.length), i < j →
+      odd[i].testBit (f + 1) = true → odd[j].testBit (f + 1) = true → False := by
+    intro f i j hi hj hij hbi hbj
+    have h0 : ((odd[i] >>> 1) &&& (odd[j] >>> 1)).testBit f = false := by
+      rw [hpair i j hi hj hij]
+      exact Nat.zero_testBit f
+    rw [Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_shiftRight, Nat.add_comm 1 f,
+      hbi, hbj] at h0
+    exact absurd h0 (by decide)
+  have hidx : ∀ (f r : ℕ) (hr : r < odd.length),
+      odd.findIdx (fun c => c.testBit (f + 1)) = r ↔ odd[r].testBit (f + 1) = true := by
+    intro f r hr
+    rw [List.findIdx_eq hr]
+    refine ⟨fun h => h.1, fun h => ⟨h, fun j hj => ?_⟩⟩
+    by_contra hne
+    exact hdisj f j r (hj.trans hr) hr hj (by simpa using hne) h
+  refine ⟨hlen ▸ h1, fun f => odd.findIdx fun c => c.testBit (encF f + 1), List.range odd.length,
+    List.nodup_range, by rw [List.length_range]; exact hlen ▸ h2, fun st hst => ?_,
     fun r hr => ?_⟩
-  · have hmem : encE st.1 ∈ acc := by
-      rw [hacc, List.mem_reverse]
-      exact List.mem_map.2 ⟨st, hst, rfl⟩
-    have := List.map_inj_left.1 h2 _ hmem
-    rwa [hL, hR] at this
-  · have hodd : els.count r % 2 = 1 := by
-      have := (List.mem_filter.1 hr).2
-      exact Nat.eq_of_beq_eq_true this
-    have hcount : els.count r =
-        (W.filter fun st => labelOf labs (encF (S.faceL st.1)) = r).length := by
-      rw [hels, hacc, List.map_reverse, List.count_reverse, List.map_map, List.count,
-        List.countP_map, List.countP_eq_length_filter]
+  · -- the two sides of an edge of the walk lie in the same odd components
+    refine findIdx_congr_of_mem fun c hc => ?_
+    have hc' := Bool.and_eq_true_iff.1 (h4 c hc)
+    have := List.all_eq_true.1 hc'.1 _ (hmemacc st hst)
+    rw [beq_iff_eq, hL, hR] at this
+    exact this
+  · have hr' : r < odd.length := List.mem_range.1 hr
+    have hc' := Bool.and_eq_true_iff.1 (h4 odd[r] (List.getElem_mem hr'))
+    have hodd' : (acc.countP fun e => Nat.testBit odd[r] (fL e + 1)) % 2 = 1 :=
+      Nat.eq_of_beq_eq_true hc'.2
+    have hcount : (acc.countP fun e => Nat.testBit odd[r] (fL e + 1)) =
+        (W.filter fun st =>
+          (odd.findIdx fun c => c.testBit (encF (S.faceL st.1) + 1)) = r).length := by
+      rw [hacc, List.countP_reverse, List.countP_map, List.countP_eq_length_filter]
       congr 1
       refine List.filter_congr fun st _ => Bool.eq_iff_iff.2 ?_
-      simp [hL]
+      simp only [Function.comp_apply, hL, decide_eq_true_eq]
+      exact (hidx _ r hr').symm
     rw [← hcount]
-    exact Nat.odd_iff.2 hodd
+    exact Nat.odd_iff.2 hodd'
 
 /-! ## Symmetry tables -/
 

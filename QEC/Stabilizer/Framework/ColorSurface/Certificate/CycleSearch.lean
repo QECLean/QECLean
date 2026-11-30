@@ -9,7 +9,8 @@ Let `G` be a multigraph whose edges carry a signature `sig e : ℕ`, read as a
 bit vector and added by XOR. `SearchData.dfs` enumerates the closed walks
 through a start vertex `s` that visit no vertex twice, have at most a given
 number of steps, and have nonzero total signature, and checks a predicate `ok`
-on the edges of each. It works on natural-number codes of the vertices and
+on the edges of each. It also threads an auxiliary state along the walk, which
+`ok` may use as an untrusted hint. It works on natural-number codes of the vertices and
 edges only, so it can be evaluated by the kernel.
 
 A partial walk is abandoned when it cannot be closed in time. This uses two
@@ -57,9 +58,12 @@ structure SearchData where
   d1 : ℕ → ℕ
   /-- The reference signature of a vertex. -/
   pre : ℕ → ℕ
+  /-- An auxiliary state carried along the walk, updated at every edge. It is
+  a hint for `ok` and has no meaning for the soundness of the search. -/
+  step : List ℕ → ℕ → List ℕ
   /-- The predicate checked on every closed walk found, given as the list of
-  its edges in reverse order. -/
-  ok : List ℕ → Bool
+  its edges in reverse order, together with the auxiliary state. -/
+  ok : List ℕ → List ℕ → Bool
 
 namespace SearchData
 
@@ -69,18 +73,18 @@ variable (D : SearchData)
 so far, now at `u`, can close up with nonzero total signature. -/
 def need (u σ : ℕ) : ℕ := if σ = D.pre u then D.d1 u else D.d0 u
 
-/-- The search. `dfs b v σ vis acc`: at most `b` further steps are allowed, the
-walk is at `v`, its signature so far is `σ`, `vis` is the bit mask of the
-vertices visited after the start vertex, and `acc` lists its edges in reverse
-order. -/
-def dfs : ℕ → ℕ → ℕ → ℕ → List ℕ → Bool
-  | 0, _, _, _, _ => true
-  | b + 1, v, σ, vis, acc => (D.adj v).all fun st =>
+/-- The search. `dfs b v σ vis acc aux`: at most `b` further steps are allowed,
+the walk is at `v`, its signature so far is `σ`, `vis` is the bit mask of the
+vertices visited after the start vertex, `acc` lists its edges in reverse
+order, and `aux` is the auxiliary state. -/
+def dfs : ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ → Bool
+  | 0, _, _, _, _, _ => true
+  | b + 1, v, σ, vis, acc, aux => (D.adj v).all fun st =>
       if st.2 = D.s then
-        (σ ^^^ D.sig st.1 == 0) || D.ok (st.1 :: acc)
+        (σ ^^^ D.sig st.1 == 0) || D.ok (st.1 :: acc) (D.step aux st.1)
       else if vis.testBit st.2 then true
       else if b < D.need st.2 (σ ^^^ D.sig st.1) then true
-      else dfs b st.2 (σ ^^^ D.sig st.1) (vis ||| 1 <<< st.2) (st.1 :: acc)
+      else dfs b st.2 (σ ^^^ D.sig st.1) (vis ||| 1 <<< st.2) (st.1 :: acc) (D.step aux st.1)
 
 end SearchData
 
@@ -137,19 +141,19 @@ partial walk returns `true`, then `ok` holds for every completion of that walk
 to a closed walk at `s` which stays within the budget, avoids the visited
 vertices, repeats no vertex and has nonzero total signature. -/
 theorem dfs_sound (h : Encodes G D encV encE s) :
-    ∀ (b : ℕ) (v : V) (σ vis : ℕ) (acc : List ℕ) (p : List (E × V)) (e' : E),
-      D.dfs b (encV v) σ vis acc = true →
+    ∀ (b : ℕ) (v : V) (σ vis : ℕ) (acc aux : List ℕ) (p : List (E × V)) (e' : E),
+      D.dfs b (encV v) σ vis acc aux = true →
       G.IsWalk v (p ++ [(e', s)]) →
       (p.map Prod.snd).Nodup →
       (∀ u ∈ p.map Prod.snd, u ≠ s ∧ vis.testBit (encV u) = false) →
       p.length + 1 ≤ b →
       σ ^^^ walkSig (fun e => D.sig (encE e)) (p ++ [(e', s)]) ≠ 0 →
-      D.ok (((p ++ [(e', s)]).map fun st => encE st.1).reverse ++ acc) = true := by
+      ∃ aux', D.ok (((p ++ [(e', s)]).map fun st => encE st.1).reverse ++ acc) aux' = true := by
   intro b
   induction b with
-  | zero => intro v σ vis acc p e' _ _ _ _ hlen; omega
+  | zero => intro v σ vis acc aux p e' _ _ _ _ hlen; omega
   | succ b ih =>
-    intro v σ vis acc p e' hdfs hW hnd hvis hlen hsig
+    intro v σ vis acc aux p e' hdfs hW hnd hvis hlen hsig
     rw [SearchData.dfs, List.all_eq_true] at hdfs
     rcases p with _ | ⟨st, p⟩
     · -- the walk closes up now
@@ -158,7 +162,7 @@ theorem dfs_sound (h : Encodes G D encV encE s) :
       rw [ite_eq_left h.s_eq.symm, Bool.or_eq_true, beq_iff_eq] at this
       rcases this with h0 | hok
       · exact absurd (by simpa [walkSig] using h0) hsig
-      · simpa using hok
+      · exact ⟨_, by simpa using hok⟩
     · -- one more step, to `st.2`
       obtain ⟨hj, hW'⟩ := hW
       have hu := hvis st.2 (by simp)
@@ -186,14 +190,14 @@ theorem dfs_sound (h : Encodes G D encV encE s) :
         · have := hd1 fun heq => hsig' (by rw [heq, ← hc, Nat.xor_self])
           omega
         · omega
-      · have := ih st.2 _ _ _ p e' hstep hW' (List.nodup_cons.1 hnd).2
+      · obtain ⟨aux', this⟩ := ih st.2 _ _ _ _ p e' hstep hW' (List.nodup_cons.1 hnd).2
           (fun u hu' => ⟨(hvis u (List.mem_cons_of_mem _ hu')).1, by
             rw [Nat.testBit_or, (hvis u (List.mem_cons_of_mem _ hu')).2, Bool.false_or,
               Nat.one_shiftLeft, Nat.testBit_two_pow]
             exact decide_eq_false fun heq => (List.nodup_cons.1 hnd).1
               (h.encV_injective heq ▸ hu')⟩)
           hlen' hsig'
-        simpa using this
+        exact ⟨aux', by simpa using this⟩
 
 end Encodes
 

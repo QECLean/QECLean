@@ -33,21 +33,29 @@ theorem sym_valid : sym.Valid tables := sym.valid_of_check tables (by decide +ke
 
 theorem color0_static : color0.staticCheck tables = true := by decide +kernel
 
-theorem color0_start :
-    allBelow sym.per (fun q0 => color0.startCheck tables q0) = true := by
-  decide +kernel
+theorem color0_start_0 : color0.startCheck tables 0 = true := by decide +kernel
+
+theorem color0_start : ∀ q0 < sym.per, color0.startCheck tables q0 = true := by
+  intro q0 hq0
+  change q0 < 1 at hq0
+  interval_cases q0
+  · exact color0_start_0
 
 theorem color0_valid : color0.Valid tables sym.per :=
-  color0.valid_of_check tables color0_static (allBelow_spec color0_start)
+  color0.valid_of_check tables color0_static color0_start
 
 theorem color2_static : color2.staticCheck tables = true := by decide +kernel
 
-theorem color2_start :
-    allBelow sym.per (fun q0 => color2.startCheck tables q0) = true := by
-  decide +kernel
+theorem color2_start_0 : color2.startCheck tables 0 = true := by decide +kernel
+
+theorem color2_start : ∀ q0 < sym.per, color2.startCheck tables q0 = true := by
+  intro q0 hq0
+  change q0 < 1 at hq0
+  interval_cases q0
+  · exact color2_start_0
 
 theorem color2_valid : color2.Valid tables sym.per :=
-  color2.valid_of_check tables color2_static (allBelow_spec color2_start)
+  color2.valid_of_check tables color2_static color2_start
 
 /-- The colored triangulation: 2688 triangles, 528 vertices. -/
 def triangulation : ColorTriangulation := Tables.toTriangulation tables_valid

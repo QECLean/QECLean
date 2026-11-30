@@ -148,6 +148,7 @@ def searchData (q0 : ℕ) : SearchData where
   d0 := K.d0 q0
   d1 := K.d1 q0
   pre := K.pre q0
+  step := fun aux e => addComp aux (K.faceL D e) (K.faceR D e)
   ok := okWalk K.lim K.sys (K.faceL D) (K.faceR D)
 
 /-- The conditions for the base dart `q0`: valid potentials and a successful
@@ -157,7 +158,8 @@ def StartOK (q0 : ℕ) : Prop :=
     (∀ e < K.ne, K.StepOK q0 (K.left D e) (K.right D e) (K.sig e) ∧
       K.StepOK q0 (K.right D e) (K.left D e) (K.sig e)) ∧
     (K.searchData D q0).dfs (K.lim - 1) (K.right D (K.num q0)) (K.sig (K.num q0))
-      (1 <<< K.right D (K.num q0)) [K.num q0] = true
+      (1 <<< K.right D (K.num q0)) [K.num q0]
+      (addComp [] (K.faceL D (K.num q0)) (K.faceR D (K.num q0))) = true
 
 instance (e : ℕ) : Decidable (K.EdgeOK D e) := by
   unfold EdgeOK
@@ -199,6 +201,7 @@ def startCheck (q0 : ℕ) : Bool :=
       K.StepOK q0 (K.right D e) (K.left D e) (K.sig e))) &&
     (K.searchData D q0).dfs (K.lim - 1) (K.right D (K.num q0)) (K.sig (K.num q0))
       (1 <<< K.right D (K.num q0)) [K.num q0]
+      (addComp [] (K.faceL D (K.num q0)) (K.faceR D (K.num q0)))
 
 /-- The Boolean check of everything but the searches. -/
 def staticCheck : Bool :=
