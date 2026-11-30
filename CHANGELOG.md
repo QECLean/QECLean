@@ -14,6 +14,21 @@ See [RELEASING.md](RELEASING.md) for how to cut a release.
 
 ## [Unreleased]
 
+### Added
+
+- `Framework/ColorSurface`: color codes on 3-colored triangulations of closed
+  surfaces (`ColorTriangulation`). The restriction of a chain to one color and
+  the weight identity; a chain is a stabilizer iff two of its restrictions are
+  null-homologous (`boundaries_eq_resBoundaries_inf`); the distance as a
+  minimum over two colors (`hasCodeDistance_min`); the restricted-systole
+  bound; the closed formula when one color has only hexagonal faces
+  (`hasCodeDistance_of_hexagonal`).
+- `Framework/ColorSurface/Certificate`: kernel-checked distance certificates
+  (`lt_chainWeight_of_search`, `Tables.hasCodeDistance`).
+- `Codes/HyperbolicColor`: six semi-hyperbolic color codes of arXiv:2610.03682
+  with their exact distances (12, 8, 16, 20, 24, 28), which the paper leaves
+  as ranges.
+
 ## [0.2.0] — 2026-11-19
 
 The first versioned release. Changes are relative to the toolchain tag

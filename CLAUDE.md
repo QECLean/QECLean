@@ -51,6 +51,13 @@ build/MCP workflow. Volatile or topic-scoped knowledge lives elsewhere:
 - **[`QEC/Stabilizer/Codes/Color/README.md`](QEC/Stabilizer/Codes/Color/README.md)**
   — the triangular color-code family: interface, construction, and the shape
   of the distance proof.
+- **[`QEC/Stabilizer/Codes/HyperbolicColor/README.md`](QEC/Stabilizer/Codes/HyperbolicColor/README.md)**
+  — the semi-hyperbolic color codes: which are certified, how a distance
+  certificate works, how to regenerate one, and the memory guard to run the
+  kernel checks under (`scripts/hypcolor/guard.sh`). Read before touching
+  `Framework/ColorSurface/Certificate/` or adding an instance: the kernel keeps
+  every intermediate term of a `decide`, so checks must use a few big-number
+  operations per step and small table blocks.
 
 ## Project tour
 
@@ -88,6 +95,11 @@ QEC/
     │   │                        # fold/double, the folded code, the code-agnostic
     │   │                        # fold-and-double distance theorem, and its BB
     │   │                        # instance (BBCover: fold = push1, double = pull1)
+    │   ├── ColorSurface/        # Color codes on 3-colored triangulations of
+    │   │                        # closed surfaces: restriction to one color,
+    │   │                        # the two-color stabilizer criterion, distance
+    │   │                        # theorems, and Certificate/ (kernel-checked
+    │   │                        # cycle-search certificates on packed tables)
     │   └── Concatenation/       # CSS concatenation [[n₁n₂, k₂, ≥ d₁d₂]]
     ├── Geometry/            # Lattice-family-agnostic primitives:
     │                        # FinPeriodic, GridIndexing, CellComplexTypes
@@ -105,6 +117,9 @@ QEC/
         │                        # BoundaryMaps, ChainComplex, N, H1Dimension,
         │                        # StabilizerCode, Distance{,X,Z} (9 files)
         ├── Color/               # Triangular honeycomb color codes (see its README)
+        ├── HyperbolicColor/     # Semi-hyperbolic color codes with certified
+        │                        # distances (generated Data.lean + Code.lean per
+        │                        # code; see its README and scripts/hypcolor/)
         ├── Iceberg/             # [[2m, 2m − 2, 2]] family: N.lean + NLogicals.lean
         ├── Repetition/          # Three.lean (3-qubit) + N.lean (parametric),
         │                        # each + <Code>Logicals.lean (as in Small/)
@@ -134,8 +149,8 @@ new concatenation instance needs no check beyond its inner and outer codes.
 
 ```
 Foundations  <  {Geometry, Framework.Core}  <  Framework.Symplectic
-            <  Framework.{Homological, Concatenation}  <  Framework.FoldDouble
-            <  Codes
+            <  Framework.{Homological, Concatenation}
+            <  Framework.{FoldDouble, ColorSurface}  <  Codes
 ```
 
 Top-level umbrella `.lean` files at the *sibling* level of each directory

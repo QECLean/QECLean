@@ -7,6 +7,7 @@ public import QEC.Stabilizer.Framework
 public import QEC.Stabilizer.Codes.Toric
 public import QEC.Stabilizer.Codes.RotatedSurface
 public import QEC.Stabilizer.Codes.Color
+public import QEC.Stabilizer.Codes.HyperbolicColor
 public import QEC.Stabilizer.Codes.Repetition
 public import QEC.Stabilizer.Codes.Iceberg
 public import QEC.Stabilizer.Codes.Small

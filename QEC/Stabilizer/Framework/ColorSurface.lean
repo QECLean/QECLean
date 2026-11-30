@@ -4,6 +4,8 @@ public import QEC.Stabilizer.Framework.ColorSurface.Triangulation
 public import QEC.Stabilizer.Framework.ColorSurface.Restriction
 public import QEC.Stabilizer.Framework.ColorSurface.Distance
 public import QEC.Stabilizer.Framework.ColorSurface.Hexagon
+public import QEC.Stabilizer.Framework.ColorSurface.Symmetry
+public import QEC.Stabilizer.Framework.ColorSurface.Certificate
 
 /-!
 # Color codes on triangulated closed surfaces
@@ -22,4 +24,6 @@ surface, orientable or not, in the dual picture of a triangulation with
   restricted-systole lower bound and the string upper bound.
 - `Hexagon`: the closed formula for the distance when every face of one color
   is a hexagon.
+- `Symmetry`: automorphisms and the reduction of a search to base edges.
+- `Certificate`: kernel-checked distance certificates for concrete codes.
 -/
