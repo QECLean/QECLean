@@ -5,6 +5,7 @@ public import QEC.Stabilizer.Framework.ColorSurface.Restriction
 public import QEC.Stabilizer.Framework.ColorSurface.Distance
 public import QEC.Stabilizer.Framework.ColorSurface.Hexagon
 public import QEC.Stabilizer.Framework.ColorSurface.Symmetry
+public import QEC.Stabilizer.Framework.ColorSurface.Rank
 public import QEC.Stabilizer.Framework.ColorSurface.Certificate
 
 /-!
@@ -25,5 +26,7 @@ surface, orientable or not, in the dual picture of a triangulation with
 - `Hexagon`: the closed formula for the distance when every face of one color
   is a hexagon.
 - `Symmetry`: automorphisms and the reduction of a search to base edges.
+- `Rank`: the number of logical qubits, `n - 2 (nv - 2)`, from a peeling
+  order on the vertices.
 - `Certificate`: kernel-checked distance certificates for concrete codes.
 -/

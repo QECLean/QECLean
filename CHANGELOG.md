@@ -25,9 +25,13 @@ See [RELEASING.md](RELEASING.md) for how to cut a release.
   (`hasCodeDistance_of_hexagonal`).
 - `Framework/ColorSurface/Certificate`: kernel-checked distance certificates
   (`lt_chainWeight_of_search`, `Tables.hasCodeDistance`).
+- `Framework/ColorSurface/Rank`: the number of logical qubits of a color code
+  on a connected surface, `n - 2 (nv - 2)` (`finrank_H1_eq`).
 - `Codes/HyperbolicColor`: seven semi-hyperbolic color codes of
-  arXiv:2610.03682 with their exact distances (12, 8, 16, 20, 24, 28, 24),
-  which the paper leaves as ranges.
+  arXiv:2610.03682 as `StabilizerCodeWithDistance n k d`, with the exact
+  distances the paper leaves as ranges: `[[1344, 340, 12]]`,
+  `[[2688, 1636, 8]]`, `[[1600, 104, 16]]`, `[[5376, 340, 20]]`,
+  `[[2048, 36, 24]]`, `[[5376, 88, 28]]`, `[[6912, 220, 24]]`.
 
 ## [0.2.0] — 2026-11-19
 

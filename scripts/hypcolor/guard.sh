@@ -18,7 +18,7 @@ tree() {  # pids of the tree rooted at $1
   local p=$1; echo $p
   for c in $(pgrep -P $p 2>/dev/null); do tree $c; done
 }
-if pgrep -f "bin/lean .*\.lean" >/dev/null 2>&1; then
+if pgrep -fl "bin/lean .*\.lean" 2>/dev/null | grep -v -- "--worker" >/dev/null; then
   echo "guard: another lean compile is running; not starting" >&2; exit 97
 fi
 a=$(avail_mb)

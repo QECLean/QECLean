@@ -10,6 +10,7 @@ public import QEC.Stabilizer.Framework.ColorSurface.Certificate.SearchTables
 public import QEC.Stabilizer.Framework.ColorSurface.Certificate.ColorTables
 public import QEC.Stabilizer.Framework.ColorSurface.Certificate.ColorTablesSound
 public import QEC.Stabilizer.Framework.ColorSurface.Certificate.Instance
+public import QEC.Stabilizer.Framework.ColorSurface.Certificate.RankTables
 
 /-!
 # Kernel-checked distance certificates for color codes on surfaces
@@ -27,4 +28,6 @@ short nontrivial cycles of two restricted lattices:
   and certificates as tables of numbers, their Boolean checks, and soundness.
 - `Instance`: the distance of a table code from two color certificates and an
   explicit logical operator.
+- `RankTables`: the number of logical qubits of a table code from a peeling
+  order on its vertices.
 -/
