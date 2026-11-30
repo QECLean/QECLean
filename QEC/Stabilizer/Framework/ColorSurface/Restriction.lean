@@ -303,6 +303,32 @@ theorem even_fullWeight (c : Fin 3) (x : T.Q → ZMod 2) : Even (T.fullWeight c 
       exact ⟨Finset.mem_univ _, hq.2.2, by rw [T.nb_nb]; exact hq.2.1⟩)
     (fun q _ => T.nb_nb c q)
 
+/-- The check of a vertex, as a sum over the three colors: only the color of
+the vertex contributes. -/
+theorem check_eq_sum (f : T.V) (q : T.Q) :
+    T.check f q = ∑ c, if T.vtx c q = f then 1 else 0 := by
+  rw [Finset.sum_eq_single (T.col f)
+    (fun c _ hc => ite_eq_right_iff.2 fun hq =>
+      absurd (by rw [← hq]; exact T.col_vtx c q) hc.symm)
+    (fun h => absurd (Finset.mem_univ _) h)]
+  rfl
+
+/-- **Parity.** Every zero-syndrome chain has even weight: the stars of the
+vertices of one color partition the triangles. -/
+theorem even_chainWeight_of_mem_cycles {x : T.Q → ZMod 2}
+    (hx : x ∈ T.homologicalCode.cycles) : Even (T.homologicalCode.chainWeight x) := by
+  have h01 : ∀ u : ZMod 2, (if u ≠ 0 then (1 : ZMod 2) else 0) = u := by decide
+  rw [← ZMod.natCast_eq_zero_iff_even, HomologicalCode.chainWeight,
+    HomologicalCode.chainSupport, Finset.card_filter, Nat.cast_sum]
+  simp only [Nat.cast_ite, Nat.cast_one, Nat.cast_zero, h01]
+  have hp : ∑ f, T.push 0 x f = 0 := by
+    rw [mem_cycles_iff_forall_push.1 hx 0]
+    simp
+  simp only [push_apply] at hp
+  rw [Finset.sum_comm] at hp
+  rw [← hp]
+  exact Finset.sum_congr rfl fun q _ => by simp
+
 /-- The restriction has at most the weight of the chain. -/
 theorem resWeight_le_chainWeight (c : Fin 3) (x : T.Q → ZMod 2) :
     T.resWeight c x ≤ T.homologicalCode.chainWeight x :=
