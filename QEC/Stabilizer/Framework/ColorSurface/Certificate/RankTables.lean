@@ -58,6 +58,12 @@ def check : Bool := allBelow D.nv fun f => decide (R.OKAt D f)
 
 theorem valid_of_check (h : R.check D = true) : R.Valid D := forall_lt_of_allBelow h
 
+/-- The Boolean check of the conditions of `Valid` on a range of vertices. -/
+def checkIn (lo hi : ℕ) : Bool := allIn lo hi fun f => decide (R.OKAt D f)
+
+theorem ok_of_checkIn {lo hi : ℕ} (h : R.checkIn D lo hi = true) :
+    ∀ f, lo ≤ f → f < hi → R.OKAt D f := forall_of_allIn h
+
 end RankTables
 
 namespace Tables

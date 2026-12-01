@@ -1,6 +1,7 @@
 module
 
 public import QEC.Stabilizer.Framework.ColorSurface.Certificate.LowerBound
+public import QEC.Stabilizer.Framework.ColorSurface.Star
 
 /-!
 # Colored triangulations from tables
@@ -62,6 +63,74 @@ theorem allBelow_spec {n : ℕ} {p : ℕ → Bool} (h : allBelow n p = true) (i 
 theorem forall_lt_of_allBelow {n : ℕ} {P : ℕ → Prop} [DecidablePred P]
     (h : allBelow n (fun i => decide (P i)) = true) : ∀ i < n, P i :=
   fun i hi => of_decide_eq_true (allBelow_spec h i hi)
+
+/-- `p i` for all `lo ≤ i < hi` in the block `[base, base + 2 ^ k)`. Blocks
+outside the range are skipped without being entered. -/
+def allRange (lo hi : ℕ) (p : ℕ → Bool) : ℕ → ℕ → Bool
+  | 0, base => Nat.blt base lo || Nat.ble hi base || p base
+  | k + 1, base => Nat.ble hi base || Nat.ble (base + 2 ^ (k + 1)) lo ||
+      (allRange lo hi p k base && allRange lo hi p k (base + 2 ^ k))
+
+theorem allRange_spec {lo hi : ℕ} {p : ℕ → Bool} :
+    ∀ {k base : ℕ}, allRange lo hi p k base = true →
+      ∀ i, base ≤ i → i < base + 2 ^ k → lo ≤ i → i < hi → p i = true
+  | 0, base, h, i, h1, h2, h3, h4 => by
+    have hi' : i = base := by omega
+    subst hi'
+    rw [allRange, Bool.or_eq_true, Bool.or_eq_true, Nat.blt_eq, Nat.ble_eq] at h
+    rcases h with (h | h) | h
+    · omega
+    · omega
+    · exact h
+  | k + 1, base, h, i, h1, h2, h3, h4 => by
+    rw [allRange, Bool.or_eq_true, Bool.or_eq_true, Nat.ble_eq, Nat.ble_eq,
+      Bool.and_eq_true] at h
+    rcases h with (h | h) | ⟨ha, hb⟩
+    · omega
+    · omega
+    · rw [pow_succ] at h2
+      by_cases hlt : i < base + 2 ^ k
+      · exact allRange_spec ha i h1 hlt h3 h4
+      · exact allRange_spec hb i (by omega) (by omega) h3 h4
+
+/-- `p i` for all `lo ≤ i < hi` (for `hi ≤ 2 ^ 32`). Long checks are cut into
+consecutive ranges, one kernel-checked theorem each. -/
+def allIn (lo hi : ℕ) (p : ℕ → Bool) : Bool := Nat.ble hi (2 ^ 32) && allRange lo hi p 32 0
+
+theorem forall_of_allIn {lo hi : ℕ} {P : ℕ → Prop} [DecidablePred P]
+    (h : allIn lo hi (fun i => decide (P i)) = true) : ∀ i, lo ≤ i → i < hi → P i := by
+  rw [allIn, Bool.and_eq_true, Nat.ble_eq] at h
+  exact fun i h1 h2 =>
+    of_decide_eq_true (allRange_spec h.2 i (Nat.zero_le _) (by omega) h1 h2)
+
+/-- Two consecutive ranges. -/
+theorem seg_join {P : ℕ → Prop} {a b c : ℕ} (h1 : ∀ i, a ≤ i → i < b → P i)
+    (h2 : ∀ i, b ≤ i → i < c → P i) : ∀ i, a ≤ i → i < c → P i := fun i ha hc =>
+  (Nat.lt_or_ge i b).elim (h1 i ha) fun hb => h2 i hb hc
+
+/-- A range starting at zero covers everything below its end. -/
+theorem forall_lt_of_seg {P : ℕ → Prop} {n : ℕ} (h : ∀ i, 0 ≤ i → i < n → P i) :
+    ∀ i < n, P i := fun i hi => h i (Nat.zero_le _) hi
+
+/-- The OR of the bits `idx p, …, idx (p + k - 1)`: a number stored as the list
+of its set bits. -/
+def sparseOr (idx : ℕ → ℕ) : ℕ → ℕ → ℕ → ℕ
+  | 0, _, acc => acc
+  | k + 1, p, acc => sparseOr idx k (Nat.succ p) (Nat.lor acc (Nat.shiftLeft 1 (idx p)))
+
+/-- A bit of an XOR over a list is the sum of that bit over the list. -/
+theorem ite_testBit_foldr_xor (h : ℕ → ℕ) (i : ℕ) (L : List ℕ) :
+    ((if (L.foldr (fun q acc => Nat.xor acc (h q)) 0).testBit i then 1 else 0 : ZMod 2)) =
+      (L.map fun q => (if (h q).testBit i then 1 else 0 : ZMod 2)).sum := by
+  have hb : ∀ a b : Bool, ((if (a ^^ b) then 1 else 0 : ZMod 2)) =
+      (if a then 1 else 0) + if b then 1 else 0 := by decide
+  induction L with
+  | nil => simp
+  | cons q L ih =>
+    rw [List.map_cons, List.sum_cons, ← ih, List.foldr_cons]
+    change (if (List.foldr (fun q acc => Nat.xor acc (h q)) 0 L ^^^ h q).testBit i then 1 else 0 :
+      ZMod 2) = _
+    rw [Nat.testBit_xor, hb, add_comm]
 
 /-- The XOR of `g i` over the `i < n` in the block `[lo, lo + 2 ^ k)`. -/
 def xorUpTo (n : ℕ) (g : ℕ → ℕ) : ℕ → ℕ → ℕ
@@ -175,6 +244,13 @@ def check : Bool := allBelow D.n fun q => decide (D.OKAt 0 q ∧ D.OKAt 1 q ∧ 
 
 theorem valid_of_check (h : D.check = true) : D.Valid := forall_lt_of_allBelow h
 
+/-- The Boolean check of the conditions of `Valid` on a range of triangles. -/
+def checkIn (lo hi : ℕ) : Bool :=
+  allIn lo hi fun q => decide (D.OKAt 0 q ∧ D.OKAt 1 q ∧ D.OKAt 2 q)
+
+theorem ok_of_checkIn {lo hi : ℕ} (h : D.checkIn lo hi = true) :
+    ∀ q, lo ≤ q → q < hi → D.OKAt 0 q ∧ D.OKAt 1 q ∧ D.OKAt 2 q := forall_of_allIn h
+
 variable {D}
 
 /-- The local conditions hold for every color. -/
@@ -238,6 +314,35 @@ def toTriangulation (h : D.Valid) : ColorTriangulation where
     exact hpath.trans (hback _ _ (hrr ▸ hpath'))
   numQubits := D.n
   qubitEquiv := Equiv.refl _
+
+variable (D) in
+/-- The walk around a vertex on the tables: see `ColorTriangulation.rotList`. -/
+def rotListN (a b : ℕ) : ℕ → ℕ → List ℕ
+  | 0, _ => []
+  | k + 1, r => r :: rotListN b a k (D.nb a r)
+
+variable (D) in
+/-- The end of the walk around a vertex on the tables: see
+`ColorTriangulation.rotEnd`. -/
+def rotEndN (a b : ℕ) : ℕ → ℕ → ℕ
+  | 0, r => r
+  | k + 1, r => rotEndN b a k (D.nb a r)
+
+theorem map_val_rotList (h : D.Valid) (a b : Fin 3) (k : ℕ) (r : Fin D.n) :
+    ((toTriangulation h).rotList a b k r).map Fin.val = D.rotListN a b k r := by
+  induction k generalizing a b r with
+  | zero => rfl
+  | succ k ih =>
+    rw [ColorTriangulation.rotList, List.map_cons, ih, rotListN]
+    rfl
+
+theorem val_rotEnd (h : D.Valid) (a b : Fin 3) (k : ℕ) (r : Fin D.n) :
+    ((toTriangulation h).rotEnd a b k r).val = D.rotEndN a b k r := by
+  induction k generalizing a b r with
+  | zero => rfl
+  | succ k ih =>
+    rw [ColorTriangulation.rotEnd, ih, rotEndN]
+    rfl
 
 @[simp] theorem toTriangulation_nb_val (h : D.Valid) (c : Fin 3) (q : Fin D.n) :
     ((toTriangulation h).nb c q).val = D.nb c q := rfl

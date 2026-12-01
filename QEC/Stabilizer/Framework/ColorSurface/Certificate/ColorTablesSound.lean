@@ -25,26 +25,6 @@ namespace ColorTables
 
 variable {D : Tables} {K : ColorTables}
 
-/-- A bit of a signature shifted into the block of the face `g`, read in the
-block of the face `f`. -/
-theorem testBit_shiftLeft_block {s w i : ℕ} (hs : s < 2 ^ w) (hi : i < w) (g f : ℕ) :
-    (s <<< (w * g)).testBit (w * f + i) = (decide (g = f) && s.testBit i) := by
-  rw [Nat.testBit_shiftLeft]
-  rcases lt_trichotomy g f with h | rfl | h
-  · have hle : w * g ≤ w * f + i := (Nat.mul_le_mul_left w h.le).trans (Nat.le_add_right _ _)
-    have hbig : s.testBit (w * f + i - w * g) = false := by
-      refine Nat.testBit_lt_two_pow (hs.trans_le (Nat.pow_le_pow_right (by decide) ?_))
-      obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt h
-      have : w * (g + d + 1) = w * g + w * d + w := by ring
-      omega
-    simp [hle, hbig, h.ne]
-  · simp
-  · have hlt : ¬ w * g ≤ w * f + i := by
-      obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt h
-      have : w * (f + d + 1) = w * f + w * d + w := by ring
-      omega
-    simp [hlt, h.ne']
-
 /-- **Soundness of the table certificate.** -/
 theorem lt_chainWeight (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D) (hK : K.Valid D Y.per)
     (x : Fin D.n → ZMod 2)
@@ -144,11 +124,11 @@ theorem lt_chainWeight (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D) (hK : K.V
           exact h.imp (fun h => ⟨Fin.ext h.1, h.2⟩) (fun h => ⟨Fin.ext h.1, h.2⟩)
       kind := by
         intro e
-        rcases (hK.edge e e.2).2.2.2.2.2.2 with ⟨-, hw, hp⟩ | ⟨-, hw, hu, hs⟩ | ⟨-, hs, hlo⟩
+        rcases (hK.edge e e.2).2.2.2.2.2 with ⟨-, hw, hp⟩ | ⟨-, hw, hu, hs⟩ | ⟨-, hs, hlo⟩
         · exact Or.inl ⟨⟨K.wit e, hw⟩, hparA' ⟨K.wit e, hw⟩ e hp⟩
         · exact Or.inr (Or.inl ⟨⟨⟨K.wit e, hw⟩, hupA' ⟨K.wit e, hw⟩ e hu⟩, hs⟩)
         · refine Or.inr (Or.inr ⟨K.wit e, fun e' hco => ?_⟩)
-          rcases (hK.edge e' e'.2).2.2.2.2.2.2 with ⟨-, hw', hp'⟩ | ⟨-, -, -, hs'⟩ |
+          rcases (hK.edge e' e'.2).2.2.2.2.2 with ⟨-, hw', hp'⟩ | ⟨-, -, -, hs'⟩ |
             ⟨-, hs', hlo'⟩
           · exact absurd (hparA' ⟨K.wit e', hw'⟩ e' hp') (hco _)
           · have hne : e' ≠ e := fun h => by
@@ -161,39 +141,50 @@ theorem lt_chainWeight (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D) (hK : K.V
             refine ⟨fun h => Fin.ext ?_, fun h => by rw [h]⟩
             rw [← hlo', ← hlo, h] }
   -- the signatures vanish on the boundaries of faces
+  have hstar : ∀ (f : Fin D.nv) (i : ℕ), ∑ q : Fin D.n, (if T.vtx cF q = f then
+      (if (K.sig (K.num q)).testBit i then 1 else 0 : ZMod 2) else 0) = 0 := by
+    intro f i
+    rcases hK.star f f.2 with hcol | ⟨hr, hv, hk, heven, hclose, hnd, hx⟩
+    · refine Finset.sum_eq_zero fun q _ => ite_eq_right fun hq => ?_
+      refine absurd ?_ hcol
+      rw [← hq]
+      exact (hD.at q q.2 K.c hK.hc).2.2.2.2.1
+    · let r : Fin D.n := ⟨D.lrep f, hr⟩
+      have hvr : T.vtx cF r = f := Fin.ext hv
+      have hclose' : T.rotEnd aF bF (K.deg f) r = r :=
+        Fin.ext ((Tables.val_rotEnd hD aF bF _ r).trans hclose)
+      have hnd' : (T.rotList aF bF (K.deg f) r).Nodup :=
+        List.Nodup.of_map Fin.val (by rw [Tables.map_val_rotList]; exact hnd)
+      have hsum := ColorTriangulation.sum_star_eq_sum_rotList (T := T) hac hbc hab hk heven
+        hclose' hnd' (fun q : Fin D.n => (if (K.sig (K.num q)).testBit i then 1 else 0 : ZMod 2))
+      refine (Finset.sum_congr rfl fun q _ => by rw [hvr]).trans (hsum.trans ?_)
+      have hmap : (T.rotList aF bF (K.deg f) r).map
+          (fun q : Fin D.n => (if (K.sig (K.num q)).testBit i then 1 else 0 : ZMod 2)) =
+          (D.rotListN K.a K.b (K.deg f) (D.lrep f)).map
+            (fun q => (if (K.sig (K.num q)).testBit i then 1 else 0 : ZMod 2)) := by
+        rw [← Tables.map_val_rotList hD aF bF (K.deg f) r, List.map_map]
+        rfl
+      rw [hmap, ← ite_testBit_foldr_xor (fun q => K.sig (K.num q)) i, hx]
+      simp
   have hface : ∀ (f : Fin D.nv) (i : ℕ), ∑ e : Fin K.ne,
       ((if S.faceL e = f then 1 else 0) + (if S.faceR e = f then 1 else 0)) *
         (if (sigA e).testBit i then 1 else 0 : ZMod 2) = 0 := by
     intro f i
-    by_cases hi : i < K.w
-    · have hx := testBit_xorBelow hK.hne (fun e =>
-        Nat.xor (Nat.shiftLeft (K.sig e) (Nat.mul K.w (K.faceL D e)))
-          (Nat.shiftLeft (K.sig e) (Nat.mul K.w (K.faceR D e)))) (K.w * f + i)
-      have hz : xorBelow K.ne (fun e =>
-        Nat.xor (Nat.shiftLeft (K.sig e) (Nat.mul K.w (K.faceL D e)))
-          (Nat.shiftLeft (K.sig e) (Nat.mul K.w (K.faceR D e)))) = 0 := hK.face
-      rw [hz, Nat.zero_testBit, ← Fin.sum_univ_eq_sum_range] at hx
-      simp only [Bool.false_eq_true, ite_false] at hx
-      refine (Finset.sum_congr rfl fun e _ => ?_).trans hx.symm
-      have hs := (hK.edge e e.2).2.2.2.2.2.1
-      have hb : ∀ a b : Bool, ((if (a ^^ b) then 1 else 0 : ZMod 2)) =
-          (if a then 1 else 0) + if b then 1 else 0 := by decide
-      change _ = (if (K.sig e <<< (K.w * K.faceL D e) ^^^
-        K.sig e <<< (K.w * K.faceR D e)).testBit (K.w * f + i) then 1 else 0 : ZMod 2)
-      rw [Nat.testBit_xor, hb, testBit_shiftLeft_block hs hi, testBit_shiftLeft_block hs hi]
-      have hL : (S.faceL e = f) ↔ K.faceL D e = f.val :=
-        ⟨fun h => by rw [← hfL, h], fun h => Fin.ext h⟩
-      have hR : (S.faceR e = f) ↔ K.faceR D e = f.val :=
-        ⟨fun h => by rw [← hfR, h], fun h => Fin.ext h⟩
-      simp only [hL, hR, sigA]
-      by_cases h1 : K.faceL D e = f.val <;> by_cases h2 : K.faceR D e = f.val <;>
-        by_cases h3 : (K.sig e).testBit i = true <;> simp [h1, h2, h3]
-    · refine Finset.sum_eq_zero fun e _ => ?_
-      have hs := (hK.edge e e.2).2.2.2.2.2.1
-      have : (sigA e).testBit i = false :=
-        Nat.testBit_lt_two_pow (hs.trans_le (Nat.pow_le_pow_right (by decide) (not_lt.1 hi)))
-      rw [this]
-      simp
+    refine Eq.trans ?_ ((σ.sum_eq (fun q : Fin D.n => if T.vtx cF q = f then
+      (if (K.sig (K.num q)).testBit i then 1 else 0 : ZMod 2) else 0)).symm.trans (hstar f i))
+    refine Finset.sum_congr rfl fun e _ => ?_
+    have h1 : K.num (K.dart e) = e := (hK.edge e e.2).2.1
+    have h2 : K.num (D.nb K.c (K.dart e)) = e :=
+      ((hK.dart _ (hK.edge e e.2).1).2.1).trans h1
+    have hL : (T.vtx cF (σ.dart e) = f) ↔ (S.faceL e = f) := Iff.rfl
+    have hR : (T.vtx cF (T.nb cF (σ.dart e)) = f) ↔ (S.faceR e = f) := Iff.rfl
+    change _ = (if T.vtx cF (σ.dart e) = f then
+        (if (K.sig (K.num (K.dart e))).testBit i then 1 else 0 : ZMod 2) else 0) +
+      (if T.vtx cF (T.nb cF (σ.dart e)) = f then
+        (if (K.sig (K.num (D.nb K.c (K.dart e)))).testBit i then 1 else 0 : ZMod 2) else 0)
+    rw [h1, h2]
+    simp only [hL, hR, sigA]
+    split_ifs <;> simp
   have hsigF : ∀ i t, sigBit sigA i (S.faceBd t) = 0 := by
     intro i t
     rw [sigBit_apply]

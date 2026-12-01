@@ -1,6 +1,6 @@
 module
 
-public import QEC.Stabilizer.Codes.HyperbolicColor.C1344.Rank
+public import QEC.Stabilizer.Codes.HyperbolicColor.C1344.Check01
 
 /-!
 # The semi-hyperbolic color code `RPH85.40`, side length 1: `[[1344, 340, 12]]`
@@ -10,7 +10,8 @@ tiling `RPH85.40` of arXiv:2610.03682 with side length 1, on 1344 qubits.
 The paper quotes it as `[[1344, 340, 10-12]]` (tiling `8.8.8 (4,4,4)_271`).
 
 `stabilizerCodeWithDistance` gives its parameters `[[1344, 340, 12]]`.
-Everything is checked by the kernel from the tables of `Data` and `Rank`:
+Everything is checked by the kernel from the tables of `Data` and
+`Color<c>Data`, in the theorems of the `Check` files:
 
 * `tables_valid`, `sym_valid`: the tables describe a colored triangulation
   with three automorphisms that move every triangle into the base triangle;
@@ -19,7 +20,7 @@ Everything is checked by the kernel from the tables of `Data` and `Rank`:
   the restricted lattice of length at most `10` through a base edge;
 * `witnessX`, `witnessZ`: a zero-syndrome chain of weight `12` and a
   zero-syndrome chain meeting it in an odd number of qubits;
-* `rank_check`: a peeling order on the vertices, which gives the number of
+* `rank_valid`: a peeling order on the vertices, which gives the number of
   logical qubits.
 -/
 
@@ -29,43 +30,84 @@ namespace Quantum.Stabilizer.HyperbolicColor.C1344
 
 open ColorSurface StabilizerGroup
 
-theorem tables_valid : tables.Valid := tables.valid_of_check (by decide +kernel)
+theorem tables_valid : tables.Valid :=
+  forall_lt_of_seg
+    (seg_join (tables.ok_of_checkIn tables_seg_0)
+    (seg_join (tables.ok_of_checkIn tables_seg_1)
+    (tables.ok_of_checkIn tables_seg_2)))
 
-theorem sym_valid : sym.Valid tables := sym.valid_of_check tables (by decide +kernel)
+theorem sym_valid : sym.Valid tables :=
+  forall_lt_of_seg
+    (seg_join (sym.ok_of_checkIn tables sym_seg_0)
+    (seg_join (sym.ok_of_checkIn tables sym_seg_1)
+    (sym.ok_of_checkIn tables sym_seg_2)))
 
-theorem color0_static : color0.staticCheck tables = true := by decide +kernel
+theorem rank_valid : rank.Valid tables :=
+  forall_lt_of_seg
+    (rank.ok_of_checkIn tables rank_seg_0)
 
-theorem color0_start_0 : color0.startCheck tables 0 = true := by decide +kernel
+theorem color0_edge : ∀ e < color0.ne, color0.EdgeOK tables e :=
+  forall_lt_of_seg
+    (color0.ok_of_edgeIn tables color0_edge_seg_0)
 
-theorem color0_start : ∀ q0 < sym.per, color0.startCheck tables q0 = true := by
+theorem color0_dart : ∀ q < tables.n, color0.DartOK tables q :=
+  forall_lt_of_seg
+    (color0.ok_of_dartIn tables color0_dart_seg_0)
+
+theorem color0_vertex : ∀ f < tables.nv, color0.VertexOK tables f :=
+  forall_lt_of_seg
+    (color0.ok_of_vertexIn tables color0_vertex_seg_0)
+
+theorem color0_star : ∀ f < tables.nv, color0.StarOK tables f :=
+  forall_lt_of_seg
+    (color0.ok_of_starIn tables color0_star_seg_0)
+
+theorem color0_start : ∀ q0 < sym.per, color0.StartOK tables q0 := by
   intro q0 hq0
   change q0 < 1 at hq0
   interval_cases q0
-  · exact color0_start_0
+  · exact color0.startOK_of_searchCheck tables color0_search_0
+      (forall_lt_of_seg
+        (color0.ok_of_stepIn tables color0_step_0_seg_0))
 
 theorem color0_valid : color0.Valid tables sym.per :=
-  color0.valid_of_check tables color0_static color0_start
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+    color0_edge, color0_dart, color0_vertex, color0_star, color0_start⟩
 
-theorem color1_static : color1.staticCheck tables = true := by decide +kernel
+theorem color1_edge : ∀ e < color1.ne, color1.EdgeOK tables e :=
+  forall_lt_of_seg
+    (color1.ok_of_edgeIn tables color1_edge_seg_0)
 
-theorem color1_start_0 : color1.startCheck tables 0 = true := by decide +kernel
+theorem color1_dart : ∀ q < tables.n, color1.DartOK tables q :=
+  forall_lt_of_seg
+    (color1.ok_of_dartIn tables color1_dart_seg_0)
 
-theorem color1_start : ∀ q0 < sym.per, color1.startCheck tables q0 = true := by
+theorem color1_vertex : ∀ f < tables.nv, color1.VertexOK tables f :=
+  forall_lt_of_seg
+    (color1.ok_of_vertexIn tables color1_vertex_seg_0)
+
+theorem color1_star : ∀ f < tables.nv, color1.StarOK tables f :=
+  forall_lt_of_seg
+    (color1.ok_of_starIn tables color1_star_seg_0)
+
+theorem color1_start : ∀ q0 < sym.per, color1.StartOK tables q0 := by
   intro q0 hq0
   change q0 < 1 at hq0
   interval_cases q0
-  · exact color1_start_0
+  · exact color1.startOK_of_searchCheck tables color1_search_0
+      (forall_lt_of_seg
+        (color1.ok_of_stepIn tables color1_step_0_seg_0))
 
 theorem color1_valid : color1.Valid tables sym.per :=
-  color1.valid_of_check tables color1_static color1_start
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+    color1_edge, color1_dart, color1_vertex, color1_star, color1_start⟩
 
 /-- The colored triangulation: 1344 triangles, 504 vertices. -/
 def triangulation : ColorTriangulation := Tables.toTriangulation tables_valid
 
 /-- The checks have rank `504 - 2`: the code has `340` logical qubits. -/
 theorem finrank_H1 : Module.finrank (ZMod 2) triangulation.homologicalCode.H1 = 340 :=
-  (Tables.finrank_H1 tables_valid (rank.valid_of_check tables rank_check) (by decide)).trans
-    (by decide)
+  (Tables.finrank_H1 tables_valid rank_valid (by decide)).trans (by decide)
 
 /-- The color code: 1344 qubits, 340 logical qubits. Its stabilizer group is
 generated by the X check and the Z check of every vertex. -/

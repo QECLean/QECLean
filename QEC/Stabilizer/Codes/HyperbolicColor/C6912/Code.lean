@@ -1,8 +1,8 @@
 module
 
-public import QEC.Stabilizer.Codes.HyperbolicColor.C6912.Color0
-public import QEC.Stabilizer.Codes.HyperbolicColor.C6912.Color2
-public import QEC.Stabilizer.Codes.HyperbolicColor.C6912.Rank
+public import QEC.Stabilizer.Codes.HyperbolicColor.C6912.Check01
+public import QEC.Stabilizer.Codes.HyperbolicColor.C6912.Check02
+public import QEC.Stabilizer.Codes.HyperbolicColor.C6912.Check03
 
 /-!
 # The semi-hyperbolic color code `RPH55.86`, side length 4: `[[6912, 220, 24]]`
@@ -12,7 +12,8 @@ tiling `RPH55.86` of arXiv:2610.03682 with side length 4, on 6912 qubits.
 The paper quotes it as `[[6912, 220, 20-24]]` (tiling `12.12.12 (6,6,6)_445`).
 
 `stabilizerCodeWithDistance` gives its parameters `[[6912, 220, 24]]`.
-Everything is checked by the kernel from the tables of `Data` and `Rank`:
+Everything is checked by the kernel from the tables of `Data` and
+`Color<c>Data`, in the theorems of the `Check` files:
 
 * `tables_valid`, `sym_valid`: the tables describe a colored triangulation
   with three automorphisms that move every triangle into the base triangle;
@@ -21,7 +22,7 @@ Everything is checked by the kernel from the tables of `Data` and `Rank`:
   the restricted lattice of length at most `22` through a base edge;
 * `witnessX`, `witnessZ`: a zero-syndrome chain of weight `24` and a
   zero-syndrome chain meeting it in an odd number of qubits;
-* `rank_check`: a peeling order on the vertices, which gives the number of
+* `rank_valid`: a peeling order on the vertices, which gives the number of
   logical qubits.
 -/
 
@@ -31,17 +32,280 @@ namespace Quantum.Stabilizer.HyperbolicColor.C6912
 
 open ColorSurface StabilizerGroup
 
-theorem tables_valid : tables.Valid := tables.valid_of_check (by decide +kernel)
+theorem tables_valid : tables.Valid :=
+  forall_lt_of_seg
+    (seg_join (tables.ok_of_checkIn tables_seg_0)
+    (seg_join (tables.ok_of_checkIn tables_seg_1)
+    (seg_join (tables.ok_of_checkIn tables_seg_2)
+    (seg_join (tables.ok_of_checkIn tables_seg_3)
+    (seg_join (tables.ok_of_checkIn tables_seg_4)
+    (seg_join (tables.ok_of_checkIn tables_seg_5)
+    (seg_join (tables.ok_of_checkIn tables_seg_6)
+    (seg_join (tables.ok_of_checkIn tables_seg_7)
+    (seg_join (tables.ok_of_checkIn tables_seg_8)
+    (seg_join (tables.ok_of_checkIn tables_seg_9)
+    (seg_join (tables.ok_of_checkIn tables_seg_10)
+    (seg_join (tables.ok_of_checkIn tables_seg_11)
+    (seg_join (tables.ok_of_checkIn tables_seg_12)
+    (tables.ok_of_checkIn tables_seg_13))))))))))))))
 
-theorem sym_valid : sym.Valid tables := sym.valid_of_check tables (by decide +kernel)
+theorem sym_valid : sym.Valid tables :=
+  forall_lt_of_seg
+    (seg_join (sym.ok_of_checkIn tables sym_seg_0)
+    (seg_join (sym.ok_of_checkIn tables sym_seg_1)
+    (seg_join (sym.ok_of_checkIn tables sym_seg_2)
+    (seg_join (sym.ok_of_checkIn tables sym_seg_3)
+    (seg_join (sym.ok_of_checkIn tables sym_seg_4)
+    (seg_join (sym.ok_of_checkIn tables sym_seg_5)
+    (seg_join (sym.ok_of_checkIn tables sym_seg_6)
+    (seg_join (sym.ok_of_checkIn tables sym_seg_7)
+    (seg_join (sym.ok_of_checkIn tables sym_seg_8)
+    (seg_join (sym.ok_of_checkIn tables sym_seg_9)
+    (sym.ok_of_checkIn tables sym_seg_10)))))))))))
+
+theorem rank_valid : rank.Valid tables :=
+  forall_lt_of_seg
+    (seg_join (rank.ok_of_checkIn tables rank_seg_0)
+    (rank.ok_of_checkIn tables rank_seg_1))
+
+theorem color0_edge : ∀ e < color0.ne, color0.EdgeOK tables e :=
+  forall_lt_of_seg
+    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_0)
+    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_1)
+    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_2)
+    (color0.ok_of_edgeIn tables color0_edge_seg_3))))
+
+theorem color0_dart : ∀ q < tables.n, color0.DartOK tables q :=
+  forall_lt_of_seg
+    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_0)
+    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_1)
+    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_2)
+    (color0.ok_of_dartIn tables color0_dart_seg_3))))
+
+theorem color0_vertex : ∀ f < tables.nv, color0.VertexOK tables f :=
+  forall_lt_of_seg
+    (seg_join (color0.ok_of_vertexIn tables color0_vertex_seg_0)
+    (color0.ok_of_vertexIn tables color0_vertex_seg_1))
+
+theorem color0_star : ∀ f < tables.nv, color0.StarOK tables f :=
+  forall_lt_of_seg
+    (seg_join (color0.ok_of_starIn tables color0_star_seg_0)
+    (seg_join (color0.ok_of_starIn tables color0_star_seg_1)
+    (seg_join (color0.ok_of_starIn tables color0_star_seg_2)
+    (seg_join (color0.ok_of_starIn tables color0_star_seg_3)
+    (color0.ok_of_starIn tables color0_star_seg_4)))))
+
+theorem color0_start : ∀ q0 < sym.per, color0.StartOK tables q0 := by
+  intro q0 hq0
+  change q0 < 16 at hq0
+  interval_cases q0
+  · exact color0.startOK_of_searchCheck tables color0_search_0
+      (forall_lt_of_seg
+        (seg_join (color0.ok_of_stepIn tables color0_step_0_seg_0)
+        (seg_join (color0.ok_of_stepIn tables color0_step_0_seg_1)
+        (color0.ok_of_stepIn tables color0_step_0_seg_2))))
+  · exact color0.startOK_of_searchCheck tables color0_search_1
+      (forall_lt_of_seg
+        (seg_join (color0.ok_of_stepIn tables color0_step_1_seg_0)
+        (seg_join (color0.ok_of_stepIn tables color0_step_1_seg_1)
+        (color0.ok_of_stepIn tables color0_step_1_seg_2))))
+  · exact color0.startOK_of_searchCheck tables color0_search_2
+      (forall_lt_of_seg
+        (seg_join (color0.ok_of_stepIn tables color0_step_2_seg_0)
+        (seg_join (color0.ok_of_stepIn tables color0_step_2_seg_1)
+        (color0.ok_of_stepIn tables color0_step_2_seg_2))))
+  · exact color0.startOK_of_searchCheck tables color0_search_3
+      (forall_lt_of_seg
+        (seg_join (color0.ok_of_stepIn tables color0_step_3_seg_0)
+        (seg_join (color0.ok_of_stepIn tables color0_step_3_seg_1)
+        (color0.ok_of_stepIn tables color0_step_3_seg_2))))
+  · exact color0.startOK_of_searchCheck tables color0_search_4
+      (forall_lt_of_seg
+        (seg_join (color0.ok_of_stepIn tables color0_step_4_seg_0)
+        (seg_join (color0.ok_of_stepIn tables color0_step_4_seg_1)
+        (color0.ok_of_stepIn tables color0_step_4_seg_2))))
+  · exact color0.startOK_of_searchCheck tables color0_search_5
+      (forall_lt_of_seg
+        (seg_join (color0.ok_of_stepIn tables color0_step_5_seg_0)
+        (seg_join (color0.ok_of_stepIn tables color0_step_5_seg_1)
+        (color0.ok_of_stepIn tables color0_step_5_seg_2))))
+  · exact color0.startOK_of_searchCheck tables color0_search_6
+      (forall_lt_of_seg
+        (seg_join (color0.ok_of_stepIn tables color0_step_6_seg_0)
+        (seg_join (color0.ok_of_stepIn tables color0_step_6_seg_1)
+        (color0.ok_of_stepIn tables color0_step_6_seg_2))))
+  · exact color0.startOK_of_searchCheck tables color0_search_7
+      (forall_lt_of_seg
+        (seg_join (color0.ok_of_stepIn tables color0_step_7_seg_0)
+        (seg_join (color0.ok_of_stepIn tables color0_step_7_seg_1)
+        (color0.ok_of_stepIn tables color0_step_7_seg_2))))
+  · exact color0.startOK_of_searchCheck tables color0_search_8
+      (forall_lt_of_seg
+        (seg_join (color0.ok_of_stepIn tables color0_step_8_seg_0)
+        (seg_join (color0.ok_of_stepIn tables color0_step_8_seg_1)
+        (color0.ok_of_stepIn tables color0_step_8_seg_2))))
+  · exact color0.startOK_of_searchCheck tables color0_search_9
+      (forall_lt_of_seg
+        (seg_join (color0.ok_of_stepIn tables color0_step_9_seg_0)
+        (seg_join (color0.ok_of_stepIn tables color0_step_9_seg_1)
+        (color0.ok_of_stepIn tables color0_step_9_seg_2))))
+  · exact color0.startOK_of_searchCheck tables color0_search_10
+      (forall_lt_of_seg
+        (seg_join (color0.ok_of_stepIn tables color0_step_10_seg_0)
+        (seg_join (color0.ok_of_stepIn tables color0_step_10_seg_1)
+        (color0.ok_of_stepIn tables color0_step_10_seg_2))))
+  · exact color0.startOK_of_searchCheck tables color0_search_11
+      (forall_lt_of_seg
+        (seg_join (color0.ok_of_stepIn tables color0_step_11_seg_0)
+        (seg_join (color0.ok_of_stepIn tables color0_step_11_seg_1)
+        (color0.ok_of_stepIn tables color0_step_11_seg_2))))
+  · exact color0.startOK_of_searchCheck tables color0_search_12
+      (forall_lt_of_seg
+        (seg_join (color0.ok_of_stepIn tables color0_step_12_seg_0)
+        (seg_join (color0.ok_of_stepIn tables color0_step_12_seg_1)
+        (color0.ok_of_stepIn tables color0_step_12_seg_2))))
+  · exact color0.startOK_of_searchCheck tables color0_search_13
+      (forall_lt_of_seg
+        (seg_join (color0.ok_of_stepIn tables color0_step_13_seg_0)
+        (seg_join (color0.ok_of_stepIn tables color0_step_13_seg_1)
+        (color0.ok_of_stepIn tables color0_step_13_seg_2))))
+  · exact color0.startOK_of_searchCheck tables color0_search_14
+      (forall_lt_of_seg
+        (seg_join (color0.ok_of_stepIn tables color0_step_14_seg_0)
+        (seg_join (color0.ok_of_stepIn tables color0_step_14_seg_1)
+        (color0.ok_of_stepIn tables color0_step_14_seg_2))))
+  · exact color0.startOK_of_searchCheck tables color0_search_15
+      (forall_lt_of_seg
+        (seg_join (color0.ok_of_stepIn tables color0_step_15_seg_0)
+        (seg_join (color0.ok_of_stepIn tables color0_step_15_seg_1)
+        (color0.ok_of_stepIn tables color0_step_15_seg_2))))
+
+theorem color0_valid : color0.Valid tables sym.per :=
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+    color0_edge, color0_dart, color0_vertex, color0_star, color0_start⟩
+
+theorem color2_edge : ∀ e < color2.ne, color2.EdgeOK tables e :=
+  forall_lt_of_seg
+    (seg_join (color2.ok_of_edgeIn tables color2_edge_seg_0)
+    (seg_join (color2.ok_of_edgeIn tables color2_edge_seg_1)
+    (seg_join (color2.ok_of_edgeIn tables color2_edge_seg_2)
+    (color2.ok_of_edgeIn tables color2_edge_seg_3))))
+
+theorem color2_dart : ∀ q < tables.n, color2.DartOK tables q :=
+  forall_lt_of_seg
+    (seg_join (color2.ok_of_dartIn tables color2_dart_seg_0)
+    (seg_join (color2.ok_of_dartIn tables color2_dart_seg_1)
+    (seg_join (color2.ok_of_dartIn tables color2_dart_seg_2)
+    (color2.ok_of_dartIn tables color2_dart_seg_3))))
+
+theorem color2_vertex : ∀ f < tables.nv, color2.VertexOK tables f :=
+  forall_lt_of_seg
+    (seg_join (color2.ok_of_vertexIn tables color2_vertex_seg_0)
+    (color2.ok_of_vertexIn tables color2_vertex_seg_1))
+
+theorem color2_star : ∀ f < tables.nv, color2.StarOK tables f :=
+  forall_lt_of_seg
+    (seg_join (color2.ok_of_starIn tables color2_star_seg_0)
+    (seg_join (color2.ok_of_starIn tables color2_star_seg_1)
+    (seg_join (color2.ok_of_starIn tables color2_star_seg_2)
+    (seg_join (color2.ok_of_starIn tables color2_star_seg_3)
+    (color2.ok_of_starIn tables color2_star_seg_4)))))
+
+theorem color2_start : ∀ q0 < sym.per, color2.StartOK tables q0 := by
+  intro q0 hq0
+  change q0 < 16 at hq0
+  interval_cases q0
+  · exact color2.startOK_of_searchCheck tables color2_search_0
+      (forall_lt_of_seg
+        (seg_join (color2.ok_of_stepIn tables color2_step_0_seg_0)
+        (seg_join (color2.ok_of_stepIn tables color2_step_0_seg_1)
+        (color2.ok_of_stepIn tables color2_step_0_seg_2))))
+  · exact color2.startOK_of_searchCheck tables color2_search_1
+      (forall_lt_of_seg
+        (seg_join (color2.ok_of_stepIn tables color2_step_1_seg_0)
+        (seg_join (color2.ok_of_stepIn tables color2_step_1_seg_1)
+        (color2.ok_of_stepIn tables color2_step_1_seg_2))))
+  · exact color2.startOK_of_searchCheck tables color2_search_2
+      (forall_lt_of_seg
+        (seg_join (color2.ok_of_stepIn tables color2_step_2_seg_0)
+        (seg_join (color2.ok_of_stepIn tables color2_step_2_seg_1)
+        (color2.ok_of_stepIn tables color2_step_2_seg_2))))
+  · exact color2.startOK_of_searchCheck tables color2_search_3
+      (forall_lt_of_seg
+        (seg_join (color2.ok_of_stepIn tables color2_step_3_seg_0)
+        (seg_join (color2.ok_of_stepIn tables color2_step_3_seg_1)
+        (color2.ok_of_stepIn tables color2_step_3_seg_2))))
+  · exact color2.startOK_of_searchCheck tables color2_search_4
+      (forall_lt_of_seg
+        (seg_join (color2.ok_of_stepIn tables color2_step_4_seg_0)
+        (seg_join (color2.ok_of_stepIn tables color2_step_4_seg_1)
+        (color2.ok_of_stepIn tables color2_step_4_seg_2))))
+  · exact color2.startOK_of_searchCheck tables color2_search_5
+      (forall_lt_of_seg
+        (seg_join (color2.ok_of_stepIn tables color2_step_5_seg_0)
+        (seg_join (color2.ok_of_stepIn tables color2_step_5_seg_1)
+        (color2.ok_of_stepIn tables color2_step_5_seg_2))))
+  · exact color2.startOK_of_searchCheck tables color2_search_6
+      (forall_lt_of_seg
+        (seg_join (color2.ok_of_stepIn tables color2_step_6_seg_0)
+        (seg_join (color2.ok_of_stepIn tables color2_step_6_seg_1)
+        (color2.ok_of_stepIn tables color2_step_6_seg_2))))
+  · exact color2.startOK_of_searchCheck tables color2_search_7
+      (forall_lt_of_seg
+        (seg_join (color2.ok_of_stepIn tables color2_step_7_seg_0)
+        (seg_join (color2.ok_of_stepIn tables color2_step_7_seg_1)
+        (color2.ok_of_stepIn tables color2_step_7_seg_2))))
+  · exact color2.startOK_of_searchCheck tables color2_search_8
+      (forall_lt_of_seg
+        (seg_join (color2.ok_of_stepIn tables color2_step_8_seg_0)
+        (seg_join (color2.ok_of_stepIn tables color2_step_8_seg_1)
+        (color2.ok_of_stepIn tables color2_step_8_seg_2))))
+  · exact color2.startOK_of_searchCheck tables color2_search_9
+      (forall_lt_of_seg
+        (seg_join (color2.ok_of_stepIn tables color2_step_9_seg_0)
+        (seg_join (color2.ok_of_stepIn tables color2_step_9_seg_1)
+        (color2.ok_of_stepIn tables color2_step_9_seg_2))))
+  · exact color2.startOK_of_searchCheck tables color2_search_10
+      (forall_lt_of_seg
+        (seg_join (color2.ok_of_stepIn tables color2_step_10_seg_0)
+        (seg_join (color2.ok_of_stepIn tables color2_step_10_seg_1)
+        (color2.ok_of_stepIn tables color2_step_10_seg_2))))
+  · exact color2.startOK_of_searchCheck tables color2_search_11
+      (forall_lt_of_seg
+        (seg_join (color2.ok_of_stepIn tables color2_step_11_seg_0)
+        (seg_join (color2.ok_of_stepIn tables color2_step_11_seg_1)
+        (color2.ok_of_stepIn tables color2_step_11_seg_2))))
+  · exact color2.startOK_of_searchCheck tables color2_search_12
+      (forall_lt_of_seg
+        (seg_join (color2.ok_of_stepIn tables color2_step_12_seg_0)
+        (seg_join (color2.ok_of_stepIn tables color2_step_12_seg_1)
+        (color2.ok_of_stepIn tables color2_step_12_seg_2))))
+  · exact color2.startOK_of_searchCheck tables color2_search_13
+      (forall_lt_of_seg
+        (seg_join (color2.ok_of_stepIn tables color2_step_13_seg_0)
+        (seg_join (color2.ok_of_stepIn tables color2_step_13_seg_1)
+        (color2.ok_of_stepIn tables color2_step_13_seg_2))))
+  · exact color2.startOK_of_searchCheck tables color2_search_14
+      (forall_lt_of_seg
+        (seg_join (color2.ok_of_stepIn tables color2_step_14_seg_0)
+        (seg_join (color2.ok_of_stepIn tables color2_step_14_seg_1)
+        (color2.ok_of_stepIn tables color2_step_14_seg_2))))
+  · exact color2.startOK_of_searchCheck tables color2_search_15
+      (forall_lt_of_seg
+        (seg_join (color2.ok_of_stepIn tables color2_step_15_seg_0)
+        (seg_join (color2.ok_of_stepIn tables color2_step_15_seg_1)
+        (color2.ok_of_stepIn tables color2_step_15_seg_2))))
+
+theorem color2_valid : color2.Valid tables sym.per :=
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+    color2_edge, color2_dart, color2_vertex, color2_star, color2_start⟩
 
 /-- The colored triangulation: 6912 triangles, 3348 vertices. -/
 def triangulation : ColorTriangulation := Tables.toTriangulation tables_valid
 
 /-- The checks have rank `3348 - 2`: the code has `220` logical qubits. -/
 theorem finrank_H1 : Module.finrank (ZMod 2) triangulation.homologicalCode.H1 = 220 :=
-  (Tables.finrank_H1 tables_valid (rank.valid_of_check tables rank_check) (by decide)).trans
-    (by decide)
+  (Tables.finrank_H1 tables_valid rank_valid (by decide)).trans (by decide)
 
 /-- The color code: 6912 qubits, 220 logical qubits. Its stabilizer group is
 generated by the X check and the Z check of every vertex. -/

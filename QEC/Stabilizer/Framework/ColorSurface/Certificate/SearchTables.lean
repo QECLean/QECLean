@@ -187,6 +187,17 @@ def check : Bool := allBelow D.n fun q => decide (Y.OKAt D 0 q ∧ Y.OKAt D 1 q 
 
 theorem valid_of_check (h : Y.check D = true) : Y.Valid D := forall_lt_of_allBelow h
 
+/-- The Boolean check of the conditions of `Valid` on a range of triangles. -/
+def checkIn (lo hi : ℕ) : Bool :=
+  allIn lo hi fun q => decide (Y.OKAt D 0 q ∧ Y.OKAt D 1 q ∧ Y.OKAt D 2 q ∧
+    (q < Y.per ∨ Y.arank (Y.aut 0 q) < Y.arank q ∨ Y.arank (Y.aut 1 q) < Y.arank q ∨
+      Y.arank (Y.aut 2 q) < Y.arank q))
+
+theorem ok_of_checkIn {lo hi : ℕ} (h : Y.checkIn D lo hi = true) :
+    ∀ q, lo ≤ q → q < hi → Y.OKAt D 0 q ∧ Y.OKAt D 1 q ∧ Y.OKAt D 2 q ∧
+      (q < Y.per ∨ Y.arank (Y.aut 0 q) < Y.arank q ∨ Y.arank (Y.aut 1 q) < Y.arank q ∨
+        Y.arank (Y.aut 2 q) < Y.arank q) := forall_of_allIn h
+
 variable {D Y}
 
 /-- Every triangle can be moved into the base by an automorphism. -/
