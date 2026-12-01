@@ -35,18 +35,19 @@ from tilings import tiling  # noqa: E402
 from witness import string_logical, left_action, syndrome_zero  # noqa: E402
 
 LEAF_BITS = 65536
-# estimated kernel seconds per item of each check (measured on 5k-21k qubit codes;
-# a table lookup costs about 40 microseconds), and per theorem
-RATE = dict(tables=0.0040, sym=0.0040, dart=0.0010, edge=0.0012, vertex=0.0010, square=0.0015,
-            star=0.0012, rank=0.0010, step=0.0009, node=0.0015, closed=0.012)
+# estimated kernel seconds per item of each check, and per theorem (measured;
+# a table lookup costs about 40 microseconds, decoding an adjacency list a few
+# milliseconds, which dominates the edge and square checks: 5 to 15 ms each)
+RATE = dict(tables=0.0040, sym=0.0040, dart=0.0010, edge=0.010, vertex=0.0010, square=0.012,
+            star=0.0025, rank=0.0025, step=0.0009, node=0.0015, closed=0.012)
 THEOREM_SECONDS = 0.7
 # The kernel retains every intermediate term of one theorem: measured megabytes
 # per item. A range is cut so that one theorem stays below SEG_MB.
-MEM = dict(tables=1.0, sym=0.8, dart=0.3, edge=0.5, vertex=0.3, star=0.6, square=0.5,
+MEM = dict(tables=1.0, sym=0.8, dart=0.3, edge=1.2, vertex=0.3, star=0.6, square=1.0,
            rank=0.3, step=0.18)
 SEG_MB = float(os.environ.get("HYPCOLOR_SEG_MB", "450"))
 SEG_SECONDS = float(os.environ.get("HYPCOLOR_SEG", "40"))
-FILE_SECONDS = float(os.environ.get("HYPCOLOR_FILE", "150"))
+FILE_SECONDS = float(os.environ.get("HYPCOLOR_FILE", "110"))
 # A search is cut into subtrees of at most this many nodes, a closed walk
 # counting for 8: the kernel keeps about 0.2 MB per unit until the theorem ends.
 SEARCH_CAP = int(os.environ.get("HYPCOLOR_SEARCH", "5000"))
