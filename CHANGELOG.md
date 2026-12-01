@@ -32,7 +32,7 @@ See [RELEASING.md](RELEASING.md) for how to cut a release.
   (`SearchData.dfsSub_of_children`).
 - `Framework/ColorSurface/Rank`: the number of logical qubits of a color code
   on a connected surface, `n - 2 (nv - 2)` (`finrank_H1_eq`).
-- `Codes/HyperbolicColor`: 18 semi-hyperbolic color codes of arXiv:2610.03682
+- `Codes/HyperbolicColor`: 19 semi-hyperbolic color codes of arXiv:2610.03682
   as `StabilizerCodeWithDistance n k d`, from `[[1344, 340, 12]]` to
   `[[80640, 2356, 32]]`, with the exact distances the paper leaves as ranges;
   the list is in the README of the directory. The five on more than 20 000
