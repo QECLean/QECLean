@@ -86,6 +86,86 @@ def dfs : ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ → Bool
       else if b < D.need st.2 (σ ^^^ D.sig st.1) then true
       else dfs b st.2 (σ ^^^ D.sig st.1) (vis ||| 1 <<< st.2) (st.1 :: acc) (D.step aux st.1)
 
+/-- The search below a path of branch choices. `dfsSub π b v σ vis acc aux`
+follows only the `i`-th listed step at the current vertex, for the successive
+`i` of `π`, and then searches as `dfs`. A search succeeds if it succeeds below
+each of its branches (`dfsSub_of_children`), which cuts a long search into
+independent checks. -/
+def dfsSub : List ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ → Bool
+  | [], b, v, σ, vis, acc, aux => D.dfs b v σ vis acc aux
+  | _ :: _, 0, _, _, _, _, _ => true
+  | i :: π, b + 1, v, σ, vis, acc, aux =>
+    match (D.adj v)[i]? with
+    | none => true
+    | some st =>
+      if st.2 = D.s then
+        (σ ^^^ D.sig st.1 == 0) || D.ok (st.1 :: acc) (D.step aux st.1)
+      else if vis.testBit st.2 then true
+      else if b < D.need st.2 (σ ^^^ D.sig st.1) then true
+      else dfsSub π b st.2 (σ ^^^ D.sig st.1) (vis ||| 1 <<< st.2) (st.1 :: acc)
+        (D.step aux st.1)
+
+/-- A search below a path succeeds if it succeeds below each of its branches,
+where `dmax` bounds the number of steps listed at a vertex. -/
+theorem dfsSub_of_children {dmax : ℕ} (hlen : ∀ v, (D.adj v).length ≤ dmax) :
+    ∀ (π : List ℕ) (b v σ vis : ℕ) (acc aux : List ℕ),
+      (∀ i < dmax, D.dfsSub (π ++ [i]) b v σ vis acc aux = true) →
+      D.dfsSub π b v σ vis acc aux = true := by
+  intro π
+  induction π with
+  | nil =>
+    intro b v σ vis acc aux h
+    cases b with
+    | zero => rfl
+    | succ b =>
+      rw [dfsSub, dfs, List.all_eq_true]
+      intro st hst
+      obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hst
+      have := h i (lt_of_lt_of_le hi (hlen v))
+      rw [List.nil_append, dfsSub, List.getElem?_eq_getElem hi] at this
+      simpa only [dfsSub] using this
+  | cons j π ih =>
+    intro b v σ vis acc aux h
+    cases b with
+    | zero => rfl
+    | succ b =>
+      rw [dfsSub]
+      cases hj : (D.adj v)[j]? with
+      | none => rfl
+      | some st =>
+        have hpos : 0 < dmax := by
+          have := (List.getElem?_eq_some_iff.1 hj).1
+          have := hlen v
+          omega
+        have hall : ∀ i < dmax,
+            (if st.2 = D.s then
+              (σ ^^^ D.sig st.1 == 0) || D.ok (st.1 :: acc) (D.step aux st.1)
+            else if vis.testBit st.2 then true
+            else if b < D.need st.2 (σ ^^^ D.sig st.1) then true
+            else D.dfsSub (π ++ [i]) b st.2 (σ ^^^ D.sig st.1) (vis ||| 1 <<< st.2)
+              (st.1 :: acc) (D.step aux st.1)) = true := by
+          intro i hi
+          have := h i hi
+          rwa [List.cons_append, dfsSub, hj] at this
+        change (if st.2 = D.s then
+            (σ ^^^ D.sig st.1 == 0) || D.ok (st.1 :: acc) (D.step aux st.1)
+          else if vis.testBit st.2 then true
+          else if b < D.need st.2 (σ ^^^ D.sig st.1) then true
+          else D.dfsSub π b st.2 (σ ^^^ D.sig st.1) (vis ||| 1 <<< st.2)
+            (st.1 :: acc) (D.step aux st.1)) = true
+        by_cases h1 : st.2 = D.s
+        · have := hall 0 hpos
+          rw [ite_eq_left h1] at this ⊢
+          exact this
+        · by_cases h2 : vis.testBit st.2 = true
+          · rw [ite_eq_right h1, ite_eq_left h2]
+          · by_cases h3 : b < D.need st.2 (σ ^^^ D.sig st.1)
+            · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_left h3]
+            · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3]
+              refine ih _ _ _ _ _ _ fun i hi => ?_
+              have := hall i hi
+              rwa [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3] at this
+
 end SearchData
 
 /-- The search data `D` describes the multigraph `G` and the start vertex `s`

@@ -25,8 +25,9 @@ dictionary with the general theory is
   chain is in `resBoundaries c`;
 * `resWeight_eq_card`: `resWeight` counts the edges of the restriction.
 
-`Multigraph.two_lt_card_support` bounds the size of a nonzero even chain in a
-bipartite graph without parallel edges.
+`Multigraph.two_lt_card_support` and `Multigraph.four_lt_card_support` bound
+the size of a nonzero even chain in a bipartite graph without parallel edges,
+and without cycles of length four.
 -/
 
 @[expose] public section
@@ -35,6 +36,42 @@ namespace Quantum.Stabilizer.ColorSurface
 
 open scoped BigOperators
 open Homological
+
+/-- In an even chain of a bipartite multigraph, every edge of the chain has
+another edge of the chain at its left end. -/
+theorem Multigraph.exists_ne_left_of_bd_eq_zero {V E : Type} [DecidableEq V] [Fintype E]
+    (G : Multigraph V E) (hbip : ∀ e e', G.left e ≠ G.right e')
+    {α : E → ZMod 2} (hα : G.bd α = 0) {e : E} (he : α e ≠ 0) :
+    ∃ e₁, e₁ ≠ e ∧ α e₁ ≠ 0 ∧ G.left e₁ = G.left e := by
+  classical
+  by_contra hno
+  have hb := congrFun hα (G.left e)
+  rw [Multigraph.bd_apply, Finset.sum_eq_single e (fun e₁ _ hne => ?_)
+    (fun h => absurd (Finset.mem_univ _) h)] at hb
+  · rw [ite_eq_left rfl, ite_eq_right (hbip e e).symm, add_zero, mul_one] at hb
+    exact he hb
+  · rw [ite_eq_right (hbip e e₁).symm, add_zero]
+    by_cases hl : G.left e₁ = G.left e
+    · rw [not_not.1 fun h => hno ⟨e₁, hne, h, hl⟩, zero_mul]
+    · rw [ite_eq_right hl, mul_zero]
+
+/-- In an even chain of a bipartite multigraph, every edge of the chain has
+another edge of the chain at its right end. -/
+theorem Multigraph.exists_ne_right_of_bd_eq_zero {V E : Type} [DecidableEq V] [Fintype E]
+    (G : Multigraph V E) (hbip : ∀ e e', G.left e ≠ G.right e')
+    {α : E → ZMod 2} (hα : G.bd α = 0) {e : E} (he : α e ≠ 0) :
+    ∃ e₂, e₂ ≠ e ∧ α e₂ ≠ 0 ∧ G.right e₂ = G.right e := by
+  classical
+  by_contra hno
+  have hb := congrFun hα (G.right e)
+  rw [Multigraph.bd_apply, Finset.sum_eq_single e (fun e₂ _ hne => ?_)
+    (fun h => absurd (Finset.mem_univ _) h)] at hb
+  · rw [ite_eq_left rfl, ite_eq_right (hbip e e), zero_add, mul_one] at hb
+    exact he hb
+  · rw [ite_eq_right (hbip e₂ e), zero_add]
+    by_cases hr : G.right e₂ = G.right e
+    · rw [not_not.1 fun h => hno ⟨e₂, hne, h, hr⟩, zero_mul]
+    · rw [ite_eq_right hr, mul_zero]
 
 /-- A nonzero even chain of a bipartite multigraph without parallel edges has
 at least three edges. -/
@@ -46,31 +83,58 @@ theorem Multigraph.two_lt_card_support {V E : Type} [DecidableEq V] [Fintype E]
   classical
   obtain ⟨e, he⟩ := Function.ne_iff.1 h0
   have he' : α e ≠ 0 := he
-  obtain ⟨e₁, hne₁, hα₁, hl⟩ : ∃ e₁, e₁ ≠ e ∧ α e₁ ≠ 0 ∧ G.left e₁ = G.left e := by
-    by_contra hno
-    have hb := congrFun hα (G.left e)
-    rw [Multigraph.bd_apply, Finset.sum_eq_single e (fun e₁ _ hne => ?_)
-      (fun h => absurd (Finset.mem_univ _) h)] at hb
-    · rw [ite_eq_left rfl, ite_eq_right (hbip e e).symm, add_zero, mul_one] at hb
-      exact he' hb
-    · rw [ite_eq_right (hbip e e₁).symm, add_zero]
-      by_cases hl : G.left e₁ = G.left e
-      · rw [not_not.1 fun h => hno ⟨e₁, hne, h, hl⟩, zero_mul]
-      · rw [ite_eq_right hl, mul_zero]
-  obtain ⟨e₂, hne₂, hα₂, hr⟩ : ∃ e₂, e₂ ≠ e ∧ α e₂ ≠ 0 ∧ G.right e₂ = G.right e := by
-    by_contra hno
-    have hb := congrFun hα (G.right e)
-    rw [Multigraph.bd_apply, Finset.sum_eq_single e (fun e₂ _ hne => ?_)
-      (fun h => absurd (Finset.mem_univ _) h)] at hb
-    · rw [ite_eq_left rfl, ite_eq_right (hbip e e), zero_add, mul_one] at hb
-      exact he' hb
-    · rw [ite_eq_right (hbip e₂ e), zero_add]
-      by_cases hr : G.right e₂ = G.right e
-      · rw [not_not.1 fun h => hno ⟨e₂, hne, h, hr⟩, zero_mul]
-      · rw [ite_eq_right hr, mul_zero]
+  obtain ⟨e₁, hne₁, hα₁, hl⟩ := G.exists_ne_left_of_bd_eq_zero hbip hα he'
+  obtain ⟨e₂, hne₂, hα₂, hr⟩ := G.exists_ne_right_of_bd_eq_zero hbip hα he'
   refine Finset.two_lt_card.2 ⟨e, by simpa using he', e₁, by simpa using hα₁, e₂,
     by simpa using hα₂, hne₁.symm, hne₂.symm, fun h => hne₁ ?_⟩
   exact hpar _ _ hl (h ▸ hr)
+
+/-- A nonzero even chain of a bipartite multigraph without parallel edges and
+without cycles of length four has at least five edges. The last hypothesis
+says that four edges `u — v`, `u — v₁`, `u₂ — v`, `u₂ — v₁` never close up
+into a square. -/
+theorem Multigraph.four_lt_card_support {V E : Type} [DecidableEq V] [Fintype E]
+    (G : Multigraph V E) (hbip : ∀ e e', G.left e ≠ G.right e')
+    (hpar : ∀ e e', G.left e = G.left e' → G.right e = G.right e' → e = e')
+    (hsq : ∀ e e₁ e₂ e₃, G.left e₁ = G.left e → G.right e₂ = G.right e →
+      G.left e₃ = G.left e₂ → G.right e₃ = G.right e₁ → e₁ = e ∨ e₂ = e)
+    {α : E → ZMod 2} (hα : G.bd α = 0) (h0 : α ≠ 0) :
+    4 < (Finset.univ.filter fun e => α e ≠ 0).card := by
+  classical
+  obtain ⟨e, he⟩ := Function.ne_iff.1 h0
+  have he' : α e ≠ 0 := he
+  obtain ⟨e₁, hne₁, hα₁, hl₁⟩ := G.exists_ne_left_of_bd_eq_zero hbip hα he'
+  obtain ⟨e₂, hne₂, hα₂, hr₂⟩ := G.exists_ne_right_of_bd_eq_zero hbip hα he'
+  obtain ⟨e₃, hne₃, hα₃, hr₃⟩ := G.exists_ne_right_of_bd_eq_zero hbip hα hα₁
+  obtain ⟨e₄, hne₄, hα₄, hl₄⟩ := G.exists_ne_left_of_bd_eq_zero hbip hα hα₂
+  have hr1 : G.right e₁ ≠ G.right e := fun h => hne₁ (hpar _ _ hl₁ h)
+  have hl2 : G.left e₂ ≠ G.left e := fun h => hne₂ (hpar _ _ h hr₂)
+  have h12 : e₁ ≠ e₂ := fun h => hr1 (h ▸ hr₂)
+  have h3e : e₃ ≠ e := fun h => hr1 (by rw [← hr₃, h])
+  have h32 : e₃ ≠ e₂ := fun h => hr1 (by rw [← hr₃, h, hr₂])
+  have h4e : e₄ ≠ e := fun h => hl2 (by rw [← hl₄, h])
+  have h41 : e₄ ≠ e₁ := fun h => hl2 (by rw [← hl₄, h, hl₁])
+  have h43 : e₄ ≠ e₃ := fun h =>
+    (hsq e e₁ e₂ e₃ hl₁ hr₂ (h ▸ hl₄) hr₃).elim hne₁ hne₂
+  have hsub : ({e, e₁, e₂, e₃, e₄} : Finset E) ⊆ Finset.univ.filter fun e => α e ≠ 0 := by
+    intro x hx
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+    rw [Finset.mem_filter]
+    rcases hx with rfl | rfl | rfl | rfl | rfl
+    exacts [⟨Finset.mem_univ _, he'⟩, ⟨Finset.mem_univ _, hα₁⟩, ⟨Finset.mem_univ _, hα₂⟩,
+      ⟨Finset.mem_univ _, hα₃⟩, ⟨Finset.mem_univ _, hα₄⟩]
+  have hcard : ({e, e₁, e₂, e₃, e₄} : Finset E).card = 5 := by
+    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
+      Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
+    · simpa using h43.symm
+    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+      exact ⟨h32.symm, hne₄.symm⟩
+    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+      exact ⟨h12, hne₃.symm, h41.symm⟩
+    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+      exact ⟨hne₁.symm, hne₂.symm, h3e.symm, h4e.symm⟩
+  have := Finset.card_le_card hsub
+  omega
 
 /-- A naming of the `c`-edges of a triangulation by a type `E`, with a chosen
 dart on every edge. -/

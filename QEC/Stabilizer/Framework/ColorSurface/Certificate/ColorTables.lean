@@ -17,6 +17,11 @@ checked face by face (`StarOK`): the walk around the vertex lists its
 triangles, and the signatures of their edges must cancel. The conditions are
 checked on ranges (`edgeIn`, `dartIn`, `vertexIn`, `starIn`), one
 kernel-checked theorem per range, so that no single check runs for long.
+
+A closed walk found by a search is settled by its odd components (`okWalk`)
+or by nested odd cuts (`okCut`). The search may run up to `lim < sys + 3`,
+or up to `lim < sys + 5` when no vertex lies on a cycle of length four
+(`SquareOK`, checked on the ranges `squareIn`).
 -/
 
 @[expose] public section
@@ -42,6 +47,28 @@ per vertex. -/
 def unpackAdj (tab we wv dmax v : ℕ) : List (ℕ × ℕ) :=
   unpackAdjGo we wv dmax
     (Nat.land (Nat.shiftRight tab (dmax * (1 + we + wv) * v)) (2 ^ (dmax * (1 + we + wv)) - 1))
+
+/-- The vertices of a list as a set of bits: bit `f + 1` for the vertex `f`. -/
+def maskOf (l : List ℕ) : ℕ :=
+  l.foldr (fun f m => Nat.lor m (Nat.shiftLeft 1 (f + 1))) 0
+
+theorem testBit_maskOf {k : ℕ} : ∀ {l : List ℕ}, (maskOf l).testBit (k + 1) = true ↔ k ∈ l
+  | [] => by simp [maskOf]
+  | f :: l => by
+    change ((maskOf l ||| 1 <<< (f + 1)).testBit (k + 1)) = true ↔ _
+    rw [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow, Bool.or_eq_true,
+      decide_eq_true_eq, testBit_maskOf, List.mem_cons]
+    exact ⟨fun h => h.elim Or.inr fun h => Or.inl (Nat.succ_injective h).symm,
+      fun h => h.elim (fun h => Or.inr (congrArg Nat.succ h.symm)) Or.inl⟩
+
+/-- At most `k` records are decoded. -/
+theorem length_unpackAdjGo_le (we wv : ℕ) : ∀ k r, (unpackAdjGo we wv k r).length ≤ k
+  | 0, _ => Nat.le_refl 0
+  | k + 1, r => by
+    rw [unpackAdjGo]
+    split_ifs
+    · exact Nat.succ_le_succ (length_unpackAdjGo_le we wv k _)
+    · exact (length_unpackAdjGo_le we wv k _).trans (Nat.le_succ k)
 
 /-- The certificate for one color, on natural-number codes. -/
 structure ColorTables where
@@ -149,12 +176,11 @@ def StepOK (j u v sg : ℕ) : Prop :=
   K.d0 j u ≤ K.d0 j v + 1 ∧
     K.d1 j u ≤ (if K.pre j u ^^^ sg = K.pre j v then K.d1 j v else K.d0 j v) + 1
 
-/-- The vertex bits of the two sides of the edges of `acc` whose left side lies
-in the set `N` (bit `f + 1` for the vertex `f`). -/
-def facesIn (N : ℕ) (acc : List ℕ) : ℕ :=
-  acc.foldr (fun e m => if Nat.testBit N (K.faceL D e + 1) then
-    Nat.lor m (Nat.lor (Nat.shiftLeft 1 (K.faceL D e + 1)) (Nat.shiftLeft 1 (K.faceR D e + 1)))
-    else m) 0
+/-- The two sides of the edges of `acc` whose left side lies in the set `N`
+(bit `f + 1` for the vertex `f`). -/
+def facesOf (N : ℕ) (acc : List ℕ) : List ℕ :=
+  acc.foldr (fun e l => if Nat.testBit N (K.faceL D e + 1) then
+    K.faceL D e :: K.faceR D e :: l else l) []
 
 /-- The set `N` is closed under the edges of `acc` and contains an odd number
 of them. -/
@@ -162,62 +188,74 @@ def cutOK (N : ℕ) (acc : List ℕ) : Bool :=
   (acc.all fun e => Nat.testBit N (K.faceL D e + 1) == Nat.testBit N (K.faceR D e + 1)) &&
     Nat.beq ((acc.countP fun e => Nat.testBit N (K.faceL D e + 1)) % 2) 1
 
-/-- Every neighbor, in the shrunk lattice, of a vertex of `N0` on the walk lies
-in `N1`: the neighbors of a vertex are found by walking around it. -/
-def nbrOK (N0 N1 : ℕ) (acc : List ℕ) : Bool :=
-  acc.all fun e => !(Nat.testBit N0 (K.faceL D e + 1)) ||
-    ([K.faceL D e, K.faceR D e].all fun f =>
-      (D.rotListN K.a K.b (K.deg f) (D.lrep f)).all fun q =>
-        Nat.testBit N1 (D.vtx K.c (D.nb K.c q) + 1))
+/-- Every neighbor, in the shrunk lattice, of a vertex of the list `l` lies in
+the set `N`: the neighbors of a vertex are found by walking around it. -/
+def nbrOK (l : List ℕ) (N : ℕ) : Bool :=
+  l.all fun f => (D.rotListN K.a K.b (K.deg f) (D.lrep f)).all fun q =>
+    Nat.testBit N (D.vtx K.c (D.nb K.c q) + 1)
 
-/-- A candidate for the second cut: `N0` with the components of all its
-neighbors. An untrusted computation; `okCut` checks what it uses. -/
-def grow (comps : List ℕ) (N0 : ℕ) (acc : List ℕ) : ℕ :=
-  acc.foldl (fun m e => if Nat.testBit N0 (K.faceL D e + 1) then
-      [K.faceL D e, K.faceR D e].foldl (fun m f =>
-        (D.rotListN K.a K.b (K.deg f) (D.lrep f)).foldl (fun m q =>
-          if Nat.testBit m (D.vtx K.c (D.nb K.c q) + 1) then m
-          else match comps.find? fun cmp => Nat.testBit cmp (D.vtx K.c (D.nb K.c q) + 1) with
-            | some cmp => Nat.lor m cmp
-            | none => Nat.lor m (Nat.shiftLeft 1 (D.vtx K.c (D.nb K.c q) + 1))) m) m
-    else m) N0
+/-- A candidate for the next cut: the vertices of `l` with all their
+neighbors, a neighbor on the walk coming with its whole component. An
+untrusted computation; `cutsFrom` checks what it uses. -/
+def grow (comps l acc : List ℕ) : List ℕ :=
+  (l.foldl (fun (s : ℕ × List ℕ) f =>
+    (D.rotListN K.a K.b (K.deg f) (D.lrep f)).foldl (fun (s : ℕ × List ℕ) q =>
+      if Nat.testBit s.1 (D.vtx K.c (D.nb K.c q) + 1) then s
+      else match comps.find? fun cmp => Nat.testBit cmp (D.vtx K.c (D.nb K.c q) + 1) with
+        | some cmp => (Nat.lor s.1 cmp, K.facesOf D cmp acc ++ s.2)
+        | none => (Nat.lor s.1 (Nat.shiftLeft 1 (D.vtx K.c (D.nb K.c q) + 1)),
+            D.vtx K.c (D.nb K.c q) :: s.2)) s) (maskOf l, l)).2
 
-/-- The check of a closed walk by two nested odd cuts: an odd component `N0`
-of the walk, and a set containing it and all its neighbors that is again
-closed and odd. Then two more edges carry two darts. -/
+/-- `r` further nested odd cuts above the list `l` of vertices: each is closed
+under the edges of the walk, contains an odd number of them, and contains the
+previous cut with all its neighbors. -/
+def cutsFrom (comps acc : List ℕ) : ℕ → List ℕ → Bool
+  | 0, _ => true
+  | r + 1, l =>
+    K.cutOK D (maskOf (K.grow D comps l acc)) acc &&
+      (l.all fun f => Nat.testBit (maskOf (K.grow D comps l acc)) (f + 1)) &&
+      K.nbrOK D l (maskOf (K.grow D comps l acc)) &&
+      cutsFrom comps acc r (K.grow D comps l acc)
+
+/-- The check of a closed walk by nested odd cuts: an odd component of the
+walk, then `(lim - length) / 2` times the previous cut with its neighbors,
+each again closed and odd. Every cut is left by an edge with two darts, so
+`r` cuts cost `2 r`, which with the length of the walk exceeds `lim`. -/
 def okCut (acc comps : List ℕ) : Bool :=
-  match comps.find? fun cmp => Nat.testBit cmp 0 with
-  | none => false
-  | some N0 =>
-    Nat.ble K.sys acc.length && Nat.blt K.lim (acc.length + 4) &&
-      K.cutOK D N0 acc && K.cutOK D (K.grow D comps N0 acc) acc &&
-      Nat.beq (Nat.land (Nat.shiftRight N0 1) (Nat.shiftRight (K.grow D comps N0 acc) 1))
-        (Nat.shiftRight N0 1) &&
-      Nat.beq (Nat.shiftRight (K.facesIn D N0 acc) 1) (Nat.shiftRight N0 1) &&
-      K.nbrOK D N0 (K.grow D comps N0 acc) acc
+  Nat.ble K.sys acc.length &&
+    comps.any fun cmp => Nat.testBit cmp 0 &&
+      K.cutOK D (maskOf (K.facesOf D cmp acc)) acc &&
+      K.cutsFrom D comps acc ((K.lim - acc.length) / 2) (K.facesOf D cmp acc)
 
-/-- A vertex bit of `facesIn` comes from an edge of the list with left side
-in `N`. -/
-theorem exists_of_testBit_facesIn {N k : ℕ} : ∀ {acc : List ℕ},
-    (K.facesIn D N acc).testBit k = true →
-    ∃ e ∈ acc, N.testBit (K.faceL D e + 1) = true ∧
-      (K.faceL D e + 1 = k ∨ K.faceR D e + 1 = k)
-  | [], h => by simp [facesIn] at h
-  | e :: acc, h => by
-    rw [facesIn, List.foldr_cons] at h
-    split_ifs at h with hN
-    · change ((K.facesIn D N acc |||
-        (1 <<< (K.faceL D e + 1) ||| 1 <<< (K.faceR D e + 1))).testBit k) = true at h
-      rw [Nat.testBit_or, Nat.testBit_or, Nat.one_shiftLeft, Nat.one_shiftLeft,
-        Nat.testBit_two_pow, Nat.testBit_two_pow, Bool.or_eq_true, Bool.or_eq_true,
-        decide_eq_true_eq, decide_eq_true_eq] at h
-      rcases h with h | h | h
-      · obtain ⟨e', he', h'⟩ := exists_of_testBit_facesIn h
-        exact ⟨e', List.mem_cons_of_mem _ he', h'⟩
-      · exact ⟨e, List.mem_cons_self, hN, Or.inl h⟩
-      · exact ⟨e, List.mem_cons_self, hN, Or.inr h⟩
-    · obtain ⟨e', he', h'⟩ := exists_of_testBit_facesIn h
-      exact ⟨e', List.mem_cons_of_mem _ he', h'⟩
+/-- The cuts that a successful `cutsFrom` has checked, as lists of vertices. -/
+theorem exists_cuts_of_cutsFrom {comps acc : List ℕ} : ∀ (r : ℕ) (l : List ℕ),
+    K.cutsFrom D comps acc r l = true →
+    ∃ L : ℕ → List ℕ, L 0 = l ∧ ∀ j < r,
+      K.cutOK D (maskOf (L (j + 1))) acc = true ∧ (∀ f ∈ L j, f ∈ L (j + 1)) ∧
+        K.nbrOK D (L j) (maskOf (L (j + 1))) = true
+  | 0, l, _ => ⟨fun _ => l, rfl, fun j hj => absurd hj (Nat.not_lt_zero j)⟩
+  | r + 1, l, h => by
+    rw [cutsFrom, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
+    obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
+    obtain ⟨L, hL0, hL⟩ := exists_cuts_of_cutsFrom r _ h4
+    refine ⟨fun j => j.casesOn l L, rfl, fun j hj => ?_⟩
+    cases j with
+    | zero =>
+      change K.cutOK D (maskOf (L 0)) acc = true ∧ (∀ f ∈ l, f ∈ L 0) ∧
+        K.nbrOK D l (maskOf (L 0)) = true
+      rw [hL0]
+      exact ⟨h1, fun f hf => testBit_maskOf.1 (List.all_eq_true.1 h2 f hf), h3⟩
+    | succ j => exact hL j (Nat.lt_of_succ_lt_succ hj)
+
+/-- The vertices two steps away from `u` in the restricted lattice: through
+each edge at `u`, then each other edge at its end. -/
+def twoStep (u : ℕ) : List ℕ :=
+  (K.adj u).flatMap fun p => ((K.adj p.2).filter fun p' => !(Nat.beq p'.1 p.1)).map Prod.snd
+
+/-- The vertex `u`, if it is a left end of edges, lies on no cycle of length
+four of the restricted lattice: no vertex is reached from `u` by two different
+paths of two edges. -/
+def SquareOK (u : ℕ) : Prop := D.col u ≠ K.a ∨ (K.twoStep u).Nodup
 
 /-- The search data of the base dart `q0`. -/
 def searchData (q0 : ℕ) : SearchData where
@@ -261,6 +299,10 @@ instance (q0 u v sg : ℕ) : Decidable (K.StepOK q0 u v sg) := by
   unfold StepOK
   infer_instance
 
+instance (u : ℕ) : Decidable (K.SquareOK D u) := by
+  unfold SquareOK
+  infer_instance
+
 /-- The certificate is valid, with base darts `q0 < per`. -/
 structure Valid (per : ℕ) : Prop where
   hc : K.c < 3
@@ -270,7 +312,7 @@ structure Valid (per : ℕ) : Prop where
   hbc : K.b ≠ K.c
   hab : K.a ≠ K.b
   hsys : K.sys ≤ K.lim + 1
-  hlim : K.lim < K.sys + 3
+  hlim : K.lim < K.sys + 3 ∨ (K.lim < K.sys + 5 ∧ ∀ u < D.nv, K.SquareOK D u)
   edge : ∀ e < K.ne, K.EdgeOK D e
   dart : ∀ q < D.n, K.DartOK D q
   vertex : ∀ f < D.nv, K.VertexOK D f
@@ -288,6 +330,12 @@ def vertexIn (lo hi : ℕ) : Bool := allIn lo hi fun f => decide (K.VertexOK D f
 
 /-- The Boolean check of `StarOK` on a range of vertices. -/
 def starIn (lo hi : ℕ) : Bool := allIn lo hi fun f => decide (K.StarOK D f)
+
+/-- The Boolean check of `SquareOK` on a range of vertices. -/
+def squareIn (lo hi : ℕ) : Bool := allIn lo hi fun u => decide (K.SquareOK D u)
+
+theorem ok_of_squareIn {lo hi : ℕ} (h : K.squareIn D lo hi = true) :
+    ∀ u, lo ≤ u → u < hi → K.SquareOK D u := forall_of_allIn h
 
 theorem ok_of_edgeIn {lo hi : ℕ} (h : K.edgeIn D lo hi = true) :
     ∀ e, lo ≤ e → e < hi → K.EdgeOK D e := forall_of_allIn h
@@ -329,6 +377,37 @@ theorem startOK_of_searchCheck {q0 j : ℕ} (hj : K.sclass q0 = j)
   subst hj
   simp only [searchCheck, Bool.and_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1.1, h.1.2, hs, h.2⟩
+
+/-- The search from the base dart `q0` below a path of branch choices (see
+`SearchData.dfsSub`). -/
+def searchSub (q0 : ℕ) (π : List ℕ) : Bool :=
+  (K.searchData D q0).dfsSub π (K.lim - 1) (K.right D (K.num q0)) (K.sig (K.num q0))
+    (1 <<< K.right D (K.num q0)) [K.num q0]
+    (addComp [] (K.faceL D (K.num q0)) (K.faceR D (K.num q0)))
+
+/-- A search below a path succeeds if it succeeds below each of its branches.
+This cuts a long search into several kernel checks. -/
+theorem searchSub_of_children {dmax : ℕ} (hlen : ∀ v, (K.adj v).length ≤ dmax) {q0 : ℕ}
+    {π : List ℕ} (h : ∀ i < dmax, K.searchSub D q0 (π ++ [i]) = true) :
+    K.searchSub D q0 π = true :=
+  (K.searchData D q0).dfsSub_of_children hlen π _ _ _ _ _ _ h
+
+/-- The searches below several branches of a path at once. -/
+def searchSubs (q0 : ℕ) (π is : List ℕ) : Bool :=
+  is.all fun i => K.searchSub D q0 (π ++ [i])
+
+theorem searchSub_of_searchSubs {q0 : ℕ} {π is : List ℕ}
+    (h : K.searchSubs D q0 π is = true) {i : ℕ} (hi : i ∈ is) :
+    K.searchSub D q0 (π ++ [i]) = true :=
+  List.all_eq_true.1 h i hi
+
+/-- The check of a base dart from the search below the empty path. -/
+theorem searchCheck_of_searchSub {q0 : ℕ}
+    (hpre : K.pre (K.sclass q0) (K.left D (K.num q0)) = 0)
+    (hd0 : K.d0 (K.sclass q0) (K.left D (K.num q0)) = 0)
+    (h : K.searchSub D q0 [] = true) : K.searchCheck D q0 = true := by
+  simp only [searchCheck, Bool.and_eq_true, decide_eq_true_eq]
+  exact ⟨⟨hpre, hd0⟩, h⟩
 
 end ColorTables
 

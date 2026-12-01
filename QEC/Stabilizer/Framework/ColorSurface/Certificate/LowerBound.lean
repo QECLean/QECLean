@@ -15,7 +15,8 @@ has weight more than `lim`. Its hypotheses are
 * for every base dart, a search (`SearchData.dfs`) over the simple closed walks
   through its edge of length at most `lim` and nonzero signature, which
   establishes `WalkBound` for each of them;
-* no parallel edges in `R_c`, and `lim < sys + 3`.
+* a bound `g` on the girth of `R_c` (every nonzero even chain has at least
+  `g` edges), and `lim < sys + g`.
 
 `WalkBound` for a closed walk `W` says that `W` has at least `sys` edges and
 that every chain restricting to `W`, with an even number of darts at each
@@ -36,9 +37,9 @@ The proof has two steps. First the restricted systole: a restricted cycle
 that is not a boundary and has the fewest edges cannot be split into two even
 chains, so it is a simple closed walk (`exists_closed_walk_of_indecomposable`),
 which the search has seen; hence it has at least `sys` edges. Then, for a
-zero-syndrome chain of weight at most `lim < sys + 3`, the restriction again
+zero-syndrome chain of weight at most `lim < sys + g`, the restriction again
 cannot be split, since one part would be a nontrivial cycle with at least
-`sys` edges and the other a nonzero even chain with at least three, and the
+`sys` edges and the other a nonzero even chain with at least `g`, and the
 search applies to it.
 -/
 
@@ -367,8 +368,6 @@ theorem lt_chainWeight_of_search [Fintype E] [DecidableEq E] {a b : Fin 3} (hac 
     (hab : a ≠ b)
     (σ : EdgeSection T c E) (sig : E → ℕ) (C : TreeCotree (T.restricted a b σ) sig)
     (hsigF : ∀ i t, sigBit sig i ((T.restricted a b σ).faceBd t) = 0)
-    (hpar : ∀ e e', (T.restricted a b σ).left e = (T.restricted a b σ).left e' →
-      (T.restricted a b σ).right e = (T.restricted a b σ).right e' → e = e')
     (B : T.Q → Prop) (hB : ∀ q, ∃ φ, T.IsAut φ ∧ B (φ q))
     (encV : T.V → ℕ) (encE : E → ℕ) {lim sys : ℕ}
     (hsearch : ∀ q0, B q0 → ∃ D : SearchData,
@@ -380,7 +379,10 @@ theorem lt_chainWeight_of_search [Fintype E] [DecidableEq E] {a b : Fin 3} (hac 
         (D.step [] (encE (σ.num q0))) = true ∧
       ∀ (W : List (E × T.V)) (aux : List ℕ),
         D.ok ((W.map fun st => encE st.1).reverse) aux = true → WalkBound σ lim sys W)
-    (hsys : sys ≤ lim + 1) (hlim : lim < sys + 3)
+    (hsys : sys ≤ lim + 1) {g : ℕ}
+    (hgirth : ∀ α : E → ZMod 2, (T.restricted a b σ).toMultigraph.bd α = 0 → α ≠ 0 →
+      g ≤ (Finset.univ.filter fun e => α e ≠ 0).card)
+    (hlim : lim < sys + g)
     (x : T.Q → ZMod 2) (hx : x ∈ T.homologicalCode.cycles) (hnb : x ∉ T.resBoundaries c) :
     lim < T.homologicalCode.chainWeight x := by
   classical
@@ -530,10 +532,9 @@ theorem lt_chainWeight_of_search [Fintype E] [DecidableEq E] {a b : Fin 3} (hac 
       obtain ⟨u, v, hu, hunb, hv, hv0, huv⟩ :=
         split (x ∘ ψ) hx'nb α hbdx' hbdα hsub hno.1 hno.2
       have h1 := sysL _ u rfl hu hunb
-      have h3 : 2 < T.resWeight c v := by
+      have h3 : g ≤ T.resWeight c v := by
         rw [σ.resWeight_eq_card]
-        exact S.toMultigraph.two_lt_card_support (restricted_left_ne_right σ hab) hpar
-          ((bd_chain_eq_zero_iff σ hac hbc hab v).2 hv) hv0
+        exact hgirth _ ((bd_chain_eq_zero_iff σ hac hbc hab v).2 hv) hv0
       omega) q0 hq0 hq0res
   obtain ⟨-, t, hlt, hfull⟩ := hWok
   have hfull' := hfull (x ∘ ψ) ((mem_cycles_iff c).1 hx').2 hnd hch

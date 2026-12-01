@@ -37,16 +37,19 @@ from witness import string_logical, left_action, syndrome_zero  # noqa: E402
 LEAF_BITS = 65536
 # estimated kernel seconds per item of each check (measured on 5k-21k qubit codes;
 # a table lookup costs about 40 microseconds), and per theorem
-RATE = dict(tables=0.0040, sym=0.0040, dart=0.0010, edge=0.0012, vertex=0.0010,
+RATE = dict(tables=0.0040, sym=0.0040, dart=0.0010, edge=0.0012, vertex=0.0010, square=0.0015,
             star=0.0012, rank=0.0010, step=0.0009, node=0.0015, closed=0.012)
 THEOREM_SECONDS = 0.7
 # The kernel retains every intermediate term of one theorem: measured megabytes
 # per item. A range is cut so that one theorem stays below SEG_MB.
-MEM = dict(tables=1.0, sym=0.8, dart=0.3, edge=0.5, vertex=0.3, star=0.6,
+MEM = dict(tables=1.0, sym=0.8, dart=0.3, edge=0.5, vertex=0.3, star=0.6, square=0.5,
            rank=0.3, step=0.18)
 SEG_MB = float(os.environ.get("HYPCOLOR_SEG_MB", "450"))
 SEG_SECONDS = float(os.environ.get("HYPCOLOR_SEG", "40"))
 FILE_SECONDS = float(os.environ.get("HYPCOLOR_FILE", "150"))
+# A search is cut into subtrees of at most this many nodes, a closed walk
+# counting for 8: the kernel keeps about 0.2 MB per unit until the theorem ends.
+SEARCH_CAP = int(os.environ.get("HYPCOLOR_SEARCH", "5000"))
 
 
 def bits(m):
@@ -71,6 +74,8 @@ class Gen:
         self.checks = []   # (theorem text, estimated seconds, colors used)
         self.segs = {}     # key -> list of (theorem name, lo, hi)
         self.sclass = {}   # color -> class of each base dart
+        self.wide = {}     # color -> whether the search runs beyond sys + 2
+        self.asm = {}      # color -> the theorems assembling the split searches
 
     # ---------------------------------------------------------- Lean output
     def emit(self, s=""):
@@ -150,6 +155,9 @@ class Gen:
 
     def write(self, outdir, fname):
         self.emit("end Quantum.Stabilizer.HyperbolicColor.%s" % self.name)
+        # the tables are only ever reduced by the kernel: not compiling them
+        # keeps the build products small
+        self.out = ["noncomputable " + x if x.startswith("def ") else x for x in self.out]
         with open(os.path.join(outdir, fname), "w") as f:
             f.write("\n".join(self.out) + "\n")
         size = sum(len(x) + 1 for x in self.out)
@@ -589,11 +597,72 @@ class Gen:
         self.segmented("color%d_dart" % c, n, "dart", "color%d.dartIn tables %%d %%d" % c, cs)
         self.segmented("color%d_vertex" % c, nv, "vertex", "color%d.vertexIn tables %%d %%d" % c, cs)
         self.segmented("color%d_star" % c, nv, "star", "color%d.starIn tables %%d %%d" % c, cs)
+        self.wide[c] = lim >= sys_ + 3
+        if self.wide[c]:
+            self.segmented("color%d_square" % c, nv, "square", "color%d.squareIn tables %%d %%d" % c, cs)
+        asm = []
         for q0 in range(per):
-            nodes, closed = stats[q0]
-            est = nodes * RATE["node"] + closed * RATE["closed"] + THEOREM_SECONDS
-            self.checks.append(("theorem color%d_search_%d : color%d.searchCheck tables %d = true := by\n  decide +kernel"
-                                % (c, q0, c, q0), est, {c}))
+            def walk(t):
+                """Leaves become kernel checks, inner nodes assembly theorems."""
+                nm = "color%d_search_%d_p%s" % (c, q0, "".join("_%d" % i for i in t[1]))
+                if t[0] == "leaf":
+                    est = t[2] * RATE["node"] + t[3] * RATE["closed"] + THEOREM_SECONDS
+                    self.checks.append((
+                        "theorem %s :\n    color%d.searchSub tables %d [%s] = true := by\n  decide +kernel"
+                        % (nm, c, q0, ", ".join(map(str, t[1]))), est, {c}))
+                    return nm
+                # the small subtrees below this node are checked together
+                names, bins = {}, []
+                for k in t[2]:
+                    if k[0] == "leaf":
+                        wt = max(1, k[2] + 8 * k[3])
+                        if not bins or bins[-1][0] + wt > SEARCH_CAP:
+                            bins.append([0, []])
+                        bins[-1][0] += wt
+                        bins[-1][1].append(k)
+                    else:
+                        names[k[1][-1]] = walk(k)
+                for gi, (_, ks) in enumerate(bins):
+                    gn = "%s_g%d" % (nm, gi)
+                    est = (sum(k[2] for k in ks) * RATE["node"] + sum(k[3] for k in ks) * RATE["closed"]
+                           + THEOREM_SECONDS)
+                    self.checks.append((
+                        "theorem %s :\n    color%d.searchSubs tables %d [%s] [%s] = true := by\n  decide +kernel"
+                        % (gn, c, q0, ", ".join(map(str, t[1])),
+                           ", ".join(str(k[1][-1]) for k in ks)), est, {c}))
+                    for k in ks:
+                        names[k[1][-1]] = "color%d.searchSub_of_searchSubs tables %s (by decide)" % (c, gn)
+                names = [names[i] for i in range(len(t[2]))]
+                lines, cur = [], "      exacts ["
+                for i, x in enumerate(names):
+                    piece = x + ("," if i + 1 < len(names) else "]")
+                    if len(cur) + len(piece) + 1 > 98:
+                        lines.append(cur.rstrip())
+                        cur = "        "
+                    cur += piece + " "
+                lines.append(cur.rstrip())
+                body = ("color%d.searchSub_of_children tables color%d_adj_length fun i hi => by\n"
+                        "      interval_cases i\n%s" % (c, c, "\n".join(lines)))
+                if t[1]:
+                    asm.append("theorem %s :\n    color%d.searchSub tables %d [%s] = true :=\n  %s\n"
+                               % (nm, c, q0, ", ".join(map(str, t[1])), body))
+                else:
+                    asm.append("theorem color%d_search_%d : color%d.searchCheck tables %d = true :=\n"
+                               "  color%d.searchCheck_of_searchSub tables (by decide +kernel) (by decide +kernel)\n"
+                               "    (%s)\n" % (c, q0, c, q0, c, body))
+                return nm
+            tree = K["plans"][q0]
+            if tree[0] == "leaf":
+                nodes, closed = stats[q0]
+                est = nodes * RATE["node"] + closed * RATE["closed"] + THEOREM_SECONDS
+                self.checks.append(("theorem color%d_search_%d : color%d.searchCheck tables %d = true := by\n  decide +kernel"
+                                    % (c, q0, c, q0), est, {c}))
+            else:
+                walk(tree)
+        if asm:
+            asm.insert(0, "theorem color%d_adj_length : ∀ v, (color%d.adj v).length ≤ %d :=\n"
+                          "  fun _ => length_unpackAdjGo_le _ _ _ _\n" % (c, c, dmax))
+        self.asm[c] = "\n".join(asm) + ("\n" if asm else "")
         for j in range(ns):
             self.segmented("color%d_step_%d" % (c, j), ne, "step",
                            "color%d.stepIn tables %d %%d %%d" % (c, j), cs)
@@ -603,15 +672,21 @@ class Gen:
                  "ball %d/%d bits" % (nb_, len(pidxs)), sum(x for x, _ in stats),
                  sum(y for _, y in stats)))
         print("    per start (nodes, closed):", " ".join("%d/%d" % st for st in stats),
-              " walks needing two cuts so far:", getattr(self, "cuts", 0))
+              " walks settled by nested cuts so far:", getattr(self, "cuts", 0))
 
     # --------------------------------------- mirror of the Lean-side search
     def simulate(self, K):
         nv, per = self.nv, self.per
         ne, left, right, sig, adj = K["ne"], K["left"], K["right"], K["sig"], K["adj"]
         lim, sys_ = K["lim"], K["sys"]
-        assert sys_ <= lim + 1 and lim < sys_ + 3, (lim, sys_)
-        stats = []
+        assert sys_ <= lim + 1 and lim < sys_ + 5, (lim, sys_)
+        if lim >= sys_ + 3:
+            # mirror of `SquareOK`: no vertex is reached twice in two steps
+            for u in range(nv):
+                if self.code.vcol[u] == K["a"]:
+                    two = [w for e, v in adj[u] for e2, w in adj[v] if e2 != e]
+                    assert len(set(two)) == len(two), "cycle of length four"
+        stats, plans = [], []
         for d0, d1, pre in zip(K["d0"], K["d1"], K["pre"]):
             for e in range(ne):
                 for u, v in ((left[e], right[e]), (right[e], left[e])):
@@ -642,42 +717,80 @@ class Gen:
                     return False
                 if lim < len(acc) + len(R):
                     return True
-                # two nested odd cuts: an odd component and its neighborhood
-                if not R or lim >= len(acc) + 4:
-                    return False
+                # nested odd cuts (mirror of `okCut`): an odd component, then
+                # (lim - length) / 2 times the previous cut with its neighbors
                 comp = {}
                 for f, r in labs.items():
                     comp.setdefault(r, set()).add(f)
-                n1 = set(comp[R[0]])
-                for f in comp[R[0]]:
-                    for q in self.star[f]:
-                        g = self.code.tri[self.code.nb[q][K["c"]]][K["c"]]
-                        n1 |= comp.get(lab(g), {g})
-                cnt[2] += 1
-                return sum(1 for e in acc if K["fL"][e] in n1) % 2 == 1
+                for seed in R:
+                    cut, good = set(comp[seed]), True
+                    for _ in range((lim - len(acc)) // 2):
+                        nxt = set(cut)
+                        for f in cut:
+                            for q in self.star[f]:
+                                g = self.code.tri[self.code.nb[q][K["c"]]][K["c"]]
+                                nxt |= comp.get(lab(g), {g})
+                        if sum(1 for e in acc if K["fL"][e] in nxt) % 2 != 1:
+                            good = False
+                            break
+                        cut = nxt
+                    if good:
+                        cnt[2] += 1
+                        return True
+                return False
+
+            okc = {}
+
+            def okm(acc):
+                key = tuple(acc)
+                if key not in okc:
+                    okc[key] = ok(acc)
+                return okc[key]
 
             def dfs(b, v, sg, vis, acc):
-                cnt[0] += 1
+                """Mirror of `SearchData.dfs`: (nodes, closed walks) below."""
+                nodes, closed = 1, 0
                 if b == 0:
-                    return True
+                    return nodes, closed
                 for e, u in adj[v]:
                     s2 = sg ^ sig[e]
                     if u == s:
                         if s2 != 0:
-                            cnt[1] += 1
-                            if not ok([e] + acc):
-                                print("  FAILING closed walk", [e] + acc)
-                                return False
+                            closed += 1
+                            assert okm([e] + acc), ("failing closed walk", [e] + acc)
                     elif u in vis:
                         continue
                     elif b - 1 < (d1[u] if s2 == pre[u] else d0[u]):
                         continue
-                    elif not dfs(b - 1, u, s2, vis | {u}, [e] + acc):
-                        return False
-                return True
-            assert dfs(lim - 1, v0, sig[e0], {v0}, [e0]), "search fails"
-            stats.append((cnt[0], cnt[1]))
+                    else:
+                        x, y = dfs(b - 1, u, s2, vis | {u}, [e] + acc)
+                        nodes += x
+                        closed += y
+                return nodes, closed
+
+            def plan(b, v, sg, vis, acc, path):
+                """Cut the search into subtrees: mirror of `SearchData.dfsSub`."""
+                nodes, closed = dfs(b, v, sg, vis, acc)
+                if nodes + 8 * closed <= SEARCH_CAP or b == 0:
+                    return ("leaf", path, nodes, closed)
+                kids = []
+                for i in range(K["dmax"]):
+                    if i >= len(adj[v]):
+                        kids.append(("leaf", path + [i], 0, 0))
+                        continue
+                    e, u = adj[v][i]
+                    s2 = sg ^ sig[e]
+                    if u == s:
+                        kids.append(("leaf", path + [i], 0, 1 if s2 else 0))
+                    elif u in vis or b - 1 < (d1[u] if s2 == pre[u] else d0[u]):
+                        kids.append(("leaf", path + [i], 0, 0))
+                    else:
+                        kids.append(plan(b - 1, u, s2, vis | {u}, [e] + acc, path + [i]))
+                return ("node", path, kids)
+            stats.append(dfs(lim - 1, v0, sig[e0], {v0}, [e0]))
+            plans.append(plan(lim - 1, v0, sig[e0], {v0}, [e0], []))
             self.cuts = getattr(self, 'cuts', 0) + cnt[2]
+        K["plans"] = plans
         return stats
 
     # -------------------------------------------------------------- witness
@@ -772,6 +885,12 @@ def main():
         Q = dict(c=c, per=code.per)
         for part in ("edge", "dart", "vertex", "star"):
             Q[part] = g.joined("color%d_%s" % (c, part), "color%d.ok_of_%sIn tables" % (c, part))
+        Q["hlim"] = "Or.inl (by decide)"
+        Q["square"] = g.asm[c]
+        if g.wide[c]:
+            Q["hlim"] = "Or.inr ⟨by decide, color%d_square⟩" % c
+            Q["square"] += ("theorem color%d_square : ∀ u < tables.nv, color%d.SquareOK tables u :=\n  %s\n\n"
+                           % (c, c, g.joined("color%d_square" % c, "color%d.ok_of_squareIn tables" % c)))
         Q["cases"] = "\n".join(
             "  · exact color%d.startOK_of_searchCheck tables (by decide) color%d_search_%d color%d_step_%d"
             % (c, c, q0, c, g.sclass[c][q0]) for q0 in range(code.per))
@@ -806,7 +925,7 @@ theorem color%(c)d_vertex : ∀ f < tables.nv, color%(c)d.VertexOK tables f :=
 theorem color%(c)d_star : ∀ f < tables.nv, color%(c)d.StarOK tables f :=
   %(star)s
 
-%(steps)s
+%(square)s%(steps)s
 theorem color%(c)d_start : ∀ q0 < sym.per, color%(c)d.StartOK tables q0 := by
   intro q0 hq0
   change q0 < %(per)d at hq0
@@ -814,8 +933,9 @@ theorem color%(c)d_start : ∀ q0 < sym.per, color%(c)d.StartOK tables q0 := by
 %(cases)s
 
 theorem color%(c)d_valid : color%(c)d.Valid tables sym.per :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
-    color%(c)d_edge, color%(c)d_dart, color%(c)d_vertex, color%(c)d_star, color%(c)d_start⟩
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+    %(hlim)s, color%(c)d_edge, color%(c)d_dart, color%(c)d_vertex, color%(c)d_star,
+    color%(c)d_start⟩
 """
 
 CODE_TEMPLATE = """module
@@ -837,7 +957,8 @@ Everything is checked by the kernel from the tables of `Data` and
   with three automorphisms that move every triangle into the base triangle;
 * `color%(c1)d_valid`, `color%(c2)d_valid`: for the colors `%(c1)d` and `%(c2)d`, the
   tree-cotree certificate and the search over the simple nontrivial cycles of
-  the restricted lattice of length at most `%(lim)d` through a base edge;
+  the restricted lattice of length at most `%(lim)d` through a base edge, each
+  settled by its odd components or by nested odd cuts;
 * `witnessX`, `witnessZ`: a zero-syndrome chain of weight `%(d)d` and a
   zero-syndrome chain meeting it in an odd number of qubits;
 * `rank_valid`: a peeling order on the vertices, which gives the number of
@@ -861,7 +982,7 @@ theorem rank_valid : rank.Valid tables :=
 
 %(blocks)s
 /-- The colored triangulation: %(n)d triangles, %(nv)d vertices. -/
-def triangulation : ColorTriangulation := Tables.toTriangulation tables_valid
+noncomputable def triangulation : ColorTriangulation := Tables.toTriangulation tables_valid
 
 /-- The checks have rank `%(nv)d - 2`: the code has `%(k)d` logical qubits. -/
 theorem finrank_H1 : Module.finrank (ZMod 2) triangulation.homologicalCode.H1 = %(k)d :=

@@ -3,6 +3,7 @@ module
 public import QEC.Stabilizer.Codes.HyperbolicColor.C6912.Check01
 public import QEC.Stabilizer.Codes.HyperbolicColor.C6912.Check02
 public import QEC.Stabilizer.Codes.HyperbolicColor.C6912.Check03
+public import QEC.Stabilizer.Codes.HyperbolicColor.C6912.Check04
 
 /-!
 # The semi-hyperbolic color code `RPH55.86`, side length 4: `[[6912, 220, 24]]`
@@ -19,7 +20,8 @@ Everything is checked by the kernel from the tables of `Data` and
   with three automorphisms that move every triangle into the base triangle;
 * `color0_valid`, `color2_valid`: for the colors `0` and `2`, the
   tree-cotree certificate and the search over the simple nontrivial cycles of
-  the restricted lattice of length at most `22` through a base edge;
+  the restricted lattice of length at most `22` through a base edge, each
+  settled by its odd components or by nested odd cuts;
 * `witnessX`, `witnessZ`: a zero-syndrome chain of weight `24` and a
   zero-syndrome chain meeting it in an odd number of qubits;
 * `rank_valid`: a peeling order on the vertices, which gives the number of
@@ -102,6 +104,207 @@ theorem color0_star : ∀ f < tables.nv, color0.StarOK tables f :=
     (seg_join (color0.ok_of_starIn tables color0_star_seg_3)
     (color0.ok_of_starIn tables color0_star_seg_4)))))
 
+theorem color0_adj_length : ∀ v, (color0.adj v).length ≤ 6 :=
+  fun _ => length_unpackAdjGo_le _ _ _ _
+
+theorem color0_search_3 : color0.searchCheck tables 3 = true :=
+  color0.searchCheck_of_searchSub tables (by decide +kernel) (by decide +kernel)
+    (color0.searchSub_of_children tables color0_adj_length fun i hi => by
+      interval_cases i
+      exacts [color0.searchSub_of_searchSubs tables color0_search_3_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_3_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_3_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_3_p_g1 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_3_p_g2 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_3_p_g2 (by decide)])
+
+theorem color0_search_5_p_1_1 :
+    color0.searchSub tables 5 [1, 1] = true :=
+  color0.searchSub_of_children tables color0_adj_length fun i hi => by
+      interval_cases i
+      exacts [color0.searchSub_of_searchSubs tables color0_search_5_p_1_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_5_p_1_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_5_p_1_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_5_p_1_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_5_p_1_1_g1 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_5_p_1_1_g1 (by decide)]
+
+theorem color0_search_5_p_1 :
+    color0.searchSub tables 5 [1] = true :=
+  color0.searchSub_of_children tables color0_adj_length fun i hi => by
+      interval_cases i
+      exacts [color0.searchSub_of_searchSubs tables color0_search_5_p_1_g0 (by decide),
+        color0_search_5_p_1_1,
+        color0.searchSub_of_searchSubs tables color0_search_5_p_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_5_p_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_5_p_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_5_p_1_g0 (by decide)]
+
+theorem color0_search_5 : color0.searchCheck tables 5 = true :=
+  color0.searchCheck_of_searchSub tables (by decide +kernel) (by decide +kernel)
+    (color0.searchSub_of_children tables color0_adj_length fun i hi => by
+      interval_cases i
+      exacts [color0.searchSub_of_searchSubs tables color0_search_5_p_g0 (by decide),
+        color0_search_5_p_1,
+        color0.searchSub_of_searchSubs tables color0_search_5_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_5_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_5_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_5_p_g0 (by decide)])
+
+theorem color0_search_6_p_2 :
+    color0.searchSub tables 6 [2] = true :=
+  color0.searchSub_of_children tables color0_adj_length fun i hi => by
+      interval_cases i
+      exacts [color0.searchSub_of_searchSubs tables color0_search_6_p_2_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_6_p_2_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_6_p_2_g1 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_6_p_2_g1 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_6_p_2_g1 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_6_p_2_g1 (by decide)]
+
+theorem color0_search_6 : color0.searchCheck tables 6 = true :=
+  color0.searchCheck_of_searchSub tables (by decide +kernel) (by decide +kernel)
+    (color0.searchSub_of_children tables color0_adj_length fun i hi => by
+      interval_cases i
+      exacts [color0.searchSub_of_searchSubs tables color0_search_6_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_6_p_g0 (by decide),
+        color0_search_6_p_2,
+        color0.searchSub_of_searchSubs tables color0_search_6_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_6_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_6_p_g0 (by decide)])
+
+theorem color0_search_8_p_1 :
+    color0.searchSub tables 8 [1] = true :=
+  color0.searchSub_of_children tables color0_adj_length fun i hi => by
+      interval_cases i
+      exacts [color0.searchSub_of_searchSubs tables color0_search_8_p_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_8_p_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_8_p_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_8_p_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_8_p_1_g1 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_8_p_1_g1 (by decide)]
+
+theorem color0_search_8 : color0.searchCheck tables 8 = true :=
+  color0.searchCheck_of_searchSub tables (by decide +kernel) (by decide +kernel)
+    (color0.searchSub_of_children tables color0_adj_length fun i hi => by
+      interval_cases i
+      exacts [color0.searchSub_of_searchSubs tables color0_search_8_p_g0 (by decide),
+        color0_search_8_p_1,
+        color0.searchSub_of_searchSubs tables color0_search_8_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_8_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_8_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_8_p_g0 (by decide)])
+
+theorem color0_search_9_p_0 :
+    color0.searchSub tables 9 [0] = true :=
+  color0.searchSub_of_children tables color0_adj_length fun i hi => by
+      interval_cases i
+      exacts [color0.searchSub_of_searchSubs tables color0_search_9_p_0_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_9_p_0_g1 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_9_p_0_g1 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_9_p_0_g1 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_9_p_0_g1 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_9_p_0_g1 (by decide)]
+
+theorem color0_search_9_p_2 :
+    color0.searchSub tables 9 [2] = true :=
+  color0.searchSub_of_children tables color0_adj_length fun i hi => by
+      interval_cases i
+      exacts [color0.searchSub_of_searchSubs tables color0_search_9_p_2_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_9_p_2_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_9_p_2_g1 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_9_p_2_g1 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_9_p_2_g1 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_9_p_2_g1 (by decide)]
+
+theorem color0_search_9 : color0.searchCheck tables 9 = true :=
+  color0.searchCheck_of_searchSub tables (by decide +kernel) (by decide +kernel)
+    (color0.searchSub_of_children tables color0_adj_length fun i hi => by
+      interval_cases i
+      exacts [color0_search_9_p_0,
+        color0.searchSub_of_searchSubs tables color0_search_9_p_g0 (by decide),
+        color0_search_9_p_2,
+        color0.searchSub_of_searchSubs tables color0_search_9_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_9_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_9_p_g0 (by decide)])
+
+theorem color0_search_12_p_2 :
+    color0.searchSub tables 12 [2] = true :=
+  color0.searchSub_of_children tables color0_adj_length fun i hi => by
+      interval_cases i
+      exacts [color0.searchSub_of_searchSubs tables color0_search_12_p_2_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_12_p_2_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_12_p_2_g1 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_12_p_2_g1 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_12_p_2_g1 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_12_p_2_g1 (by decide)]
+
+theorem color0_search_12 : color0.searchCheck tables 12 = true :=
+  color0.searchCheck_of_searchSub tables (by decide +kernel) (by decide +kernel)
+    (color0.searchSub_of_children tables color0_adj_length fun i hi => by
+      interval_cases i
+      exacts [color0.searchSub_of_searchSubs tables color0_search_12_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_12_p_g0 (by decide),
+        color0_search_12_p_2,
+        color0.searchSub_of_searchSubs tables color0_search_12_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_12_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_12_p_g0 (by decide)])
+
+theorem color0_search_14_p_1_1 :
+    color0.searchSub tables 14 [1, 1] = true :=
+  color0.searchSub_of_children tables color0_adj_length fun i hi => by
+      interval_cases i
+      exacts [color0.searchSub_of_searchSubs tables color0_search_14_p_1_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_14_p_1_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_14_p_1_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_14_p_1_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_14_p_1_1_g1 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_14_p_1_1_g1 (by decide)]
+
+theorem color0_search_14_p_1 :
+    color0.searchSub tables 14 [1] = true :=
+  color0.searchSub_of_children tables color0_adj_length fun i hi => by
+      interval_cases i
+      exacts [color0.searchSub_of_searchSubs tables color0_search_14_p_1_g0 (by decide),
+        color0_search_14_p_1_1,
+        color0.searchSub_of_searchSubs tables color0_search_14_p_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_14_p_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_14_p_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_14_p_1_g0 (by decide)]
+
+theorem color0_search_14 : color0.searchCheck tables 14 = true :=
+  color0.searchCheck_of_searchSub tables (by decide +kernel) (by decide +kernel)
+    (color0.searchSub_of_children tables color0_adj_length fun i hi => by
+      interval_cases i
+      exacts [color0.searchSub_of_searchSubs tables color0_search_14_p_g0 (by decide),
+        color0_search_14_p_1,
+        color0.searchSub_of_searchSubs tables color0_search_14_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_14_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_14_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_14_p_g0 (by decide)])
+
+theorem color0_search_15_p_1 :
+    color0.searchSub tables 15 [1] = true :=
+  color0.searchSub_of_children tables color0_adj_length fun i hi => by
+      interval_cases i
+      exacts [color0.searchSub_of_searchSubs tables color0_search_15_p_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_15_p_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_15_p_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_15_p_1_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_15_p_1_g1 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_15_p_1_g1 (by decide)]
+
+theorem color0_search_15 : color0.searchCheck tables 15 = true :=
+  color0.searchCheck_of_searchSub tables (by decide +kernel) (by decide +kernel)
+    (color0.searchSub_of_children tables color0_adj_length fun i hi => by
+      interval_cases i
+      exacts [color0.searchSub_of_searchSubs tables color0_search_15_p_g0 (by decide),
+        color0_search_15_p_1,
+        color0.searchSub_of_searchSubs tables color0_search_15_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_15_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_15_p_g0 (by decide),
+        color0.searchSub_of_searchSubs tables color0_search_15_p_g0 (by decide)])
+
 theorem color0_step_0 : ∀ e < color0.ne,
     color0.StepOK 0 (color0.left tables e) (color0.right tables e) (color0.sig e) ∧
       color0.StepOK 0 (color0.right tables e) (color0.left tables e)
@@ -164,8 +367,9 @@ theorem color0_start : ∀ q0 < sym.per, color0.StartOK tables q0 := by
   · exact color0.startOK_of_searchCheck tables (by decide) color0_search_15 color0_step_3
 
 theorem color0_valid : color0.Valid tables sym.per :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
-    color0_edge, color0_dart, color0_vertex, color0_star, color0_start⟩
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+    Or.inl (by decide), color0_edge, color0_dart, color0_vertex, color0_star,
+    color0_start⟩
 
 theorem color2_edge : ∀ e < color2.ne, color2.EdgeOK tables e :=
   forall_lt_of_seg
@@ -195,6 +399,206 @@ theorem color2_star : ∀ f < tables.nv, color2.StarOK tables f :=
     (seg_join (color2.ok_of_starIn tables color2_star_seg_2)
     (seg_join (color2.ok_of_starIn tables color2_star_seg_3)
     (color2.ok_of_starIn tables color2_star_seg_4)))))
+
+theorem color2_adj_length : ∀ v, (color2.adj v).length ≤ 6 :=
+  fun _ => length_unpackAdjGo_le _ _ _ _
+
+theorem color2_search_0_p_1 :
+    color2.searchSub tables 0 [1] = true :=
+  color2.searchSub_of_children tables color2_adj_length fun i hi => by
+      interval_cases i
+      exacts [color2.searchSub_of_searchSubs tables color2_search_0_p_1_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_0_p_1_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_0_p_1_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_0_p_1_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_0_p_1_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_0_p_1_g1 (by decide)]
+
+theorem color2_search_0_p_2 :
+    color2.searchSub tables 0 [2] = true :=
+  color2.searchSub_of_children tables color2_adj_length fun i hi => by
+      interval_cases i
+      exacts [color2.searchSub_of_searchSubs tables color2_search_0_p_2_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_0_p_2_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_0_p_2_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_0_p_2_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_0_p_2_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_0_p_2_g1 (by decide)]
+
+theorem color2_search_0 : color2.searchCheck tables 0 = true :=
+  color2.searchCheck_of_searchSub tables (by decide +kernel) (by decide +kernel)
+    (color2.searchSub_of_children tables color2_adj_length fun i hi => by
+      interval_cases i
+      exacts [color2.searchSub_of_searchSubs tables color2_search_0_p_g0 (by decide),
+        color2_search_0_p_1, color2_search_0_p_2,
+        color2.searchSub_of_searchSubs tables color2_search_0_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_0_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_0_p_g0 (by decide)])
+
+theorem color2_search_4_p_0 :
+    color2.searchSub tables 4 [0] = true :=
+  color2.searchSub_of_children tables color2_adj_length fun i hi => by
+      interval_cases i
+      exacts [color2.searchSub_of_searchSubs tables color2_search_4_p_0_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_4_p_0_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_4_p_0_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_4_p_0_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_4_p_0_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_4_p_0_g1 (by decide)]
+
+theorem color2_search_4 : color2.searchCheck tables 4 = true :=
+  color2.searchCheck_of_searchSub tables (by decide +kernel) (by decide +kernel)
+    (color2.searchSub_of_children tables color2_adj_length fun i hi => by
+      interval_cases i
+      exacts [color2_search_4_p_0,
+        color2.searchSub_of_searchSubs tables color2_search_4_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_4_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_4_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_4_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_4_p_g0 (by decide)])
+
+theorem color2_search_5_p_2_1 :
+    color2.searchSub tables 5 [2, 1] = true :=
+  color2.searchSub_of_children tables color2_adj_length fun i hi => by
+      interval_cases i
+      exacts [color2.searchSub_of_searchSubs tables color2_search_5_p_2_1_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_5_p_2_1_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_5_p_2_1_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_5_p_2_1_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_5_p_2_1_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_5_p_2_1_g1 (by decide)]
+
+theorem color2_search_5_p_2 :
+    color2.searchSub tables 5 [2] = true :=
+  color2.searchSub_of_children tables color2_adj_length fun i hi => by
+      interval_cases i
+      exacts [color2.searchSub_of_searchSubs tables color2_search_5_p_2_g0 (by decide),
+        color2_search_5_p_2_1,
+        color2.searchSub_of_searchSubs tables color2_search_5_p_2_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_5_p_2_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_5_p_2_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_5_p_2_g0 (by decide)]
+
+theorem color2_search_5 : color2.searchCheck tables 5 = true :=
+  color2.searchCheck_of_searchSub tables (by decide +kernel) (by decide +kernel)
+    (color2.searchSub_of_children tables color2_adj_length fun i hi => by
+      interval_cases i
+      exacts [color2.searchSub_of_searchSubs tables color2_search_5_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_5_p_g0 (by decide),
+        color2_search_5_p_2,
+        color2.searchSub_of_searchSubs tables color2_search_5_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_5_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_5_p_g0 (by decide)])
+
+theorem color2_search_7_p_0 :
+    color2.searchSub tables 7 [0] = true :=
+  color2.searchSub_of_children tables color2_adj_length fun i hi => by
+      interval_cases i
+      exacts [color2.searchSub_of_searchSubs tables color2_search_7_p_0_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_7_p_0_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_7_p_0_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_7_p_0_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_7_p_0_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_7_p_0_g1 (by decide)]
+
+theorem color2_search_7 : color2.searchCheck tables 7 = true :=
+  color2.searchCheck_of_searchSub tables (by decide +kernel) (by decide +kernel)
+    (color2.searchSub_of_children tables color2_adj_length fun i hi => by
+      interval_cases i
+      exacts [color2_search_7_p_0,
+        color2.searchSub_of_searchSubs tables color2_search_7_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_7_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_7_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_7_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_7_p_g0 (by decide)])
+
+theorem color2_search_9 : color2.searchCheck tables 9 = true :=
+  color2.searchCheck_of_searchSub tables (by decide +kernel) (by decide +kernel)
+    (color2.searchSub_of_children tables color2_adj_length fun i hi => by
+      interval_cases i
+      exacts [color2.searchSub_of_searchSubs tables color2_search_9_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_9_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_9_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_9_p_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_9_p_g2 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_9_p_g2 (by decide)])
+
+theorem color2_search_10_p_0 :
+    color2.searchSub tables 10 [0] = true :=
+  color2.searchSub_of_children tables color2_adj_length fun i hi => by
+      interval_cases i
+      exacts [color2.searchSub_of_searchSubs tables color2_search_10_p_0_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_10_p_0_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_10_p_0_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_10_p_0_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_10_p_0_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_10_p_0_g1 (by decide)]
+
+theorem color2_search_10 : color2.searchCheck tables 10 = true :=
+  color2.searchCheck_of_searchSub tables (by decide +kernel) (by decide +kernel)
+    (color2.searchSub_of_children tables color2_adj_length fun i hi => by
+      interval_cases i
+      exacts [color2_search_10_p_0,
+        color2.searchSub_of_searchSubs tables color2_search_10_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_10_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_10_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_10_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_10_p_g0 (by decide)])
+
+theorem color2_search_13_p_2_1 :
+    color2.searchSub tables 13 [2, 1] = true :=
+  color2.searchSub_of_children tables color2_adj_length fun i hi => by
+      interval_cases i
+      exacts [color2.searchSub_of_searchSubs tables color2_search_13_p_2_1_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_13_p_2_1_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_13_p_2_1_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_13_p_2_1_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_13_p_2_1_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_13_p_2_1_g1 (by decide)]
+
+theorem color2_search_13_p_2 :
+    color2.searchSub tables 13 [2] = true :=
+  color2.searchSub_of_children tables color2_adj_length fun i hi => by
+      interval_cases i
+      exacts [color2.searchSub_of_searchSubs tables color2_search_13_p_2_g0 (by decide),
+        color2_search_13_p_2_1,
+        color2.searchSub_of_searchSubs tables color2_search_13_p_2_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_13_p_2_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_13_p_2_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_13_p_2_g0 (by decide)]
+
+theorem color2_search_13 : color2.searchCheck tables 13 = true :=
+  color2.searchCheck_of_searchSub tables (by decide +kernel) (by decide +kernel)
+    (color2.searchSub_of_children tables color2_adj_length fun i hi => by
+      interval_cases i
+      exacts [color2.searchSub_of_searchSubs tables color2_search_13_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_13_p_g0 (by decide),
+        color2_search_13_p_2,
+        color2.searchSub_of_searchSubs tables color2_search_13_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_13_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_13_p_g0 (by decide)])
+
+theorem color2_search_15_p_0 :
+    color2.searchSub tables 15 [0] = true :=
+  color2.searchSub_of_children tables color2_adj_length fun i hi => by
+      interval_cases i
+      exacts [color2.searchSub_of_searchSubs tables color2_search_15_p_0_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_15_p_0_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_15_p_0_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_15_p_0_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_15_p_0_g1 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_15_p_0_g1 (by decide)]
+
+theorem color2_search_15 : color2.searchCheck tables 15 = true :=
+  color2.searchCheck_of_searchSub tables (by decide +kernel) (by decide +kernel)
+    (color2.searchSub_of_children tables color2_adj_length fun i hi => by
+      interval_cases i
+      exacts [color2_search_15_p_0,
+        color2.searchSub_of_searchSubs tables color2_search_15_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_15_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_15_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_15_p_g0 (by decide),
+        color2.searchSub_of_searchSubs tables color2_search_15_p_g0 (by decide)])
 
 theorem color2_step_0 : ∀ e < color2.ne,
     color2.StepOK 0 (color2.left tables e) (color2.right tables e) (color2.sig e) ∧
@@ -258,11 +662,12 @@ theorem color2_start : ∀ q0 < sym.per, color2.StartOK tables q0 := by
   · exact color2.startOK_of_searchCheck tables (by decide) color2_search_15 color2_step_4
 
 theorem color2_valid : color2.Valid tables sym.per :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
-    color2_edge, color2_dart, color2_vertex, color2_star, color2_start⟩
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+    Or.inl (by decide), color2_edge, color2_dart, color2_vertex, color2_star,
+    color2_start⟩
 
 /-- The colored triangulation: 6912 triangles, 3348 vertices. -/
-def triangulation : ColorTriangulation := Tables.toTriangulation tables_valid
+noncomputable def triangulation : ColorTriangulation := Tables.toTriangulation tables_valid
 
 /-- The checks have rank `3348 - 2`: the code has `220` logical qubits. -/
 theorem finrank_H1 : Module.finrank (ZMod 2) triangulation.homologicalCode.H1 = 220 :=

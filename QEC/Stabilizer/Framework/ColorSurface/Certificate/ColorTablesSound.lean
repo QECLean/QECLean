@@ -215,7 +215,7 @@ theorem lt_chainWeight (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D) (hK : K.V
         q).2 (Fin.ext hv.symm)
       rw [← Tables.map_val_rotList hD aF bF _ r]
       exact List.mem_map_of_mem hmem
-  -- two nested odd cuts
+  -- nested odd cuts
   have hcut : ∀ (W : List (Fin K.ne × Fin D.nv)) (aux : List ℕ),
       K.okCut D ((W.map fun st => st.1.val).reverse) aux = true →
       ColorTriangulation.WalkBound σ K.lim K.sys W := by
@@ -240,62 +240,82 @@ theorem lt_chainWeight (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D) (hK : K.V
         rfl
       rw [← hcount]
       exact Nat.odd_iff.2 hodd
-    unfold ColorTables.okCut at h
-    split at h
-    · exact absurd h (by decide)
-    · rename_i N0 hfind
-      set N1 := K.grow D aux N0 acc with hN1
-      simp only [Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq] at h
-      obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, hc0⟩, hc1⟩, hmono⟩, hon⟩, hnb⟩ := h
-      have hmono' : Nat.shiftRight N0 1 &&& Nat.shiftRight N1 1 = Nat.shiftRight N0 1 :=
-        Nat.eq_of_beq_eq_true hmono
-      have hon' : Nat.shiftRight (K.facesIn D N0 acc) 1 = Nat.shiftRight N0 1 :=
-        Nat.eq_of_beq_eq_true hon
-      have hsr : ∀ M f : ℕ, (Nat.shiftRight M 1).testBit f = M.testBit (f + 1) := fun M f => by
-        change (M >>> 1).testBit f = _
-        rw [Nat.testBit_shiftRight, Nat.add_comm]
-      refine ⟨hlen ▸ h1, 4, hlen ▸ h2, fun x hx hnd hW => ?_⟩
-      let N : ℕ → Fin D.nv → Bool := fun j f => Nat.testBit (if j = 0 then N0 else N1) (f.val + 1)
-      have hmain := ColorTriangulation.two_mul_le_fullWeight_of_cuts σ hx hnd hW 2 N ?_ ?_ ?_ ?_
-      · simpa using hmain
-      · intro j hj st hst
-        interval_cases j
-        · exact (hcutW N0 hc0).1 st hst
-        · exact (hcutW N1 hc1).1 st hst
-      · intro j hj
-        interval_cases j
-        · exact (hcutW N0 hc0).2
-        · exact (hcutW N1 hc1).2
-      · intro j hj f hf
-        have hj0 : j = 0 := by omega
-        subst hj0
-        change N1.testBit (f.val + 1) = true
-        have hf' : N0.testBit (f.val + 1) = true := hf
-        have h3 := congrArg (fun M => Nat.testBit M f.val) hmono'
-        simp only [Nat.testBit_and, hsr, hf', Bool.true_and] at h3
-        exact h3
-      · intro j hj q hq
-        have hj0 : j = 0 := by omega
-        subst hj0
-        change N1.testBit (D.vtx K.c (D.nb K.c q.val) + 1) = true
-        have hq' : N0.testBit (D.vtx K.c q.val + 1) = true := hq
-        have h4 : (K.facesIn D N0 acc).testBit (D.vtx K.c q.val + 1) = true := by
-          rw [← hsr, hon', hsr]
-          exact hq'
-        obtain ⟨e, he, heN, hef⟩ := K.exists_of_testBit_facesIn D h4
-        rw [ColorTables.nbrOK, List.all_eq_true] at hnb
-        have h5 := hnb e he
-        rw [Bool.or_eq_true, heN] at h5
-        have h6 := List.all_eq_true.1 (h5.resolve_left (by decide))
-        have h7 : ∀ f, f ∈ [K.faceL D e, K.faceR D e] →
-            ∀ q' ∈ D.rotListN K.a K.b (K.deg f) (D.lrep f),
-              N1.testBit (D.vtx K.c (D.nb K.c q') + 1) = true := fun f hf q' hq' =>
-          List.all_eq_true.1 (h6 f hf) q' hq'
-        rcases hef with hef | hef
-        · have hfe : K.faceL D e = D.vtx K.c q.val := Nat.succ_injective hef
-          exact h7 _ (by simp) q.val (hfe ▸ hrot q)
-        · have hfe : K.faceR D e = D.vtx K.c q.val := Nat.succ_injective hef
-          exact h7 _ (by simp) q.val (hfe ▸ hrot q)
+    rw [ColorTables.okCut, Bool.and_eq_true, List.any_eq_true] at h
+    obtain ⟨h1, cmp, -, h⟩ := h
+    rw [Bool.and_eq_true, Bool.and_eq_true] at h
+    obtain ⟨⟨-, hc0⟩, hch⟩ := h
+    obtain ⟨L, hL0, hL⟩ := K.exists_cuts_of_cutsFrom D _ _ hch
+    set r := (K.lim - acc.length) / 2 with hr
+    have hLcut : ∀ j < r + 1, K.cutOK D (maskOf (L j)) acc = true := by
+      intro j hj
+      cases j with
+      | zero => rw [hL0]; exact hc0
+      | succ j => exact (hL j (by omega)).1
+    refine ⟨hlen ▸ Nat.le_of_ble_eq_true h1, 2 * (r + 1), by omega, fun x hx hnd hW => ?_⟩
+    let N : ℕ → Fin D.nv → Bool := fun j f => Nat.testBit (maskOf (L j)) (f.val + 1)
+    refine ColorTriangulation.two_mul_le_fullWeight_of_cuts σ hx hnd hW (r + 1) N
+      (fun j hj st hst => (hcutW _ (hLcut j hj)).1 st hst)
+      (fun j hj => (hcutW _ (hLcut j hj)).2)
+      (fun j hj f hf => testBit_maskOf.2 ((hL j (by omega)).2.1 _ (testBit_maskOf.1 hf)))
+      (fun j hj q hq => ?_)
+    have hq' : D.vtx K.c q.val ∈ L j := testBit_maskOf.1 hq
+    have h5 := (hL j (by omega)).2.2
+    rw [ColorTables.nbrOK, List.all_eq_true] at h5
+    exact List.all_eq_true.1 (h5 _ hq') q.val (hrot q)
+  -- the girth: no parallel edges, and no squares when the search runs further
+  obtain ⟨g, hgirth, hlimg⟩ : ∃ g, (∀ α : Fin K.ne → ZMod 2, S.toMultigraph.bd α = 0 →
+      α ≠ 0 → g ≤ (Finset.univ.filter fun e => α e ≠ 0).card) ∧ K.lim < K.sys + g := by
+    rcases hK.hlim with h | ⟨h, hsq⟩
+    · exact ⟨3, fun α hα h0 => S.toMultigraph.two_lt_card_support
+        (ColorTriangulation.restricted_left_ne_right σ hab) hpar hα h0, h⟩
+    · refine ⟨5, fun α hα h0 => S.toMultigraph.four_lt_card_support
+        (ColorTriangulation.restricted_left_ne_right σ hab) hpar ?_ hα h0, h⟩
+      intro e e₁ e₂ e₃ hl₁ hr₂ hl₃ hr₃
+      by_contra hno
+      rw [not_or] at hno
+      have hl₁' : K.left D e₁ = K.left D e := congrArg Fin.val hl₁
+      have hr₂' : K.right D e₂ = K.right D e := congrArg Fin.val hr₂
+      have hl₃' : K.left D e₃ = K.left D e₂ := congrArg Fin.val hl₃
+      have hr₃' : K.right D e₃ = K.right D e₁ := congrArg Fin.val hr₃
+      have hne₃ : e₃ ≠ e₁ := fun h31 =>
+        hno.2 (hpar e₂ e (by rw [← hl₃, h31, hl₁]) hr₂)
+      have hcol : D.col (K.left D e) = K.a :=
+        (hD.at _ (hK.edge e e.2).1 K.a hK.ha).2.2.2.2.1
+      have hnd := (hsq _ (S.left e).2).resolve_left (fun h => h hcol)
+      rw [ColorTables.twoStep, List.nodup_flatMap] at hnd
+      have hA : (e.val, K.right D e) ∈ K.adj (K.left D e) := (hK.edge e e.2).2.2.2.1
+      have hA₁ : (e₁.val, K.right D e₁) ∈ K.adj (K.left D e) :=
+        hl₁' ▸ (hK.edge e₁ e₁.2).2.2.2.1
+      have hB : (e₂.val, K.left D e₂) ∈ K.adj (K.right D e) :=
+        hr₂' ▸ (hK.edge e₂ e₂.2).2.2.2.2.1
+      have hB₁ : (e₃.val, K.left D e₂) ∈ K.adj (K.right D e₁) := by
+        have := (hK.edge e₃ e₃.2).2.2.2.2.1
+        rwa [hl₃', hr₃'] at this
+      have hA' : (e.val, K.right D e) ∈ K.adj (S.left e).val := hA
+      have hA₁' : (e₁.val, K.right D e₁) ∈ K.adj (S.left e).val := hA₁
+      obtain ⟨i, hi, hia⟩ := List.getElem_of_mem hA'
+      obtain ⟨j, hj, hjb⟩ := List.getElem_of_mem hA₁'
+      have hij : i ≠ j := fun hij => by
+        subst hij
+        exact hno.1 (Fin.ext (congrArg Prod.fst (hjb.symm.trans hia)))
+      have hpw := List.pairwise_iff_getElem.1 hnd.2
+      have hdis : List.Disjoint
+          (((K.adj (K.right D e)).filter fun p' => !(Nat.beq p'.1 e.val)).map Prod.snd)
+          (((K.adj (K.right D e₁)).filter fun p' => !(Nat.beq p'.1 e₁.val)).map Prod.snd) := by
+        rcases lt_or_gt_of_ne hij with hlt | hlt
+        · have := hpw i j hi hj hlt
+          rw [hia, hjb] at this
+          exact this
+        · have := hpw j i hj hi hlt
+          rw [hia, hjb] at this
+          exact this.symm
+      refine hdis (a := K.left D e₂) ?_ ?_
+      · exact List.mem_map.2 ⟨(e₂.val, K.left D e₂), List.mem_filter.2 ⟨hB,
+          (Bool.not_eq_true' _).mpr (Bool.eq_false_iff.2 fun h =>
+            hno.2 (Fin.ext (Nat.eq_of_beq_eq_true h)))⟩, rfl⟩
+      · exact List.mem_map.2 ⟨(e₃.val, K.left D e₂), List.mem_filter.2 ⟨hB₁,
+          (Bool.not_eq_true' _).mpr (Bool.eq_false_iff.2 fun h =>
+            hne₃ (Fin.ext (Nat.eq_of_beq_eq_true h)))⟩, rfl⟩
   -- the searches
   have hsearch : ∀ q0 : Fin D.n, q0.val < Y.per → ∃ D' : SearchData,
       Encodes S.toMultigraph D' Fin.val Fin.val (S.left (σ.num q0)) ∧
@@ -324,9 +344,9 @@ theorem lt_chainWeight (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D) (hK : K.V
     · rintro e a v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
       · exact (hstep e e.2).1.2
       · exact (hstep e e.2).2.2
-  exact ColorTriangulation.lt_chainWeight_of_search hac hbc hab σ sigA C hsigF hpar
+  exact ColorTriangulation.lt_chainWeight_of_search hac hbc hab σ sigA C hsigF
     (fun q : Fin D.n => q.val < Y.per) (fun q => Y.exists_isAut_lt_per hD hY q) Fin.val Fin.val
-    hsearch hK.hsys hK.hlim x hx hnb
+    hsearch hK.hsys hgirth hlimg x hx hnb
 
 end ColorTables
 
