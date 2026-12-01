@@ -16,281 +16,156 @@ namespace Quantum.Stabilizer.HyperbolicColor.C10976
 
 open ColorSurface
 
+theorem color0_dart_seg_5 :
+    color0.dartIn tables 7500 9000 = true := by
+  decide +kernel
+
+theorem color0_dart_seg_6 :
+    color0.dartIn tables 9000 10500 = true := by
+  decide +kernel
+
+theorem color0_dart_seg_7 :
+    color0.dartIn tables 10500 10976 = true := by
+  decide +kernel
+
+theorem color0_vertex_seg_0 :
+    color0.vertexIn tables 0 1500 = true := by
+  decide +kernel
+
+theorem color0_vertex_seg_1 :
+    color0.vertexIn tables 1500 3000 = true := by
+  decide +kernel
+
+theorem color0_vertex_seg_2 :
+    color0.vertexIn tables 3000 4500 = true := by
+  decide +kernel
+
+theorem color0_vertex_seg_3 :
+    color0.vertexIn tables 4500 5292 = true := by
+  decide +kernel
+
+theorem color0_star_seg_0 :
+    color0.starIn tables 0 750 = true := by
+  decide +kernel
+
+theorem color0_star_seg_1 :
+    color0.starIn tables 750 1500 = true := by
+  decide +kernel
+
+theorem color0_star_seg_2 :
+    color0.starIn tables 1500 2250 = true := by
+  decide +kernel
+
+theorem color0_star_seg_3 :
+    color0.starIn tables 2250 3000 = true := by
+  decide +kernel
+
+theorem color0_star_seg_4 :
+    color0.starIn tables 3000 3750 = true := by
+  decide +kernel
+
+theorem color0_star_seg_5 :
+    color0.starIn tables 3750 4500 = true := by
+  decide +kernel
+
+theorem color0_star_seg_6 :
+    color0.starIn tables 4500 5250 = true := by
+  decide +kernel
+
+theorem color0_star_seg_7 :
+    color0.starIn tables 5250 5292 = true := by
+  decide +kernel
+
 theorem color0_search_0 : color0.searchCheck tables 0 = true := by
-  decide +kernel
-
-theorem color0_step_0_seg_0 :
-    color0.stepIn tables 0 0 1400 = true := by
-  decide +kernel
-
-theorem color0_step_0_seg_1 :
-    color0.stepIn tables 0 1400 2800 = true := by
-  decide +kernel
-
-theorem color0_step_0_seg_2 :
-    color0.stepIn tables 0 2800 4200 = true := by
-  decide +kernel
-
-theorem color0_step_0_seg_3 :
-    color0.stepIn tables 0 4200 5488 = true := by
   decide +kernel
 
 theorem color0_search_1 : color0.searchCheck tables 1 = true := by
   decide +kernel
 
-theorem color0_step_1_seg_0 :
-    color0.stepIn tables 1 0 1400 = true := by
-  decide +kernel
-
-theorem color0_step_1_seg_1 :
-    color0.stepIn tables 1 1400 2800 = true := by
-  decide +kernel
-
-theorem color0_step_1_seg_2 :
-    color0.stepIn tables 1 2800 4200 = true := by
-  decide +kernel
-
-theorem color0_step_1_seg_3 :
-    color0.stepIn tables 1 4200 5488 = true := by
-  decide +kernel
-
 theorem color0_search_2 : color0.searchCheck tables 2 = true := by
-  decide +kernel
-
-theorem color0_step_2_seg_0 :
-    color0.stepIn tables 2 0 1400 = true := by
-  decide +kernel
-
-theorem color0_step_2_seg_1 :
-    color0.stepIn tables 2 1400 2800 = true := by
-  decide +kernel
-
-theorem color0_step_2_seg_2 :
-    color0.stepIn tables 2 2800 4200 = true := by
-  decide +kernel
-
-theorem color0_step_2_seg_3 :
-    color0.stepIn tables 2 4200 5488 = true := by
   decide +kernel
 
 theorem color0_search_3 : color0.searchCheck tables 3 = true := by
   decide +kernel
 
-theorem color0_step_3_seg_0 :
-    color0.stepIn tables 3 0 1400 = true := by
-  decide +kernel
-
-theorem color0_step_3_seg_1 :
-    color0.stepIn tables 3 1400 2800 = true := by
-  decide +kernel
-
-theorem color0_step_3_seg_2 :
-    color0.stepIn tables 3 2800 4200 = true := by
-  decide +kernel
-
-theorem color0_step_3_seg_3 :
-    color0.stepIn tables 3 4200 5488 = true := by
-  decide +kernel
-
 theorem color0_search_4 : color0.searchCheck tables 4 = true := by
-  decide +kernel
-
-theorem color0_step_4_seg_0 :
-    color0.stepIn tables 4 0 1400 = true := by
-  decide +kernel
-
-theorem color0_step_4_seg_1 :
-    color0.stepIn tables 4 1400 2800 = true := by
-  decide +kernel
-
-theorem color0_step_4_seg_2 :
-    color0.stepIn tables 4 2800 4200 = true := by
-  decide +kernel
-
-theorem color0_step_4_seg_3 :
-    color0.stepIn tables 4 4200 5488 = true := by
   decide +kernel
 
 theorem color0_search_5 : color0.searchCheck tables 5 = true := by
   decide +kernel
 
-theorem color0_step_5_seg_0 :
-    color0.stepIn tables 5 0 1400 = true := by
-  decide +kernel
-
-theorem color0_step_5_seg_1 :
-    color0.stepIn tables 5 1400 2800 = true := by
-  decide +kernel
-
-theorem color0_step_5_seg_2 :
-    color0.stepIn tables 5 2800 4200 = true := by
-  decide +kernel
-
-theorem color0_step_5_seg_3 :
-    color0.stepIn tables 5 4200 5488 = true := by
-  decide +kernel
-
 theorem color0_search_6 : color0.searchCheck tables 6 = true := by
-  decide +kernel
-
-theorem color0_step_6_seg_0 :
-    color0.stepIn tables 6 0 1400 = true := by
-  decide +kernel
-
-theorem color0_step_6_seg_1 :
-    color0.stepIn tables 6 1400 2800 = true := by
-  decide +kernel
-
-theorem color0_step_6_seg_2 :
-    color0.stepIn tables 6 2800 4200 = true := by
-  decide +kernel
-
-theorem color0_step_6_seg_3 :
-    color0.stepIn tables 6 4200 5488 = true := by
   decide +kernel
 
 theorem color0_search_7 : color0.searchCheck tables 7 = true := by
   decide +kernel
 
-theorem color0_step_7_seg_0 :
-    color0.stepIn tables 7 0 1400 = true := by
-  decide +kernel
-
-theorem color0_step_7_seg_1 :
-    color0.stepIn tables 7 1400 2800 = true := by
-  decide +kernel
-
-theorem color0_step_7_seg_2 :
-    color0.stepIn tables 7 2800 4200 = true := by
-  decide +kernel
-
-theorem color0_step_7_seg_3 :
-    color0.stepIn tables 7 4200 5488 = true := by
-  decide +kernel
-
 theorem color0_search_8 : color0.searchCheck tables 8 = true := by
-  decide +kernel
-
-theorem color0_step_8_seg_0 :
-    color0.stepIn tables 8 0 1400 = true := by
-  decide +kernel
-
-theorem color0_step_8_seg_1 :
-    color0.stepIn tables 8 1400 2800 = true := by
-  decide +kernel
-
-theorem color0_step_8_seg_2 :
-    color0.stepIn tables 8 2800 4200 = true := by
-  decide +kernel
-
-theorem color0_step_8_seg_3 :
-    color0.stepIn tables 8 4200 5488 = true := by
   decide +kernel
 
 theorem color0_search_9 : color0.searchCheck tables 9 = true := by
   decide +kernel
 
-theorem color0_step_9_seg_0 :
-    color0.stepIn tables 9 0 1400 = true := by
-  decide +kernel
-
-theorem color0_step_9_seg_1 :
-    color0.stepIn tables 9 1400 2800 = true := by
-  decide +kernel
-
-theorem color0_step_9_seg_2 :
-    color0.stepIn tables 9 2800 4200 = true := by
-  decide +kernel
-
-theorem color0_step_9_seg_3 :
-    color0.stepIn tables 9 4200 5488 = true := by
-  decide +kernel
-
 theorem color0_search_10 : color0.searchCheck tables 10 = true := by
-  decide +kernel
-
-theorem color0_step_10_seg_0 :
-    color0.stepIn tables 10 0 1400 = true := by
-  decide +kernel
-
-theorem color0_step_10_seg_1 :
-    color0.stepIn tables 10 1400 2800 = true := by
-  decide +kernel
-
-theorem color0_step_10_seg_2 :
-    color0.stepIn tables 10 2800 4200 = true := by
-  decide +kernel
-
-theorem color0_step_10_seg_3 :
-    color0.stepIn tables 10 4200 5488 = true := by
   decide +kernel
 
 theorem color0_search_11 : color0.searchCheck tables 11 = true := by
   decide +kernel
 
-theorem color0_step_11_seg_0 :
-    color0.stepIn tables 11 0 1400 = true := by
-  decide +kernel
-
-theorem color0_step_11_seg_1 :
-    color0.stepIn tables 11 1400 2800 = true := by
-  decide +kernel
-
-theorem color0_step_11_seg_2 :
-    color0.stepIn tables 11 2800 4200 = true := by
-  decide +kernel
-
-theorem color0_step_11_seg_3 :
-    color0.stepIn tables 11 4200 5488 = true := by
-  decide +kernel
-
 theorem color0_search_12 : color0.searchCheck tables 12 = true := by
-  decide +kernel
-
-theorem color0_step_12_seg_0 :
-    color0.stepIn tables 12 0 1400 = true := by
-  decide +kernel
-
-theorem color0_step_12_seg_1 :
-    color0.stepIn tables 12 1400 2800 = true := by
-  decide +kernel
-
-theorem color0_step_12_seg_2 :
-    color0.stepIn tables 12 2800 4200 = true := by
-  decide +kernel
-
-theorem color0_step_12_seg_3 :
-    color0.stepIn tables 12 4200 5488 = true := by
   decide +kernel
 
 theorem color0_search_13 : color0.searchCheck tables 13 = true := by
   decide +kernel
 
-theorem color0_step_13_seg_0 :
-    color0.stepIn tables 13 0 1400 = true := by
-  decide +kernel
-
-theorem color0_step_13_seg_1 :
-    color0.stepIn tables 13 1400 2800 = true := by
-  decide +kernel
-
-theorem color0_step_13_seg_2 :
-    color0.stepIn tables 13 2800 4200 = true := by
-  decide +kernel
-
-theorem color0_step_13_seg_3 :
-    color0.stepIn tables 13 4200 5488 = true := by
-  decide +kernel
-
 theorem color0_search_14 : color0.searchCheck tables 14 = true := by
   decide +kernel
 
-theorem color0_step_14_seg_0 :
-    color0.stepIn tables 14 0 1400 = true := by
+theorem color0_search_15 : color0.searchCheck tables 15 = true := by
   decide +kernel
 
-theorem color0_step_14_seg_1 :
-    color0.stepIn tables 14 1400 2800 = true := by
+theorem color0_step_0_seg_0 :
+    color0.stepIn tables 0 0 2500 = true := by
+  decide +kernel
+
+theorem color0_step_0_seg_1 :
+    color0.stepIn tables 0 2500 5000 = true := by
+  decide +kernel
+
+theorem color0_step_0_seg_2 :
+    color0.stepIn tables 0 5000 5488 = true := by
+  decide +kernel
+
+theorem color0_step_1_seg_0 :
+    color0.stepIn tables 1 0 2500 = true := by
+  decide +kernel
+
+theorem color0_step_1_seg_1 :
+    color0.stepIn tables 1 2500 5000 = true := by
+  decide +kernel
+
+theorem color0_step_1_seg_2 :
+    color0.stepIn tables 1 5000 5488 = true := by
+  decide +kernel
+
+theorem color0_step_2_seg_0 :
+    color0.stepIn tables 2 0 2500 = true := by
+  decide +kernel
+
+theorem color0_step_2_seg_1 :
+    color0.stepIn tables 2 2500 5000 = true := by
+  decide +kernel
+
+theorem color0_step_2_seg_2 :
+    color0.stepIn tables 2 5000 5488 = true := by
+  decide +kernel
+
+theorem color0_step_3_seg_0 :
+    color0.stepIn tables 3 0 2500 = true := by
+  decide +kernel
+
+theorem color0_step_3_seg_1 :
+    color0.stepIn tables 3 2500 5000 = true := by
   decide +kernel
 
 end Quantum.Stabilizer.HyperbolicColor.C10976

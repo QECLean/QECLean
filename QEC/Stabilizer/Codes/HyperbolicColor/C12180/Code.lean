@@ -57,7 +57,10 @@ theorem tables_valid : tables.Valid :=
     (seg_join (tables.ok_of_checkIn tables_seg_21)
     (seg_join (tables.ok_of_checkIn tables_seg_22)
     (seg_join (tables.ok_of_checkIn tables_seg_23)
-    (tables.ok_of_checkIn tables_seg_24)))))))))))))))))))))))))
+    (seg_join (tables.ok_of_checkIn tables_seg_24)
+    (seg_join (tables.ok_of_checkIn tables_seg_25)
+    (seg_join (tables.ok_of_checkIn tables_seg_26)
+    (tables.ok_of_checkIn tables_seg_27))))))))))))))))))))))))))))
 
 theorem sym_valid : sym.Valid tables :=
   forall_lt_of_seg
@@ -80,7 +83,9 @@ theorem sym_valid : sym.Valid tables :=
     (seg_join (sym.ok_of_checkIn tables sym_seg_16)
     (seg_join (sym.ok_of_checkIn tables sym_seg_17)
     (seg_join (sym.ok_of_checkIn tables sym_seg_18)
-    (sym.ok_of_checkIn tables sym_seg_19))))))))))))))))))))
+    (seg_join (sym.ok_of_checkIn tables sym_seg_19)
+    (seg_join (sym.ok_of_checkIn tables sym_seg_20)
+    (sym.ok_of_checkIn tables sym_seg_21))))))))))))))))))))))
 
 theorem rank_valid : rank.Valid tables :=
   forall_lt_of_seg
@@ -106,7 +111,9 @@ theorem color0_dart : ∀ q < tables.n, color0.DartOK tables q :=
     (seg_join (color0.ok_of_dartIn tables color0_dart_seg_3)
     (seg_join (color0.ok_of_dartIn tables color0_dart_seg_4)
     (seg_join (color0.ok_of_dartIn tables color0_dart_seg_5)
-    (color0.ok_of_dartIn tables color0_dart_seg_6)))))))
+    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_6)
+    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_7)
+    (color0.ok_of_dartIn tables color0_dart_seg_8)))))))))
 
 theorem color0_vertex : ∀ f < tables.nv, color0.VertexOK tables f :=
   forall_lt_of_seg
@@ -120,20 +127,22 @@ theorem color0_star : ∀ f < tables.nv, color0.StarOK tables f :=
     (seg_join (color0.ok_of_starIn tables color0_star_seg_1)
     (seg_join (color0.ok_of_starIn tables color0_star_seg_2)
     (seg_join (color0.ok_of_starIn tables color0_star_seg_3)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_4)
-    (color0.ok_of_starIn tables color0_star_seg_5))))))
+    (color0.ok_of_starIn tables color0_star_seg_4)))))
+
+theorem color0_step_0 : ∀ e < color0.ne,
+    color0.StepOK 0 (color0.left tables e) (color0.right tables e) (color0.sig e) ∧
+      color0.StepOK 0 (color0.right tables e) (color0.left tables e)
+        (color0.sig e) :=
+  forall_lt_of_seg
+    (seg_join (color0.ok_of_stepIn tables color0_step_0_seg_0)
+    (seg_join (color0.ok_of_stepIn tables color0_step_0_seg_1)
+    (color0.ok_of_stepIn tables color0_step_0_seg_2)))
 
 theorem color0_start : ∀ q0 < sym.per, color0.StartOK tables q0 := by
   intro q0 hq0
   change q0 < 1 at hq0
   interval_cases q0
-  · exact color0.startOK_of_searchCheck tables color0_search_0
-      (forall_lt_of_seg
-        (seg_join (color0.ok_of_stepIn tables color0_step_0_seg_0)
-        (seg_join (color0.ok_of_stepIn tables color0_step_0_seg_1)
-        (seg_join (color0.ok_of_stepIn tables color0_step_0_seg_2)
-        (seg_join (color0.ok_of_stepIn tables color0_step_0_seg_3)
-        (color0.ok_of_stepIn tables color0_step_0_seg_4))))))
+  · exact color0.startOK_of_searchCheck tables (by decide) color0_search_0 color0_step_0
 
 theorem color0_valid : color0.Valid tables sym.per :=
   ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
@@ -157,7 +166,9 @@ theorem color1_dart : ∀ q < tables.n, color1.DartOK tables q :=
     (seg_join (color1.ok_of_dartIn tables color1_dart_seg_3)
     (seg_join (color1.ok_of_dartIn tables color1_dart_seg_4)
     (seg_join (color1.ok_of_dartIn tables color1_dart_seg_5)
-    (color1.ok_of_dartIn tables color1_dart_seg_6)))))))
+    (seg_join (color1.ok_of_dartIn tables color1_dart_seg_6)
+    (seg_join (color1.ok_of_dartIn tables color1_dart_seg_7)
+    (color1.ok_of_dartIn tables color1_dart_seg_8)))))))))
 
 theorem color1_vertex : ∀ f < tables.nv, color1.VertexOK tables f :=
   forall_lt_of_seg
@@ -171,20 +182,22 @@ theorem color1_star : ∀ f < tables.nv, color1.StarOK tables f :=
     (seg_join (color1.ok_of_starIn tables color1_star_seg_1)
     (seg_join (color1.ok_of_starIn tables color1_star_seg_2)
     (seg_join (color1.ok_of_starIn tables color1_star_seg_3)
-    (seg_join (color1.ok_of_starIn tables color1_star_seg_4)
-    (color1.ok_of_starIn tables color1_star_seg_5))))))
+    (color1.ok_of_starIn tables color1_star_seg_4)))))
+
+theorem color1_step_0 : ∀ e < color1.ne,
+    color1.StepOK 0 (color1.left tables e) (color1.right tables e) (color1.sig e) ∧
+      color1.StepOK 0 (color1.right tables e) (color1.left tables e)
+        (color1.sig e) :=
+  forall_lt_of_seg
+    (seg_join (color1.ok_of_stepIn tables color1_step_0_seg_0)
+    (seg_join (color1.ok_of_stepIn tables color1_step_0_seg_1)
+    (color1.ok_of_stepIn tables color1_step_0_seg_2)))
 
 theorem color1_start : ∀ q0 < sym.per, color1.StartOK tables q0 := by
   intro q0 hq0
   change q0 < 1 at hq0
   interval_cases q0
-  · exact color1.startOK_of_searchCheck tables color1_search_0
-      (forall_lt_of_seg
-        (seg_join (color1.ok_of_stepIn tables color1_step_0_seg_0)
-        (seg_join (color1.ok_of_stepIn tables color1_step_0_seg_1)
-        (seg_join (color1.ok_of_stepIn tables color1_step_0_seg_2)
-        (seg_join (color1.ok_of_stepIn tables color1_step_0_seg_3)
-        (color1.ok_of_stepIn tables color1_step_0_seg_4))))))
+  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_0 color1_step_0
 
 theorem color1_valid : color1.Valid tables sym.per :=
   ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,

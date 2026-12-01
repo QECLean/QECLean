@@ -68,58 +68,61 @@ theorem color1_star : ∀ f < tables.nv, color1.StarOK tables f :=
     (seg_join (color1.ok_of_starIn tables color1_star_seg_0)
     (color1.ok_of_starIn tables color1_star_seg_1))
 
+theorem color1_step_0 : ∀ e < color1.ne,
+    color1.StepOK 0 (color1.left tables e) (color1.right tables e) (color1.sig e) ∧
+      color1.StepOK 0 (color1.right tables e) (color1.left tables e)
+        (color1.sig e) :=
+  forall_lt_of_seg
+    (color1.ok_of_stepIn tables color1_step_0_seg_0)
+
+theorem color1_step_1 : ∀ e < color1.ne,
+    color1.StepOK 1 (color1.left tables e) (color1.right tables e) (color1.sig e) ∧
+      color1.StepOK 1 (color1.right tables e) (color1.left tables e)
+        (color1.sig e) :=
+  forall_lt_of_seg
+    (color1.ok_of_stepIn tables color1_step_1_seg_0)
+
+theorem color1_step_2 : ∀ e < color1.ne,
+    color1.StepOK 2 (color1.left tables e) (color1.right tables e) (color1.sig e) ∧
+      color1.StepOK 2 (color1.right tables e) (color1.left tables e)
+        (color1.sig e) :=
+  forall_lt_of_seg
+    (color1.ok_of_stepIn tables color1_step_2_seg_0)
+
+theorem color1_step_3 : ∀ e < color1.ne,
+    color1.StepOK 3 (color1.left tables e) (color1.right tables e) (color1.sig e) ∧
+      color1.StepOK 3 (color1.right tables e) (color1.left tables e)
+        (color1.sig e) :=
+  forall_lt_of_seg
+    (color1.ok_of_stepIn tables color1_step_3_seg_0)
+
+theorem color1_step_4 : ∀ e < color1.ne,
+    color1.StepOK 4 (color1.left tables e) (color1.right tables e) (color1.sig e) ∧
+      color1.StepOK 4 (color1.right tables e) (color1.left tables e)
+        (color1.sig e) :=
+  forall_lt_of_seg
+    (color1.ok_of_stepIn tables color1_step_4_seg_0)
+
 theorem color1_start : ∀ q0 < sym.per, color1.StartOK tables q0 := by
   intro q0 hq0
   change q0 < 16 at hq0
   interval_cases q0
-  · exact color1.startOK_of_searchCheck tables color1_search_0
-      (forall_lt_of_seg
-        (color1.ok_of_stepIn tables color1_step_0_seg_0))
-  · exact color1.startOK_of_searchCheck tables color1_search_1
-      (forall_lt_of_seg
-        (color1.ok_of_stepIn tables color1_step_1_seg_0))
-  · exact color1.startOK_of_searchCheck tables color1_search_2
-      (forall_lt_of_seg
-        (color1.ok_of_stepIn tables color1_step_2_seg_0))
-  · exact color1.startOK_of_searchCheck tables color1_search_3
-      (forall_lt_of_seg
-        (color1.ok_of_stepIn tables color1_step_3_seg_0))
-  · exact color1.startOK_of_searchCheck tables color1_search_4
-      (forall_lt_of_seg
-        (color1.ok_of_stepIn tables color1_step_4_seg_0))
-  · exact color1.startOK_of_searchCheck tables color1_search_5
-      (forall_lt_of_seg
-        (color1.ok_of_stepIn tables color1_step_5_seg_0))
-  · exact color1.startOK_of_searchCheck tables color1_search_6
-      (forall_lt_of_seg
-        (color1.ok_of_stepIn tables color1_step_6_seg_0))
-  · exact color1.startOK_of_searchCheck tables color1_search_7
-      (forall_lt_of_seg
-        (color1.ok_of_stepIn tables color1_step_7_seg_0))
-  · exact color1.startOK_of_searchCheck tables color1_search_8
-      (forall_lt_of_seg
-        (color1.ok_of_stepIn tables color1_step_8_seg_0))
-  · exact color1.startOK_of_searchCheck tables color1_search_9
-      (forall_lt_of_seg
-        (color1.ok_of_stepIn tables color1_step_9_seg_0))
-  · exact color1.startOK_of_searchCheck tables color1_search_10
-      (forall_lt_of_seg
-        (color1.ok_of_stepIn tables color1_step_10_seg_0))
-  · exact color1.startOK_of_searchCheck tables color1_search_11
-      (forall_lt_of_seg
-        (color1.ok_of_stepIn tables color1_step_11_seg_0))
-  · exact color1.startOK_of_searchCheck tables color1_search_12
-      (forall_lt_of_seg
-        (color1.ok_of_stepIn tables color1_step_12_seg_0))
-  · exact color1.startOK_of_searchCheck tables color1_search_13
-      (forall_lt_of_seg
-        (color1.ok_of_stepIn tables color1_step_13_seg_0))
-  · exact color1.startOK_of_searchCheck tables color1_search_14
-      (forall_lt_of_seg
-        (color1.ok_of_stepIn tables color1_step_14_seg_0))
-  · exact color1.startOK_of_searchCheck tables color1_search_15
-      (forall_lt_of_seg
-        (color1.ok_of_stepIn tables color1_step_15_seg_0))
+  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_0 color1_step_0
+  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_1 color1_step_1
+  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_2 color1_step_2
+  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_3 color1_step_2
+  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_4 color1_step_1
+  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_5 color1_step_1
+  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_6 color1_step_3
+  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_7 color1_step_4
+  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_8 color1_step_3
+  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_9 color1_step_4
+  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_10 color1_step_1
+  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_11 color1_step_1
+  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_12 color1_step_2
+  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_13 color1_step_1
+  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_14 color1_step_3
+  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_15 color1_step_4
 
 theorem color1_valid : color1.Valid tables sym.per :=
   ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
@@ -144,58 +147,61 @@ theorem color2_star : ∀ f < tables.nv, color2.StarOK tables f :=
     (seg_join (color2.ok_of_starIn tables color2_star_seg_0)
     (color2.ok_of_starIn tables color2_star_seg_1))
 
+theorem color2_step_0 : ∀ e < color2.ne,
+    color2.StepOK 0 (color2.left tables e) (color2.right tables e) (color2.sig e) ∧
+      color2.StepOK 0 (color2.right tables e) (color2.left tables e)
+        (color2.sig e) :=
+  forall_lt_of_seg
+    (color2.ok_of_stepIn tables color2_step_0_seg_0)
+
+theorem color2_step_1 : ∀ e < color2.ne,
+    color2.StepOK 1 (color2.left tables e) (color2.right tables e) (color2.sig e) ∧
+      color2.StepOK 1 (color2.right tables e) (color2.left tables e)
+        (color2.sig e) :=
+  forall_lt_of_seg
+    (color2.ok_of_stepIn tables color2_step_1_seg_0)
+
+theorem color2_step_2 : ∀ e < color2.ne,
+    color2.StepOK 2 (color2.left tables e) (color2.right tables e) (color2.sig e) ∧
+      color2.StepOK 2 (color2.right tables e) (color2.left tables e)
+        (color2.sig e) :=
+  forall_lt_of_seg
+    (color2.ok_of_stepIn tables color2_step_2_seg_0)
+
+theorem color2_step_3 : ∀ e < color2.ne,
+    color2.StepOK 3 (color2.left tables e) (color2.right tables e) (color2.sig e) ∧
+      color2.StepOK 3 (color2.right tables e) (color2.left tables e)
+        (color2.sig e) :=
+  forall_lt_of_seg
+    (color2.ok_of_stepIn tables color2_step_3_seg_0)
+
+theorem color2_step_4 : ∀ e < color2.ne,
+    color2.StepOK 4 (color2.left tables e) (color2.right tables e) (color2.sig e) ∧
+      color2.StepOK 4 (color2.right tables e) (color2.left tables e)
+        (color2.sig e) :=
+  forall_lt_of_seg
+    (color2.ok_of_stepIn tables color2_step_4_seg_0)
+
 theorem color2_start : ∀ q0 < sym.per, color2.StartOK tables q0 := by
   intro q0 hq0
   change q0 < 16 at hq0
   interval_cases q0
-  · exact color2.startOK_of_searchCheck tables color2_search_0
-      (forall_lt_of_seg
-        (color2.ok_of_stepIn tables color2_step_0_seg_0))
-  · exact color2.startOK_of_searchCheck tables color2_search_1
-      (forall_lt_of_seg
-        (color2.ok_of_stepIn tables color2_step_1_seg_0))
-  · exact color2.startOK_of_searchCheck tables color2_search_2
-      (forall_lt_of_seg
-        (color2.ok_of_stepIn tables color2_step_2_seg_0))
-  · exact color2.startOK_of_searchCheck tables color2_search_3
-      (forall_lt_of_seg
-        (color2.ok_of_stepIn tables color2_step_3_seg_0))
-  · exact color2.startOK_of_searchCheck tables color2_search_4
-      (forall_lt_of_seg
-        (color2.ok_of_stepIn tables color2_step_4_seg_0))
-  · exact color2.startOK_of_searchCheck tables color2_search_5
-      (forall_lt_of_seg
-        (color2.ok_of_stepIn tables color2_step_5_seg_0))
-  · exact color2.startOK_of_searchCheck tables color2_search_6
-      (forall_lt_of_seg
-        (color2.ok_of_stepIn tables color2_step_6_seg_0))
-  · exact color2.startOK_of_searchCheck tables color2_search_7
-      (forall_lt_of_seg
-        (color2.ok_of_stepIn tables color2_step_7_seg_0))
-  · exact color2.startOK_of_searchCheck tables color2_search_8
-      (forall_lt_of_seg
-        (color2.ok_of_stepIn tables color2_step_8_seg_0))
-  · exact color2.startOK_of_searchCheck tables color2_search_9
-      (forall_lt_of_seg
-        (color2.ok_of_stepIn tables color2_step_9_seg_0))
-  · exact color2.startOK_of_searchCheck tables color2_search_10
-      (forall_lt_of_seg
-        (color2.ok_of_stepIn tables color2_step_10_seg_0))
-  · exact color2.startOK_of_searchCheck tables color2_search_11
-      (forall_lt_of_seg
-        (color2.ok_of_stepIn tables color2_step_11_seg_0))
-  · exact color2.startOK_of_searchCheck tables color2_search_12
-      (forall_lt_of_seg
-        (color2.ok_of_stepIn tables color2_step_12_seg_0))
-  · exact color2.startOK_of_searchCheck tables color2_search_13
-      (forall_lt_of_seg
-        (color2.ok_of_stepIn tables color2_step_13_seg_0))
-  · exact color2.startOK_of_searchCheck tables color2_search_14
-      (forall_lt_of_seg
-        (color2.ok_of_stepIn tables color2_step_14_seg_0))
-  · exact color2.startOK_of_searchCheck tables color2_search_15
-      (forall_lt_of_seg
-        (color2.ok_of_stepIn tables color2_step_15_seg_0))
+  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_0 color2_step_0
+  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_1 color2_step_1
+  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_2 color2_step_2
+  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_3 color2_step_2
+  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_4 color2_step_1
+  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_5 color2_step_1
+  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_6 color2_step_3
+  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_7 color2_step_4
+  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_8 color2_step_3
+  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_9 color2_step_4
+  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_10 color2_step_1
+  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_11 color2_step_1
+  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_12 color2_step_2
+  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_13 color2_step_1
+  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_14 color2_step_3
+  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_15 color2_step_4
 
 theorem color2_valid : color2.Valid tables sym.per :=
   ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,

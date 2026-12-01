@@ -69,13 +69,18 @@ theorem color0_star : ∀ f < tables.nv, color0.StarOK tables f :=
   forall_lt_of_seg
     (color0.ok_of_starIn tables color0_star_seg_0)
 
+theorem color0_step_0 : ∀ e < color0.ne,
+    color0.StepOK 0 (color0.left tables e) (color0.right tables e) (color0.sig e) ∧
+      color0.StepOK 0 (color0.right tables e) (color0.left tables e)
+        (color0.sig e) :=
+  forall_lt_of_seg
+    (color0.ok_of_stepIn tables color0_step_0_seg_0)
+
 theorem color0_start : ∀ q0 < sym.per, color0.StartOK tables q0 := by
   intro q0 hq0
   change q0 < 1 at hq0
   interval_cases q0
-  · exact color0.startOK_of_searchCheck tables color0_search_0
-      (forall_lt_of_seg
-        (color0.ok_of_stepIn tables color0_step_0_seg_0))
+  · exact color0.startOK_of_searchCheck tables (by decide) color0_search_0 color0_step_0
 
 theorem color0_valid : color0.Valid tables sym.per :=
   ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
@@ -99,13 +104,18 @@ theorem color2_star : ∀ f < tables.nv, color2.StarOK tables f :=
   forall_lt_of_seg
     (color2.ok_of_starIn tables color2_star_seg_0)
 
+theorem color2_step_0 : ∀ e < color2.ne,
+    color2.StepOK 0 (color2.left tables e) (color2.right tables e) (color2.sig e) ∧
+      color2.StepOK 0 (color2.right tables e) (color2.left tables e)
+        (color2.sig e) :=
+  forall_lt_of_seg
+    (color2.ok_of_stepIn tables color2_step_0_seg_0)
+
 theorem color2_start : ∀ q0 < sym.per, color2.StartOK tables q0 := by
   intro q0 hq0
   change q0 < 1 at hq0
   interval_cases q0
-  · exact color2.startOK_of_searchCheck tables color2_search_0
-      (forall_lt_of_seg
-        (color2.ok_of_stepIn tables color2_step_0_seg_0))
+  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_0 color2_step_0
 
 theorem color2_valid : color2.Valid tables sym.per :=
   ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
