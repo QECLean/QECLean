@@ -17,7 +17,8 @@ Everything is checked by the kernel from the tables of `Data` and
   with three automorphisms that move every triangle into the base triangle;
 * `color0_valid`, `color2_valid`: for the colors `0` and `2`, the
   tree-cotree certificate and the search over the simple nontrivial cycles of
-  the restricted lattice of length at most `6` through a base edge;
+  the restricted lattice of length at most `6` through a base edge, each
+  settled by its odd components or by nested odd cuts;
 * `witnessX`, `witnessZ`: a zero-syndrome chain of weight `8` and a
   zero-syndrome chain meeting it in an odd number of qubits;
 * `rank_valid`: a peeling order on the vertices, which gives the number of
@@ -83,8 +84,9 @@ theorem color0_start : ∀ q0 < sym.per, color0.StartOK tables q0 := by
   · exact color0.startOK_of_searchCheck tables (by decide) color0_search_0 color0_step_0
 
 theorem color0_valid : color0.Valid tables sym.per :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
-    color0_edge, color0_dart, color0_vertex, color0_star, color0_start⟩
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+    Or.inl (by decide), color0_edge, color0_dart, color0_vertex, color0_star,
+    color0_start⟩
 
 theorem color2_edge : ∀ e < color2.ne, color2.EdgeOK tables e :=
   forall_lt_of_seg
@@ -118,11 +120,12 @@ theorem color2_start : ∀ q0 < sym.per, color2.StartOK tables q0 := by
   · exact color2.startOK_of_searchCheck tables (by decide) color2_search_0 color2_step_0
 
 theorem color2_valid : color2.Valid tables sym.per :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
-    color2_edge, color2_dart, color2_vertex, color2_star, color2_start⟩
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+    Or.inl (by decide), color2_edge, color2_dart, color2_vertex, color2_star,
+    color2_start⟩
 
 /-- The colored triangulation: 2688 triangles, 528 vertices. -/
-def triangulation : ColorTriangulation := Tables.toTriangulation tables_valid
+noncomputable def triangulation : ColorTriangulation := Tables.toTriangulation tables_valid
 
 /-- The checks have rank `528 - 2`: the code has `1636` logical qubits. -/
 theorem finrank_H1 : Module.finrank (ZMod 2) triangulation.homologicalCode.H1 = 1636 :=

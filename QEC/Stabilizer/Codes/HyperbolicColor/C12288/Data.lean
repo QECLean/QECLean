@@ -18,7 +18,7 @@ namespace Quantum.Stabilizer.HyperbolicColor.C12288
 open ColorSurface
 
 /-- Block 0 of the table `nbTab` (14-bit entries). -/
-def nbTab_L0 : ℕ := packChunks [
+noncomputable def nbTab_L0 : ℕ := packChunks [
     0xc003400b003800a003401400300d301cc0d2003000b002c00a0344010034000a,
     0x6000400500080040004000006400f01e400e01e000f003c0170034076003800,
     0x1b006c01a0584000058001a001c009002000800180050014004001c00300080,
@@ -278,7 +278,7 @@ def nbTab_L0 : ℕ := packChunks [
   ]
 
 /-- Block 1 of the table `nbTab` (14-bit entries). -/
-def nbTab_L1 : ℕ := packChunks [
+noncomputable def nbTab_L1 : ℕ := packChunks [
     0x618546151850617184c61218586111854612185061118421b9187c6291878628,
     0x2d18d062c2dcc6132dc862c18ac62b18a8b7118c0b7018a86171864618186061,
     0x621188063918bc61918b861818bc62f18dc62d185862e18b062d18ac62e18a86,
@@ -538,7 +538,7 @@ def nbTab_L1 : ℕ := packChunks [
   ]
 
 /-- Block 2 of the table `nbTab` (14-bit entries). -/
-def nbTab_L2 : ℕ := packChunks [
+noncomputable def nbTab_L2 : ℕ := packChunks [
     0x630f8c3c30f4c3b30f8c3a30f49b430f0d53308cd5230f0c3b30ecc3a35449b0,
     0x3330c8c3630c4c3530c8c3430c4c3026e4c3f30a4c3e30a0c3f30fc9b730f4c2,
     0xfd23130c4b312cc4a3f44c503f40c4a30dcc3930e0c3830d8c3530d4c3430dcc,
@@ -798,7 +798,7 @@ def nbTab_L2 : ℕ := packChunks [
   ]
 
 /-- Block 3 of the table `nbTab` (14-bit entries). -/
-def nbTab_L3 : ℕ := packChunks [
+noncomputable def nbTab_L3 : ℕ := packChunks [
     0x8492124649152454911247490d2424919241491524249112414901239493d079,
     0x5e496925d499125c224e663224925c496d25b496889149808904969247492524,
     0x25249512514941269497e669497a668497d25f499d25d999925e497125d496d2,
@@ -1058,7 +1058,7 @@ def nbTab_L3 : ℕ := packChunks [
   ]
 
 /-- Block 4 of the table `nbTab` (14-bit entries). -/
-def nbTab_L4 : ℕ := packChunks [
+noncomputable def nbTab_L4 : ℕ := packChunks [
     0x761b500661b986c61b586b61b986a61b585461b1873400d87261b186b61ad86a,
     0x64619d8636189866618586561898646185860616586f402586e402186f61bd85,
     0x863620d86261f187b61ed87a6186f80618187a619d86961a1868619986561958,
@@ -1318,7 +1318,7 @@ def nbTab_L4 : ℕ := packChunks [
   ]
 
 /-- Block 5 of the table `nbTab` (14-bit entries). -/
-def nbTab_L5 : ℕ := packChunks [
+noncomputable def nbTab_L5 : ℕ := packChunks [
     0x779e5e7879e1e7679d5e7579d1e7779cde7279d9e7179d5e7279d1e7179c1e69,
     0x8d7a2de8e7a29e8da651e8c79cdd6379c9e8c7a2de8b7a29e71a641e707a29e7,
     0xe817a15e827a11e817a029997a3dd697a39d687a3de8fa65de8d7599e8e7a31e,
@@ -1578,7 +1578,7 @@ def nbTab_L5 : ℕ := packChunks [
   ]
 
 /-- Block 6 of the table `nbTab` (14-bit entries). -/
-def nbTab_L6 : ℕ := packChunks [
+noncomputable def nbTab_L6 : ℕ := packChunks [
     0xf927e1979276516927a49c927649b927a49a92761949272483944e482927249b,
     0x959256494925e493924a4969246495924a4949246490866649f946649e946249,
     0x4b492b286369ce86292b24ab92ae4aaa1864b0a1824aa925e4999262498925a4,
@@ -1838,7 +1838,7 @@ def nbTab_L6 : ℕ := packChunks [
   ]
 
 /-- Block 7 of the table `nbTab` (14-bit entries). -/
-def nbTab_L7 : ℕ := packChunks [
+noncomputable def nbTab_L7 : ℕ := packChunks [
     0xaaeaaa7aaa6aa8aaa2aa6aa96aa5aa92aa7aa8eaa2aa9aaa1aa96aa2aa92aa1,
     0xbeaaf2abdaaeeabeaaeaabdab12abc6a8e7736a8aabcaaeeabbaae9aa1ab01aa,
     0xab2aadaab1aad6ab2aad2ab1aac2ac9aafe779aafa778aafeabfab1eabd9ddaa,
@@ -2067,28 +2067,28 @@ def nbTab_L7 : ℕ := packChunks [
   ]
 
 /-- Blocks 0 to 1 of the table `nbTab`. -/
-def nbTab_N0 (k : ℕ) : ℕ := bif Nat.blt k 1 then nbTab_L0 else nbTab_L1
+noncomputable def nbTab_N0 (k : ℕ) : ℕ := bif Nat.blt k 1 then nbTab_L0 else nbTab_L1
 
 /-- Blocks 2 to 3 of the table `nbTab`. -/
-def nbTab_N1 (k : ℕ) : ℕ := bif Nat.blt k 3 then nbTab_L2 else nbTab_L3
+noncomputable def nbTab_N1 (k : ℕ) : ℕ := bif Nat.blt k 3 then nbTab_L2 else nbTab_L3
 
 /-- Blocks 0 to 3 of the table `nbTab`. -/
-def nbTab_N2 (k : ℕ) : ℕ := bif Nat.blt k 2 then nbTab_N0 k else nbTab_N1 k
+noncomputable def nbTab_N2 (k : ℕ) : ℕ := bif Nat.blt k 2 then nbTab_N0 k else nbTab_N1 k
 
 /-- Blocks 4 to 5 of the table `nbTab`. -/
-def nbTab_N3 (k : ℕ) : ℕ := bif Nat.blt k 5 then nbTab_L4 else nbTab_L5
+noncomputable def nbTab_N3 (k : ℕ) : ℕ := bif Nat.blt k 5 then nbTab_L4 else nbTab_L5
 
 /-- Blocks 6 to 7 of the table `nbTab`. -/
-def nbTab_N4 (k : ℕ) : ℕ := bif Nat.blt k 7 then nbTab_L6 else nbTab_L7
+noncomputable def nbTab_N4 (k : ℕ) : ℕ := bif Nat.blt k 7 then nbTab_L6 else nbTab_L7
 
 /-- Blocks 4 to 7 of the table `nbTab`. -/
-def nbTab_N5 (k : ℕ) : ℕ := bif Nat.blt k 6 then nbTab_N3 k else nbTab_N4 k
+noncomputable def nbTab_N5 (k : ℕ) : ℕ := bif Nat.blt k 6 then nbTab_N3 k else nbTab_N4 k
 
 /-- The blocks of the table `nbTab`. -/
-def nbTab (k : ℕ) : ℕ := bif Nat.blt k 4 then nbTab_N2 k else nbTab_N5 k
+noncomputable def nbTab (k : ℕ) : ℕ := bif Nat.blt k 4 then nbTab_N2 k else nbTab_N5 k
 
 /-- Block 0 of the table `vtxTab` (13-bit entries). -/
-def vtxTab_L0 : ℕ := packChunks [
+noncomputable def vtxTab_L0 : ℕ := packChunks [
     0x3802c00a00a0018024000003004001c00c00500200180020040018004000002,
     0x1801400e0060028010006001000000c01a00e006003401400b00480280180050,
     0x8050026012008804c01e011008003c0000020068028018005005002c01200a00,
@@ -2348,7 +2348,7 @@ def vtxTab_L0 : ℕ := packChunks [
   ]
 
 /-- Block 1 of the table `vtxTab` (13-bit entries). -/
-def vtxTab_L1 : ℕ := packChunks [
+noncomputable def vtxTab_L1 : ℕ := packChunks [
     0xeb8b785c23d71ec8f587b03d51eb0b5c5bc3d01eb8f387a03cc1e70f587983d5,
     0xc8f587ae2de1e80f5c79c3d61e60f547ac2e31720f685c63d91708f607b23da1,
     0xf41c43e11f00f7c7c23dc1ef8f787b83db1ee8b8c7b23da1eb8f645c23d81e,
@@ -2608,7 +2608,7 @@ def vtxTab_L1 : ℕ := packChunks [
   ]
 
 /-- Block 2 of the table `vtxTab` (13-bit entries). -/
-def vtxTab_L2 : ℕ := packChunks [
+noncomputable def vtxTab_L2 : ℕ := packChunks [
     0xba9de4ef677d3bc9df0eee7733b61ddc14677b3bd1de4ef077a3bb1de0eee776,
     0x99df0eee7793bd9de8ef27783bb9dd8ed87773bf1daceea77e3be1df4ee677c3,
     0x9e001460aa3bd1e04ef077a3bb1de0f007763bf9db8efc77c3ba9de4ef877d3b,
@@ -2868,7 +2868,7 @@ def vtxTab_L2 : ℕ := packChunks [
   ]
 
 /-- Block 3 of the table `vtxTab` (13-bit entries). -/
-def vtxTab_L3 : ℕ := packChunks [
+noncomputable def vtxTab_L3 : ℕ := packChunks [
     0x812be55feb01581abfd604afd57b2bc95fa909580ac015feafe5802bf15fcafd,
     0x1abd9604afd57fac05600aff57f2bf55f8af257eac115f6af95822c09606af65,
     0x2c15610909580ac2d614b09585ac19612b085832c1560eb045812be55feb0258,
@@ -3128,7 +3128,7 @@ def vtxTab_L3 : ℕ := packChunks [
   ]
 
 /-- Block 4 of the table `vtxTab` (13-bit entries). -/
-def vtxTab_L4 : ℕ := packChunks [
+noncomputable def vtxTab_L4 : ℕ := packChunks [
     0x3931806e4b722391dc96e4c72530017f8e4a115b9106fae4b1bd8df46f037b,
     0x6391d800e4c725392dc8837d7258dedc943785fe3929c92b52601b925c98e476,
     0x264931ee4e729b949ca2e50727b945c9ae4f727393531e533724b931806e4b72,
@@ -3388,7 +3388,7 @@ def vtxTab_L4 : ℕ := packChunks [
   ]
 
 /-- Block 5 of the table `vtxTab` (13-bit entries). -/
-def vtxTab_L5 : ℕ := packChunks [
+noncomputable def vtxTab_L5 : ℕ := packChunks [
     0xafc5762bd1608adc5722bf15b8af456a2bb1598ad394e2b8e518adb93dca2e4d,
     0xdc57a2bf15d8af456a2b715c728c56dc9f15a726c5662b516156145822c315e8,
     0xc58a2bb1598b115062c853f8b194f4a7e53b29ec588a77159299c5862bd1608a,
@@ -3648,7 +3648,7 @@ def vtxTab_L5 : ℕ := packChunks [
   ]
 
 /-- Block 6 of the table `vtxTab` (13-bit entries). -/
-def vtxTab_L6 : ℕ := packChunks [
+noncomputable def vtxTab_L6 : ℕ := packChunks [
     0x1bd0b686d437a1c50d285742da1a50de865436a17d0c9c3342ba1ad0d2867435,
     0xc50d286f42da1b50de865434a15d0d6869433a1950c285f432a172dd687142ea,
     0x50fe875436a17d0e9ce543ea1ed0f287743da1cd0ee875439a17d0c685d437a1,
@@ -3908,7 +3908,7 @@ def vtxTab_L6 : ℕ := packChunks [
   ]
 
 /-- Block 7 of the table `vtxTab` (13-bit entries). -/
-def vtxTab_L7 : ℕ := packChunks [
+noncomputable def vtxTab_L7 : ℕ := packChunks [
     0x8d5b266336c8b64db2ad8f31798cdb1ed936c6b645b16d8d21d98bda7ed8f69d,
     0x4db2ad8f6c998cdb22d936c6b63cc5ed3f6c7b4edb1ad376c5b634c6a6236ca9,
     0x5b3ada36ccb645b16d98946b685b3ed9d6cdb67db2ed9b6ccb65db14e5131ab6,
@@ -3993,28 +3993,28 @@ def vtxTab_L7 : ℕ := packChunks [
   ]
 
 /-- Blocks 0 to 1 of the table `vtxTab`. -/
-def vtxTab_N0 (k : ℕ) : ℕ := bif Nat.blt k 1 then vtxTab_L0 else vtxTab_L1
+noncomputable def vtxTab_N0 (k : ℕ) : ℕ := bif Nat.blt k 1 then vtxTab_L0 else vtxTab_L1
 
 /-- Blocks 2 to 3 of the table `vtxTab`. -/
-def vtxTab_N1 (k : ℕ) : ℕ := bif Nat.blt k 3 then vtxTab_L2 else vtxTab_L3
+noncomputable def vtxTab_N1 (k : ℕ) : ℕ := bif Nat.blt k 3 then vtxTab_L2 else vtxTab_L3
 
 /-- Blocks 0 to 3 of the table `vtxTab`. -/
-def vtxTab_N2 (k : ℕ) : ℕ := bif Nat.blt k 2 then vtxTab_N0 k else vtxTab_N1 k
+noncomputable def vtxTab_N2 (k : ℕ) : ℕ := bif Nat.blt k 2 then vtxTab_N0 k else vtxTab_N1 k
 
 /-- Blocks 4 to 5 of the table `vtxTab`. -/
-def vtxTab_N3 (k : ℕ) : ℕ := bif Nat.blt k 5 then vtxTab_L4 else vtxTab_L5
+noncomputable def vtxTab_N3 (k : ℕ) : ℕ := bif Nat.blt k 5 then vtxTab_L4 else vtxTab_L5
 
 /-- Blocks 6 to 7 of the table `vtxTab`. -/
-def vtxTab_N4 (k : ℕ) : ℕ := bif Nat.blt k 7 then vtxTab_L6 else vtxTab_L7
+noncomputable def vtxTab_N4 (k : ℕ) : ℕ := bif Nat.blt k 7 then vtxTab_L6 else vtxTab_L7
 
 /-- Blocks 4 to 7 of the table `vtxTab`. -/
-def vtxTab_N5 (k : ℕ) : ℕ := bif Nat.blt k 6 then vtxTab_N3 k else vtxTab_N4 k
+noncomputable def vtxTab_N5 (k : ℕ) : ℕ := bif Nat.blt k 6 then vtxTab_N3 k else vtxTab_N4 k
 
 /-- The blocks of the table `vtxTab`. -/
-def vtxTab (k : ℕ) : ℕ := bif Nat.blt k 4 then vtxTab_N2 k else vtxTab_N5 k
+noncomputable def vtxTab (k : ℕ) : ℕ := bif Nat.blt k 4 then vtxTab_N2 k else vtxTab_N5 k
 
 /-- Block 0 of the table `colTab` (2-bit entries). -/
-def colTab_L0 : ℕ := packChunks [
+noncomputable def colTab_L0 : ℕ := packChunks [
     0x19846242581984624258198524862426192486242619248624261924981a4909,
     0x4981986192498198616181986192498198619249819861924981986192486858,
     0x4624258198468614921890960661189098649249218909819861924862426192,
@@ -4065,10 +4065,10 @@ def colTab_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `colTab`. -/
-def colTab (_ : ℕ) : ℕ := colTab_L0
+noncomputable def colTab (_ : ℕ) : ℕ := colTab_L0
 
 /-- Block 0 of the table `lrankTab` (3-bit entries). -/
-def lrankTab_L0 : ℕ := packChunks [
+noncomputable def lrankTab_L0 : ℕ := packChunks [
     0x924945161268a41045a0104100092cb249649249250412482410412010410000,
     0x1268a41045a0104100094cb28965124925a4534826504122504100002d325164,
     0x45a0104100094cb28965124925c4534826504122504100002d32516492494536,
@@ -4328,7 +4328,7 @@ def lrankTab_L0 : ℕ := packChunks [
   ]
 
 /-- Block 1 of the table `lrankTab` (3-bit entries). -/
-def lrankTab_L1 : ℕ := packChunks [
+noncomputable def lrankTab_L1 : ℕ := packChunks [
     0x22ca45148b6ca6d14ca08b50b0cb209a996512ca24924b28a6904ca0824ca082,
     0x8a2c24d148208b402082001a596492c945144a0824904820824c30cb20889a65,
     0x48208b4c2082001a596492c945144a0824904820824430cb208c5a64a2c92492,
@@ -4508,10 +4508,10 @@ def lrankTab_L1 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `lrankTab`. -/
-def lrankTab (k : ℕ) : ℕ := bif Nat.blt k 1 then lrankTab_L0 else lrankTab_L1
+noncomputable def lrankTab (k : ℕ) : ℕ := bif Nat.blt k 1 then lrankTab_L0 else lrankTab_L1
 
 /-- Block 0 of the table `lrepTab` (14-bit entries). -/
-def lrepTab_L0 : ℕ := packChunks [
+noncomputable def lrepTab_L0 : ℕ := packChunks [
     0x200440110040009002000700180050010003000c002000800100040000000000,
     0x3100c0027009402400880220084021008002000800180058015004c013004801,
     0x470114044010804201040410100040010003800d803500cc03300c803200c40,
@@ -4771,7 +4771,7 @@ def lrepTab_L0 : ℕ := packChunks [
   ]
 
 /-- Block 1 of the table `lrepTab` (14-bit entries). -/
-def lrepTab_L1 : ℕ := packChunks [
+noncomputable def lrepTab_L1 : ℕ := packChunks [
     0x38b4a2d28b462d18b422c78b162c48b0a2c28b062c18b022c08ae62b88ade2b6,
     0x28c063008bde2f58bd22f28bca2f18bc62f08bc22e58b8a2e18b622d68b562d,
     0x3288c9a3258c8e3228c8a3218c863208c5e3158c523128c463108c1e3058c123,
@@ -4849,10 +4849,10 @@ def lrepTab_L1 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `lrepTab`. -/
-def lrepTab (k : ℕ) : ℕ := bif Nat.blt k 1 then lrepTab_L0 else lrepTab_L1
+noncomputable def lrepTab (k : ℕ) : ℕ := bif Nat.blt k 1 then lrepTab_L0 else lrepTab_L1
 
 /-- The triangulation. -/
-def tables : Tables where
+noncomputable def tables : Tables where
   n := 12288
   nv := 6016
   nb := fun c q =>
@@ -4877,7 +4877,7 @@ def tables : Tables where
       7
 
 /-- Block 0 of the table `autTab` (14-bit entries). -/
-def autTab_L0 : ℕ := packChunks [
+noncomputable def autTab_L0 : ℕ := packChunks [
     0x6035407500540d401d0014034c073004c0d201c8012034407100440d001c0010,
     0x1c036c07b006c0da01e801a036407900640d801e0018035c077005c0d601d801,
     0x2038406100040e00180000037c07f007c0de01f801e037407d00740dc01f00,
@@ -5137,7 +5137,7 @@ def autTab_L0 : ℕ := packChunks [
   ]
 
 /-- Block 1 of the table `autTab` (14-bit entries). -/
-def autTab_L1 : ℕ := packChunks [
+noncomputable def autTab_L1 : ℕ := packChunks [
     0xe1cb9c2d14b472d70b052c1cb1c2b14ac72b70a852a1ca9c2914a472970a0528,
     0x341cd0aa314cc7332a885321cc8aa114c47312a805301cc1c2f14bc72f70b852,
     0x53a1ce8aa914e47392aa05381ce0aa714dc7372a985361cd8aa514d47352a905,
@@ -5397,7 +5397,7 @@ def autTab_L1 : ℕ := packChunks [
   ]
 
 /-- Block 2 of the table `autTab` (14-bit entries). -/
-def autTab_L2 : ℕ := packChunks [
+noncomputable def autTab_L2 : ℕ := packChunks [
     0x624590d600d4915435403424510d400cc913434c03224490d200c49114344030,
     0x3c24710dc00ec91b436c03a24690da00e4919436403824610d800dc917435c03,
     0x8622908d322184a4134c48602900d3000fc91f437c03e24790de00f491d43740,
@@ -5657,7 +5657,7 @@ def autTab_L2 : ℕ := packChunks [
   ]
 
 /-- Block 3 of the table `autTab` (14-bit entries). -/
-def autTab_L3 : ℕ := packChunks [
+noncomputable def autTab_L3 : ℕ := packChunks [
     0xf61b90de4d7986d437535d61b10dc4d7186b436d35b61a90da4d698694365359,
     0xd54a111d46f51283474dbd34a091d26f492814745bd14a011d06f4186f437d35,
     0xbdb4a291da6f692894765bd94a211d86f61287475dbd74a191d66f592854755b,
@@ -5917,7 +5917,7 @@ def autTab_L3 : ℕ := packChunks [
   ]
 
 /-- Block 4 of the table `autTab` (14-bit entries). -/
-def autTab_L4 : ℕ := packChunks [
+noncomputable def autTab_L4 : ℕ := packChunks [
     0x77e5d24695d9f9649165757e5524495d1f94490e5737e4d24295c9f924906571,
     0x7d7e7524c95f1f9c492e57b7e6d24a95e9f9a49265797e6524895e1f98491e57,
     0xe537e8d332b949fa24cc6e517e85330b941fa0493e57f7e7d24e95f9f9e49365,
@@ -6177,7 +6177,7 @@ def autTab_L4 : ℕ := packChunks [
   ]
 
 /-- Block 5 of the table `autTab` (14-bit entries). -/
-def autTab_L5 : ℕ := packChunks [
+noncomputable def autTab_L5 : ℕ := packChunks [
     0xf72bd5ef9cf9cae57ba73d72b55ed9cf1cac57b273b72ad5eb9ce9caa57aa739,
     0x8572d55f59a11cb457d268372cd5f39a09cb257ca68172c55f19a01cb057c273,
     0x68b72ed5fb9a29cba57ea68972e55f99a21cb857e268772dd5f79a19cb657da6,
@@ -6437,7 +6437,7 @@ def autTab_L5 : ℕ := packChunks [
   ]
 
 /-- Block 6 of the table `autTab` (14-bit entries). -/
-def autTab_L6 : ℕ := packChunks [
+noncomputable def autTab_L6 : ℕ := packChunks [
     0x89edd4d78a9e7b6535a2a69ed54d58a967b453522a49ecd4d38a8e7b2534a2a2,
     0xae9ef54dd8ab67bc53722ac9eed4db8aae7ba536a2aa9ee54d98aa67b853622a,
     0x584b04d983960ec12660a582b0459819606c1066025809efd4df8abe7be537a2,
@@ -6697,7 +6697,7 @@ def autTab_L6 : ℕ := packChunks [
   ]
 
 /-- Block 7 of the table `autTab` (14-bit entries). -/
-def autTab_L7 : ℕ := packChunks [
+noncomputable def autTab_L7 : ℕ := packChunks [
     0xb1c1c8fa07ec6f723a81eb1b9c8da076c6d723281cb1b1c8ba06ec6b722a81a,
     0x26b1dada5a096c75b692824b1d2da3a08ec73b68a822b1cada1a086c71b68282,
     0x82cb1f2daba0aec7bb6aa82ab1eada9a0a6c79b6a2828b1e2da7a09ec77b69a8,
@@ -6926,28 +6926,28 @@ def autTab_L7 : ℕ := packChunks [
   ]
 
 /-- Blocks 0 to 1 of the table `autTab`. -/
-def autTab_N0 (k : ℕ) : ℕ := bif Nat.blt k 1 then autTab_L0 else autTab_L1
+noncomputable def autTab_N0 (k : ℕ) : ℕ := bif Nat.blt k 1 then autTab_L0 else autTab_L1
 
 /-- Blocks 2 to 3 of the table `autTab`. -/
-def autTab_N1 (k : ℕ) : ℕ := bif Nat.blt k 3 then autTab_L2 else autTab_L3
+noncomputable def autTab_N1 (k : ℕ) : ℕ := bif Nat.blt k 3 then autTab_L2 else autTab_L3
 
 /-- Blocks 0 to 3 of the table `autTab`. -/
-def autTab_N2 (k : ℕ) : ℕ := bif Nat.blt k 2 then autTab_N0 k else autTab_N1 k
+noncomputable def autTab_N2 (k : ℕ) : ℕ := bif Nat.blt k 2 then autTab_N0 k else autTab_N1 k
 
 /-- Blocks 4 to 5 of the table `autTab`. -/
-def autTab_N3 (k : ℕ) : ℕ := bif Nat.blt k 5 then autTab_L4 else autTab_L5
+noncomputable def autTab_N3 (k : ℕ) : ℕ := bif Nat.blt k 5 then autTab_L4 else autTab_L5
 
 /-- Blocks 6 to 7 of the table `autTab`. -/
-def autTab_N4 (k : ℕ) : ℕ := bif Nat.blt k 7 then autTab_L6 else autTab_L7
+noncomputable def autTab_N4 (k : ℕ) : ℕ := bif Nat.blt k 7 then autTab_L6 else autTab_L7
 
 /-- Blocks 4 to 7 of the table `autTab`. -/
-def autTab_N5 (k : ℕ) : ℕ := bif Nat.blt k 6 then autTab_N3 k else autTab_N4 k
+noncomputable def autTab_N5 (k : ℕ) : ℕ := bif Nat.blt k 6 then autTab_N3 k else autTab_N4 k
 
 /-- The blocks of the table `autTab`. -/
-def autTab (k : ℕ) : ℕ := bif Nat.blt k 4 then autTab_N2 k else autTab_N5 k
+noncomputable def autTab (k : ℕ) : ℕ := bif Nat.blt k 4 then autTab_N2 k else autTab_N5 k
 
 /-- Block 0 of the table `arankTab` (4-bit entries). -/
-def arankTab_L0 : ℕ := packChunks [
+noncomputable def arankTab_L0 : ℕ := packChunks [
     0x3333333333333333222222222222222211111111111111110000000000000000,
     0x1111111111111111222222222222222233333333333333334444444444444444,
     0x3333333333333333444444444444444433333333333333332222222222222222,
@@ -7143,10 +7143,10 @@ def arankTab_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `arankTab`. -/
-def arankTab (_ : ℕ) : ℕ := arankTab_L0
+noncomputable def arankTab (_ : ℕ) : ℕ := arankTab_L0
 
 /-- Three automorphisms and the orbit certificate. -/
-def sym : SymTables where
+noncomputable def sym : SymTables where
   aut := fun g q =>
     Nat.land (Nat.shiftRight (autTab (Nat.div (Nat.add (Nat.mul 3 q) g) 4681))
       (Nat.mul 14 (Nat.mod (Nat.add (Nat.mul 3 q) g) 4681)))
@@ -7158,7 +7158,7 @@ def sym : SymTables where
       15
 
 /-- Block 0 of the table `rposTab` (13-bit entries). -/
-def rposTab_L0 : ℕ := packChunks [
+noncomputable def rposTab_L0 : ℕ := packChunks [
     0x11005401600500100f805601b00e003c01003c014806801c0070018000002000,
     0x103dc26c0c207c015c080074032013010806606d02ac12c02c01180400960340,
     0x83ec3101390f282601880f90c183e830e13812c079030c075061825c3be1350c,
@@ -7418,7 +7418,7 @@ def rposTab_L0 : ℕ := packChunks [
   ]
 
 /-- Block 1 of the table `rposTab` (13-bit entries). -/
-def rposTab_L1 : ℕ := packChunks [
+noncomputable def rposTab_L1 : ℕ := packChunks [
     0x1ad01aca306e72849d5cab42c93e49ee0eb07462241d9cad20da16cf5a4fb27e,
     0xfcdb21452a28c6c62da9ef6b4c72d6ded898f3371f91320b596a850124855608,
     0x4d0a2c2f40ab1db8ecab5e7b525b8a80b243ab14922077409a03d59aca929d84,
@@ -7472,10 +7472,10 @@ def rposTab_L1 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `rposTab`. -/
-def rposTab (k : ℕ) : ℕ := bif Nat.blt k 1 then rposTab_L0 else rposTab_L1
+noncomputable def rposTab (k : ℕ) : ℕ := bif Nat.blt k 1 then rposTab_L0 else rposTab_L1
 
 /-- Block 0 of the table `rpivTab` (14-bit entries). -/
-def rpivTab_L0 : ℕ := packChunks [
+noncomputable def rpivTab_L0 : ℕ := packChunks [
     0xb004401a0040009003c007003800d00100030030002002c00100280000000000,
     0x3400e802900a0027008c02600880250080021009001f007801d004c01c004801,
     0x49013c047013004e012c04d010004a011003900e003700cc03600f003500ec0,
@@ -7735,7 +7735,7 @@ def rpivTab_L0 : ℕ := packChunks [
   ]
 
 /-- Block 1 of the table `rpivTab` (14-bit entries). -/
-def rpivTab_L1 : ℕ := packChunks [
+noncomputable def rpivTab_L1 : ℕ := packChunks [
     0x38b8e2dc8b8a2db8b862c98b3a2d4a0ce2cca0ca2cba0c62d0b9262bfb91e2b6,
     0xc8c2e3008bfe2f88bf62f38bda2f28bd62f190422e88b9a2e58b622d68b7a2d,
     0x32f8cba32d8cce3228cae3218caa3208c5e31d8c5231b8c6a3108c3e30e8c363,
@@ -7813,10 +7813,10 @@ def rpivTab_L1 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `rpivTab`. -/
-def rpivTab (k : ℕ) : ℕ := bif Nat.blt k 1 then rpivTab_L0 else rpivTab_L1
+noncomputable def rpivTab (k : ℕ) : ℕ := bif Nat.blt k 1 then rpivTab_L0 else rpivTab_L1
 
 /-- Block 0 of the table `rinvTab` (13-bit entries). -/
-def rinvTab_L0 : ℕ := packChunks [
+noncomputable def rinvTab_L0 : ℕ := packChunks [
     0x45021410c01600500141b20c50088224108009002033c020083001803c002000,
     0xa031c18c0b100b804c13a094048022c10e00b00600181b40d306802ec0240930,
     0x83581a20c805f82f01b6014053827812a09704601fc11001800681f000e0dc06,
@@ -8076,7 +8076,7 @@ def rinvTab_L0 : ℕ := packChunks [
   ]
 
 /-- Block 1 of the table `rinvTab` (13-bit entries). -/
-def rinvTab_L1 : ℕ := packChunks [
+noncomputable def rinvTab_L1 : ℕ := packChunks [
     0xed559aad64b625c5436a1c45f232d8c2c4f5616f25992cb8ba95d42ec66eeed6,
     0xa583e76755b5a11600d905832534c08afb71eaa7dc2ed21706b84ab0abbd5d8a,
     0xdccdafcd816839afe2d12038fcc7fcd7657635f15e4b0c57a9b9cdf1622b19b0,
@@ -8130,10 +8130,10 @@ def rinvTab_L1 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `rinvTab`. -/
-def rinvTab (k : ℕ) : ℕ := bif Nat.blt k 1 then rinvTab_L0 else rinvTab_L1
+noncomputable def rinvTab (k : ℕ) : ℕ := bif Nat.blt k 1 then rinvTab_L0 else rinvTab_L1
 
 /-- A peeling order on the vertices: the rank certificate. -/
-def rank : RankTables where
+noncomputable def rank : RankTables where
   pos := fun f =>
     Nat.land (Nat.shiftRight (rposTab (Nat.div (f) 5041))
       (Nat.mul 13 (Nat.mod (f) 5041)))
@@ -8150,14 +8150,14 @@ def rank : RankTables where
   z2 := 0
 
 /-- A logical operator of weight 28. -/
-def witnessX : List ℕ := [
+noncomputable def witnessX : List ℕ := [
     16, 18, 19, 26, 27, 35, 192, 197, 202, 206,
     208, 213, 218, 222, 611, 626, 627, 628, 635, 1330,
     1332, 1339, 2800, 2802, 2810, 2811, 2819, 3091
   ]
 
 /-- A zero-syndrome chain meeting `witnessX` oddly. -/
-def witnessZ : List ℕ := [
+noncomputable def witnessZ : List ℕ := [
     0, 4, 9, 13, 15, 53, 57, 59, 63, 208,
     224, 240, 244, 249, 253, 255, 677, 681, 683, 687,
     997, 1001, 1003, 1007, 1013, 1017, 1019, 1023

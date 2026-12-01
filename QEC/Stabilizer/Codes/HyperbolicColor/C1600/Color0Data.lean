@@ -17,7 +17,7 @@ namespace Quantum.Stabilizer.HyperbolicColor.C1600
 open ColorSurface
 
 /-- Block 0 of the table `c0numTab` (10-bit entries). -/
-def c0numTab_L0 : ℕ := packChunks [
+noncomputable def c0numTab_L0 : ℕ := packChunks [
     0x581a050120541404c1203c130340b0380d0300b0200c0080101c020000100c00,
     0x2901828098250182608823014220801f014200701d0101c06c190101b068190,
     0x3d0e43b01c390e83b0d43a0d0330d4340c8330b8320b42c0b82d0ac2c00c2b0a,
@@ -84,10 +84,10 @@ def c0numTab_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `c0numTab`. -/
-def c0numTab (_ : ℕ) : ℕ := c0numTab_L0
+noncomputable def c0numTab (_ : ℕ) : ℕ := c0numTab_L0
 
 /-- Block 0 of the table `c0dartTab` (11-bit entries). -/
-def c0dartTab_L0 : ℕ := packChunks [
+noncomputable def c0dartTab_L0 : ℕ := packChunks [
     0xa0640a8140200488886d022034060080142b42680900a0b41281d00201001000,
     0xe41c036068220190304e00b01723c0540a0ac02404c190110200380600d12119,
     0x700560a8f04e28590a21402604e08c1102438d5c23942084007c0f190b1511a0,
@@ -126,10 +126,10 @@ def c0dartTab_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `c0dartTab`. -/
-def c0dartTab (_ : ℕ) : ℕ := c0dartTab_L0
+noncomputable def c0dartTab (_ : ℕ) : ℕ := c0dartTab_L0
 
 /-- Block 0 of the table `c0sigOff` (10-bit entries). -/
-def c0sigOff_L0 : ℕ := packChunks [
+noncomputable def c0sigOff_L0 : ℕ := packChunks [
     0x0,
     0x0,
     0x200802008020040000000000000000000000000000000000000000000000000,
@@ -165,10 +165,10 @@ def c0sigOff_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `c0sigOff`. -/
-def c0sigOff (_ : ℕ) : ℕ := c0sigOff_L0
+noncomputable def c0sigOff (_ : ℕ) : ℕ := c0sigOff_L0
 
 /-- Block 0 of the table `c0sigIdx` (6-bit entries). -/
-def c0sigIdx_L0 : ℕ := packChunks [
+noncomputable def c0sigIdx_L0 : ℕ := packChunks [
     0x1403cc310c1030f30e30308ca0230170ad021840cf2bac1b3caeb0604104a000,
     0xb1c2faa775b65348c70a2dc30a2870870a99a52d92592481d142bac6160145cd,
     0x49038d2c9207144081013ab2c53cb1cb14cd34dcf2bac1b2c70bea9dd6d94d2c,
@@ -188,10 +188,10 @@ def c0sigIdx_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `c0sigIdx`. -/
-def c0sigIdx (_ : ℕ) : ℕ := c0sigIdx_L0
+noncomputable def c0sigIdx (_ : ℕ) : ℕ := c0sigIdx_L0
 
 /-- Block 0 of the table `c0degTab` (4-bit entries). -/
-def c0degTab_L0 : ℕ := packChunks [
+noncomputable def c0degTab_L0 : ℕ := packChunks [
     0x60060800606006006006000608000608000600800060800060800060006800,
     0x800006080006060006006006006080060600006006080006080006006006080,
     0x800060060800606006006060006006006006080006006080006080006006006,
@@ -207,10 +207,10 @@ def c0degTab_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `c0degTab`. -/
-def c0degTab (_ : ℕ) : ℕ := c0degTab_L0
+noncomputable def c0degTab (_ : ℕ) : ℕ := c0degTab_L0
 
 /-- Block 0 of the table `c0parTab` (10-bit entries). -/
-def c0parTab_L0 : ℕ := packChunks [
+noncomputable def c0parTab_L0 : ℕ := packChunks [
     0x534000000005c00444000000004000300000000002400000000703500000,
     0xc00001df000007dc0000030000000002a0006600000000260018000000000200,
     0x150000004a000009e0001fc000000012000000420024a000000f4002a,
@@ -244,10 +244,10 @@ def c0parTab_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `c0parTab`. -/
-def c0parTab (_ : ℕ) : ℕ := c0parTab_L0
+noncomputable def c0parTab (_ : ℕ) : ℕ := c0parTab_L0
 
 /-- Block 0 of the table `c0posTab` (4-bit entries). -/
-def c0posTab_L0 : ℕ := packChunks [
+noncomputable def c0posTab_L0 : ℕ := packChunks [
     0x70060500707007008007000a06000a06000900400060500070600090005800,
     0x500007070008060005007003006060090600005004050005070006008007060,
     0x200050080300907005008080005006005006060005004060008040009007006,
@@ -263,10 +263,10 @@ def c0posTab_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `c0posTab`. -/
-def c0posTab (_ : ℕ) : ℕ := c0posTab_L0
+noncomputable def c0posTab (_ : ℕ) : ℕ := c0posTab_L0
 
 /-- Block 0 of the table `c0upTab` (10-bit entries). -/
-def c0upTab_L0 : ℕ := packChunks [
+noncomputable def c0upTab_L0 : ℕ := packChunks [
     0x74050001b06816000150001404c0f0000e0000d0300800003008040000000400,
     0x3a0d8000ec34000330bc000b82c0b4000a40001c270900008c0001821078000,
     0x11154520005107c001384b0004f000411244500044100000fc000283e0003c00,
@@ -300,10 +300,10 @@ def c0upTab_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `c0upTab`. -/
-def c0upTab (_ : ℕ) : ℕ := c0upTab_L0
+noncomputable def c0upTab (_ : ℕ) : ℕ := c0upTab_L0
 
 /-- Block 0 of the table `c0depthTab` (4-bit entries). -/
-def c0depthTab_L0 : ℕ := packChunks [
+noncomputable def c0depthTab_L0 : ℕ := packChunks [
     0x8706605034030240350440323040345040345043032403032403032201120010,
     0x7078450403450409880790880770605406057670880707680705650450660707,
     0x7056504807056050460570609880790880770605470880707680705650450660,
@@ -319,10 +319,10 @@ def c0depthTab_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `c0depthTab`. -/
-def c0depthTab (_ : ℕ) : ℕ := c0depthTab_L0
+noncomputable def c0depthTab (_ : ℕ) : ℕ := c0depthTab_L0
 
 /-- Block 0 of the table `c0kindTab` (2-bit entries). -/
-def c0kindTab_L0 : ℕ := packChunks [
+noncomputable def c0kindTab_L0 : ℕ := packChunks [
     0x4151150555515158515415155551255154555455155151551515455515545555,
     0x1515515551045545569015545445155515581251154540154854555540554545,
     0x10555150405464515451505554645525555455554155452555150504505a6515,
@@ -333,10 +333,10 @@ def c0kindTab_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `c0kindTab`. -/
-def c0kindTab (_ : ℕ) : ℕ := c0kindTab_L0
+noncomputable def c0kindTab (_ : ℕ) : ℕ := c0kindTab_L0
 
 /-- Block 0 of the table `c0witTab` (10-bit entries). -/
-def c0witTab_L0 : ℕ := packChunks [
+noncomputable def c0witTab_L0 : ℕ := packChunks [
     0x54bd22413050120400f2d04c0340e0300a024760dc0702023074180100601401,
     0x82c76dd50a82b0a4270a05c098255dc220815d0841f3741c0684706c1900c160,
     0x50534441183f0f4002583e0f2270e8400ec390d8350d02f0ca0e6ec980c4020b,
@@ -372,20 +372,20 @@ def c0witTab_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `c0witTab`. -/
-def c0witTab (_ : ℕ) : ℕ := c0witTab_L0
+noncomputable def c0witTab (_ : ℕ) : ℕ := c0witTab_L0
 
 /-- Block 0 of the table `c0loTab` (10-bit entries). -/
-def c0loTab_L0 : ℕ := packChunks [
+noncomputable def c0loTab_L0 : ℕ := packChunks [
     0xbe13821f9765d6741ce715c16f1a45994a5092242508418dc36cb92d09d18446,
     0x31bba6e3b82ddb5ad3b32bca9e8ea127c9ee769ce6f9b66b97a59946418f6388,
     0xc7
   ]
 
 /-- The blocks of the table `c0loTab`. -/
-def c0loTab (_ : ℕ) : ℕ := c0loTab_L0
+noncomputable def c0loTab (_ : ℕ) : ℕ := c0loTab_L0
 
 /-- Block 0 of the table `c0adjTab` (84-bit entries). -/
-def c0adjTab_L0 : ℕ := packChunks [
+noncomputable def c0adjTab_L0 : ℕ := packChunks [
     0x5015c0400e000010000000c0140500600801,
     0x50541981e0940902e0000308c0683a02c180120080700000000000000000000,
     0x8171d80a86e04c0a0220300f000000000000000000000000000641cc0801e000,
@@ -636,10 +636,10 @@ def c0adjTab_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `c0adjTab`. -/
-def c0adjTab (_ : ℕ) : ℕ := c0adjTab_L0
+noncomputable def c0adjTab (_ : ℕ) : ℕ := c0adjTab_L0
 
 /-- Block 0 of the table `c0d0Tab` (5-bit entries). -/
-def c0d0Tab_L0 : ℕ := packChunks [
+noncomputable def c0d0Tab_L0 : ℕ := packChunks [
     0x89019604240621c090190b0240642c08380c4480e031120380c428042284020,
     0xcf0340a481a05398f04220781cc881e05316042c0c681e0741e06340b0192038,
     0x521e08440f0399103c0a62c085818d03c0e82160480c8581209422074c10881,
@@ -673,10 +673,10 @@ def c0d0Tab_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `c0d0Tab`. -/
-def c0d0Tab (_ : ℕ) : ℕ := c0d0Tab_L0
+noncomputable def c0d0Tab (_ : ℕ) : ℕ := c0d0Tab_L0
 
 /-- Block 0 of the table `c0d1Tab` (5-bit entries). -/
-def c0d1Tab_L0 : ℕ := packChunks [
+noncomputable def c0d1Tab_L0 : ℕ := packChunks [
     0x31505ae0c5416c5c1906b1705416c5c18d835cc82e0b6320d835cc835ac841ae,
     0x5305416c82a0b4a930422098254a8260b52e0a5c14a826094260a541706b20b8,
     0xb62608441304a9504c16a5c14b829504c12862e0a82d8b8320952a0b4c14882,
@@ -710,18 +710,18 @@ def c0d1Tab_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `c0d1Tab`. -/
-def c0d1Tab (_ : ℕ) : ℕ := c0d1Tab_L0
+noncomputable def c0d1Tab (_ : ℕ) : ℕ := c0d1Tab_L0
 
 /-- Block 0 of the table `c0sclassTab` (1-bit entries). -/
-def c0sclassTab_L0 : ℕ := packChunks [
+noncomputable def c0sclassTab_L0 : ℕ := packChunks [
     0x2
   ]
 
 /-- The blocks of the table `c0sclassTab`. -/
-def c0sclassTab (_ : ℕ) : ℕ := c0sclassTab_L0
+noncomputable def c0sclassTab (_ : ℕ) : ℕ := c0sclassTab_L0
 
 /-- Block 0 of the table `c0ballTab` (9-bit entries). -/
-def c0ballTab_L0 : ℕ := packChunks [
+noncomputable def c0ballTab_L0 : ℕ := packChunks [
     0xa18000320b0005010260004c00120388c0011000400c090000c04040000003f4,
     0xa8a40018000285a000b8f40021100001e05070003a000687066000d800181,
     0xd900360f7560033400403a110002518800ae590026c00ef85bc4008a4480098,
@@ -752,10 +752,10 @@ def c0ballTab_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `c0ballTab`. -/
-def c0ballTab (_ : ℕ) : ℕ := c0ballTab_L0
+noncomputable def c0ballTab (_ : ℕ) : ℕ := c0ballTab_L0
 
 /-- Block 0 of the table `c0preOff` (8-bit entries). -/
-def c0preOff_L0 : ℕ := packChunks [
+noncomputable def c0preOff_L0 : ℕ := packChunks [
     0x0,
     0x0,
     0x0,
@@ -791,10 +791,10 @@ def c0preOff_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `c0preOff`. -/
-def c0preOff (_ : ℕ) : ℕ := c0preOff_L0
+noncomputable def c0preOff (_ : ℕ) : ℕ := c0preOff_L0
 
 /-- Block 0 of the table `c0preIdx` (6-bit entries). -/
-def c0preIdx_L0 : ℕ := packChunks [
+noncomputable def c0preIdx_L0 : ℕ := packChunks [
     0x3aa85ad99b66d75d48f1c248f1c269345081b660bc000b4c104d3685ad9ad760,
     0xa97973492027402e34eb859240a2275c6eeae796471a44c287185cd1403cd140,
     0xbacaa89e48e281f79c6585d64d24503860c180510c1123c709a4c3befb8dc6fb,
@@ -803,10 +803,10 @@ def c0preIdx_L0 : ℕ := packChunks [
   ]
 
 /-- The blocks of the table `c0preIdx`. -/
-def c0preIdx (_ : ℕ) : ℕ := c0preIdx_L0
+noncomputable def c0preIdx (_ : ℕ) : ℕ := c0preIdx_L0
 
 /-- The signature of an edge: the OR of its listed bits. -/
-def c0sig (e : ℕ) : ℕ :=
+noncomputable def c0sig (e : ℕ) : ℕ :=
   sparseOr (fun p =>
       Nat.land (Nat.shiftRight (c0sigIdx (Nat.div (p) 10922))
         (Nat.mul 6 (Nat.mod (p) 10922)))
@@ -826,7 +826,7 @@ def c0sig (e : ℕ) : ℕ :=
 
 /-- The reference signature of a vertex for the search from a base dart:
 stored for the vertices near the base only, zero elsewhere. -/
-def c0pre (j v : ℕ) : ℕ :=
+noncomputable def c0pre (j v : ℕ) : ℕ :=
   bif Nat.beq (
       Nat.land (Nat.shiftRight (c0ballTab (Nat.div (v) 7281))
         (Nat.mul 9 (Nat.mod (v) 7281)))
@@ -867,7 +867,7 @@ def c0pre (j v : ℕ) : ℕ :=
         255) 0
 
 /-- The certificate for the color 0. -/
-def color0 : ColorTables where
+noncomputable def color0 : ColorTables where
   c := 0
   a := 1
   b := 2
