@@ -201,6 +201,101 @@ theorem lt_chainWeight (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D) (hK : K.V
     rw [Finset.sum_comm]
     refine Finset.sum_eq_zero fun f _ => ?_
     rw [← Finset.mul_sum, hface f i, mul_zero]
+  -- every triangle is on the walk around its vertex of color `c`
+  have hrot : ∀ q : Fin D.n, q.val ∈
+      D.rotListN K.a K.b (K.deg (D.vtx K.c q)) (D.lrep (D.vtx K.c q)) := by
+    intro q
+    have hf : D.vtx K.c q < D.nv := (hD.at q q.2 K.c hK.hc).2.2.2.1
+    rcases hK.star _ hf with hcol | ⟨hr, hv, hk, heven, hclose, -, -⟩
+    · exact absurd (hD.at q q.2 K.c hK.hc).2.2.2.2.1 hcol
+    · let r : Fin D.n := ⟨D.lrep (D.vtx K.c q), hr⟩
+      have hclose' : T.rotEnd aF bF (K.deg (D.vtx K.c q)) r = r :=
+        Fin.ext ((Tables.val_rotEnd hD aF bF _ r).trans hclose)
+      have hmem := (ColorTriangulation.mem_rotList_iff (T := T) hac hbc hab hk heven hclose'
+        q).2 (Fin.ext hv.symm)
+      rw [← Tables.map_val_rotList hD aF bF _ r]
+      exact List.mem_map_of_mem hmem
+  -- two nested odd cuts
+  have hcut : ∀ (W : List (Fin K.ne × Fin D.nv)) (aux : List ℕ),
+      K.okCut D ((W.map fun st => st.1.val).reverse) aux = true →
+      ColorTriangulation.WalkBound σ K.lim K.sys W := by
+    intro W aux h
+    set acc := (W.map fun st => st.1.val).reverse with hacc
+    have hlen : acc.length = W.length := by simp [hacc]
+    have hmemacc : ∀ st ∈ W, st.1.val ∈ acc := fun st hst => by
+      rw [hacc, List.mem_reverse]
+      exact List.mem_map.2 ⟨st, hst, rfl⟩
+    -- what `cutOK` says about `W`
+    have hcutW : ∀ M, K.cutOK D M acc = true →
+        (∀ st ∈ W, Nat.testBit M (K.faceL D st.1 + 1) = Nat.testBit M (K.faceR D st.1 + 1)) ∧
+          Odd (W.filter fun st => Nat.testBit M (K.faceL D st.1 + 1)).length := by
+      intro M hM
+      rw [ColorTables.cutOK, Bool.and_eq_true, List.all_eq_true] at hM
+      refine ⟨fun st hst => by simpa using hM.1 _ (hmemacc st hst), ?_⟩
+      have hodd : (acc.countP fun e => Nat.testBit M (K.faceL D e + 1)) % 2 = 1 :=
+        Nat.eq_of_beq_eq_true hM.2
+      have hcount : (acc.countP fun e => Nat.testBit M (K.faceL D e + 1)) =
+          (W.filter fun st => Nat.testBit M (K.faceL D st.1 + 1)).length := by
+        rw [hacc, List.countP_reverse, List.countP_map, List.countP_eq_length_filter]
+        rfl
+      rw [← hcount]
+      exact Nat.odd_iff.2 hodd
+    unfold ColorTables.okCut at h
+    split at h
+    · exact absurd h (by decide)
+    · rename_i N0 hfind
+      set N1 := K.grow D aux N0 acc with hN1
+      simp only [Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq] at h
+      obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, hc0⟩, hc1⟩, hmono⟩, hon⟩, hnb⟩ := h
+      have hmono' : Nat.shiftRight N0 1 &&& Nat.shiftRight N1 1 = Nat.shiftRight N0 1 :=
+        Nat.eq_of_beq_eq_true hmono
+      have hon' : Nat.shiftRight (K.facesIn D N0 acc) 1 = Nat.shiftRight N0 1 :=
+        Nat.eq_of_beq_eq_true hon
+      have hsr : ∀ M f : ℕ, (Nat.shiftRight M 1).testBit f = M.testBit (f + 1) := fun M f => by
+        change (M >>> 1).testBit f = _
+        rw [Nat.testBit_shiftRight, Nat.add_comm]
+      refine ⟨hlen ▸ h1, 4, hlen ▸ h2, fun x hx hnd hW => ?_⟩
+      let N : ℕ → Fin D.nv → Bool := fun j f => Nat.testBit (if j = 0 then N0 else N1) (f.val + 1)
+      have hmain := ColorTriangulation.two_mul_le_fullWeight_of_cuts σ hx hnd hW 2 N ?_ ?_ ?_ ?_
+      · simpa using hmain
+      · intro j hj st hst
+        interval_cases j
+        · exact (hcutW N0 hc0).1 st hst
+        · exact (hcutW N1 hc1).1 st hst
+      · intro j hj
+        interval_cases j
+        · exact (hcutW N0 hc0).2
+        · exact (hcutW N1 hc1).2
+      · intro j hj f hf
+        have hj0 : j = 0 := by omega
+        subst hj0
+        change N1.testBit (f.val + 1) = true
+        have hf' : N0.testBit (f.val + 1) = true := hf
+        have h3 := congrArg (fun M => Nat.testBit M f.val) hmono'
+        simp only [Nat.testBit_and, hsr, hf', Bool.true_and] at h3
+        exact h3
+      · intro j hj q hq
+        have hj0 : j = 0 := by omega
+        subst hj0
+        change N1.testBit (D.vtx K.c (D.nb K.c q.val) + 1) = true
+        have hq' : N0.testBit (D.vtx K.c q.val + 1) = true := hq
+        have h4 : (K.facesIn D N0 acc).testBit (D.vtx K.c q.val + 1) = true := by
+          rw [← hsr, hon', hsr]
+          exact hq'
+        obtain ⟨e, he, heN, hef⟩ := K.exists_of_testBit_facesIn D h4
+        rw [ColorTables.nbrOK, List.all_eq_true] at hnb
+        have h5 := hnb e he
+        rw [Bool.or_eq_true, heN] at h5
+        have h6 := List.all_eq_true.1 (h5.resolve_left (by decide))
+        have h7 : ∀ f, f ∈ [K.faceL D e, K.faceR D e] →
+            ∀ q' ∈ D.rotListN K.a K.b (K.deg f) (D.lrep f),
+              N1.testBit (D.vtx K.c (D.nb K.c q') + 1) = true := fun f hf q' hq' =>
+          List.all_eq_true.1 (h6 f hf) q' hq'
+        rcases hef with hef | hef
+        · have hfe : K.faceL D e = D.vtx K.c q.val := Nat.succ_injective hef
+          exact h7 _ (by simp) q.val (hfe ▸ hrot q)
+        · have hfe : K.faceR D e = D.vtx K.c q.val := Nat.succ_injective hef
+          exact h7 _ (by simp) q.val (hfe ▸ hrot q)
   -- the searches
   have hsearch : ∀ q0 : Fin D.n, q0.val < Y.per → ∃ D' : SearchData,
       Encodes S.toMultigraph D' Fin.val Fin.val (S.left (σ.num q0)) ∧
@@ -209,11 +304,16 @@ theorem lt_chainWeight (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D) (hK : K.V
         (1 <<< (S.right (σ.num q0)).val) [(σ.num q0).val]
         (D'.step [] (σ.num q0).val) = true ∧
       ∀ (W : List (Fin K.ne × Fin D.nv)) (aux : List ℕ),
-        D'.ok ((W.map fun st => st.1.val).reverse) aux = true → WalkOK S K.lim K.sys W := by
+        D'.ok ((W.map fun st => st.1.val).reverse) aux = true →
+        ColorTriangulation.WalkBound σ K.lim K.sys W := by
     intro q0 hq0
     obtain ⟨hpre, hd0, hstep, hdfs⟩ := hK.start q0 hq0
-    refine ⟨K.searchData D q0, ?_, fun _ => rfl, hdfs, fun W aux h =>
-      walkOK_of_okWalk S Fin.val Fin.val (fun _ => rfl) (fun _ => rfl) W aux h⟩
+    refine ⟨K.searchData D q0, ?enc, fun _ => rfl, hdfs, fun W aux h => ?ok⟩
+    case ok =>
+      rcases Bool.or_eq_true_iff.1 h with h | h
+      · exact ColorTriangulation.walkBound_of_walkOK (a := aF) (b := bF) σ
+          (walkOK_of_okWalk S Fin.val Fin.val (fun _ => rfl) (fun _ => rfl) W aux h)
+      · exact hcut W aux h
     refine ⟨Fin.val_injective, rfl, ?_, hpre, hd0, ?_, ?_⟩
     · rintro e a v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
       · exact (hK.edge e e.2).2.2.2.1

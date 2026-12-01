@@ -81,11 +81,14 @@ structure ColorTables where
   lim : ℕ
   /-- The restricted systole. -/
   sys : ℕ
-  /-- The distance potential of the search from a base dart. -/
+  /-- The class of a base dart: base darts whose edges start at the same vertex
+  share their potentials. -/
+  sclass : ℕ → ℕ
+  /-- The distance potential of the searches of a class of base darts. -/
   d0 : ℕ → ℕ → ℕ
-  /-- The second potential of the search from a base dart. -/
+  /-- The second potential of the searches of a class of base darts. -/
   d1 : ℕ → ℕ → ℕ
-  /-- The reference signatures of the search from a base dart. -/
+  /-- The reference signatures of the searches of a class of base darts. -/
   pre : ℕ → ℕ → ℕ
 
 namespace ColorTables
@@ -141,28 +144,99 @@ def StarOK (f : ℕ) : Prop :=
         (fun q acc => Nat.xor acc (K.sig (K.num q))) 0 = 0)
 
 /-- The potential conditions along a step from `u` to `v` with signature
-`sg`, for the search from the base dart `q0`. -/
-def StepOK (q0 u v sg : ℕ) : Prop :=
-  K.d0 q0 u ≤ K.d0 q0 v + 1 ∧
-    K.d1 q0 u ≤ (if K.pre q0 u ^^^ sg = K.pre q0 v then K.d1 q0 v else K.d0 q0 v) + 1
+`sg`, for the searches of the class `j` of base darts. -/
+def StepOK (j u v sg : ℕ) : Prop :=
+  K.d0 j u ≤ K.d0 j v + 1 ∧
+    K.d1 j u ≤ (if K.pre j u ^^^ sg = K.pre j v then K.d1 j v else K.d0 j v) + 1
+
+/-- The vertex bits of the two sides of the edges of `acc` whose left side lies
+in the set `N` (bit `f + 1` for the vertex `f`). -/
+def facesIn (N : ℕ) (acc : List ℕ) : ℕ :=
+  acc.foldr (fun e m => if Nat.testBit N (K.faceL D e + 1) then
+    Nat.lor m (Nat.lor (Nat.shiftLeft 1 (K.faceL D e + 1)) (Nat.shiftLeft 1 (K.faceR D e + 1)))
+    else m) 0
+
+/-- The set `N` is closed under the edges of `acc` and contains an odd number
+of them. -/
+def cutOK (N : ℕ) (acc : List ℕ) : Bool :=
+  (acc.all fun e => Nat.testBit N (K.faceL D e + 1) == Nat.testBit N (K.faceR D e + 1)) &&
+    Nat.beq ((acc.countP fun e => Nat.testBit N (K.faceL D e + 1)) % 2) 1
+
+/-- Every neighbor, in the shrunk lattice, of a vertex of `N0` on the walk lies
+in `N1`: the neighbors of a vertex are found by walking around it. -/
+def nbrOK (N0 N1 : ℕ) (acc : List ℕ) : Bool :=
+  acc.all fun e => !(Nat.testBit N0 (K.faceL D e + 1)) ||
+    ([K.faceL D e, K.faceR D e].all fun f =>
+      (D.rotListN K.a K.b (K.deg f) (D.lrep f)).all fun q =>
+        Nat.testBit N1 (D.vtx K.c (D.nb K.c q) + 1))
+
+/-- A candidate for the second cut: `N0` with the components of all its
+neighbors. An untrusted computation; `okCut` checks what it uses. -/
+def grow (comps : List ℕ) (N0 : ℕ) (acc : List ℕ) : ℕ :=
+  acc.foldl (fun m e => if Nat.testBit N0 (K.faceL D e + 1) then
+      [K.faceL D e, K.faceR D e].foldl (fun m f =>
+        (D.rotListN K.a K.b (K.deg f) (D.lrep f)).foldl (fun m q =>
+          if Nat.testBit m (D.vtx K.c (D.nb K.c q) + 1) then m
+          else match comps.find? fun cmp => Nat.testBit cmp (D.vtx K.c (D.nb K.c q) + 1) with
+            | some cmp => Nat.lor m cmp
+            | none => Nat.lor m (Nat.shiftLeft 1 (D.vtx K.c (D.nb K.c q) + 1))) m) m
+    else m) N0
+
+/-- The check of a closed walk by two nested odd cuts: an odd component `N0`
+of the walk, and a set containing it and all its neighbors that is again
+closed and odd. Then two more edges carry two darts. -/
+def okCut (acc comps : List ℕ) : Bool :=
+  match comps.find? fun cmp => Nat.testBit cmp 0 with
+  | none => false
+  | some N0 =>
+    Nat.ble K.sys acc.length && Nat.blt K.lim (acc.length + 4) &&
+      K.cutOK D N0 acc && K.cutOK D (K.grow D comps N0 acc) acc &&
+      Nat.beq (Nat.land (Nat.shiftRight N0 1) (Nat.shiftRight (K.grow D comps N0 acc) 1))
+        (Nat.shiftRight N0 1) &&
+      Nat.beq (Nat.shiftRight (K.facesIn D N0 acc) 1) (Nat.shiftRight N0 1) &&
+      K.nbrOK D N0 (K.grow D comps N0 acc) acc
+
+/-- A vertex bit of `facesIn` comes from an edge of the list with left side
+in `N`. -/
+theorem exists_of_testBit_facesIn {N k : ℕ} : ∀ {acc : List ℕ},
+    (K.facesIn D N acc).testBit k = true →
+    ∃ e ∈ acc, N.testBit (K.faceL D e + 1) = true ∧
+      (K.faceL D e + 1 = k ∨ K.faceR D e + 1 = k)
+  | [], h => by simp [facesIn] at h
+  | e :: acc, h => by
+    rw [facesIn, List.foldr_cons] at h
+    split_ifs at h with hN
+    · change ((K.facesIn D N acc |||
+        (1 <<< (K.faceL D e + 1) ||| 1 <<< (K.faceR D e + 1))).testBit k) = true at h
+      rw [Nat.testBit_or, Nat.testBit_or, Nat.one_shiftLeft, Nat.one_shiftLeft,
+        Nat.testBit_two_pow, Nat.testBit_two_pow, Bool.or_eq_true, Bool.or_eq_true,
+        decide_eq_true_eq, decide_eq_true_eq] at h
+      rcases h with h | h | h
+      · obtain ⟨e', he', h'⟩ := exists_of_testBit_facesIn h
+        exact ⟨e', List.mem_cons_of_mem _ he', h'⟩
+      · exact ⟨e, List.mem_cons_self, hN, Or.inl h⟩
+      · exact ⟨e, List.mem_cons_self, hN, Or.inr h⟩
+    · obtain ⟨e', he', h'⟩ := exists_of_testBit_facesIn h
+      exact ⟨e', List.mem_cons_of_mem _ he', h'⟩
 
 /-- The search data of the base dart `q0`. -/
 def searchData (q0 : ℕ) : SearchData where
   adj := K.adj
   sig := K.sig
   s := K.left D (K.num q0)
-  d0 := K.d0 q0
-  d1 := K.d1 q0
-  pre := K.pre q0
+  d0 := K.d0 (K.sclass q0)
+  d1 := K.d1 (K.sclass q0)
+  pre := K.pre (K.sclass q0)
   step := fun aux e => addComp aux (K.faceL D e) (K.faceR D e)
-  ok := okWalk K.lim K.sys (K.faceL D) (K.faceR D)
+  ok := fun acc aux => okWalk K.lim K.sys (K.faceL D) (K.faceR D) acc aux || K.okCut D acc aux
 
 /-- The conditions for the base dart `q0`: valid potentials and a successful
 search. -/
 def StartOK (q0 : ℕ) : Prop :=
-  K.pre q0 (K.left D (K.num q0)) = 0 ∧ K.d0 q0 (K.left D (K.num q0)) = 0 ∧
-    (∀ e < K.ne, K.StepOK q0 (K.left D e) (K.right D e) (K.sig e) ∧
-      K.StepOK q0 (K.right D e) (K.left D e) (K.sig e)) ∧
+  K.pre (K.sclass q0) (K.left D (K.num q0)) = 0 ∧
+    K.d0 (K.sclass q0) (K.left D (K.num q0)) = 0 ∧
+    (∀ e < K.ne, K.StepOK (K.sclass q0) (K.left D e) (K.right D e) (K.sig e) ∧
+      K.StepOK (K.sclass q0) (K.right D e) (K.left D e) (K.sig e)) ∧
     (K.searchData D q0).dfs (K.lim - 1) (K.right D (K.num q0)) (K.sig (K.num q0))
       (1 <<< K.right D (K.num q0)) [K.num q0]
       (addComp [] (K.faceL D (K.num q0)) (K.faceR D (K.num q0))) = true
@@ -203,15 +277,6 @@ structure Valid (per : ℕ) : Prop where
   star : ∀ f < D.nv, K.StarOK D f
   start : ∀ q0 < per, K.StartOK D q0
 
-/-- The Boolean check of the conditions on one base dart. -/
-def startCheck (q0 : ℕ) : Bool :=
-  decide (K.pre q0 (K.left D (K.num q0)) = 0) && decide (K.d0 q0 (K.left D (K.num q0)) = 0) &&
-    allBelow K.ne (fun e => decide (K.StepOK q0 (K.left D e) (K.right D e) (K.sig e) ∧
-      K.StepOK q0 (K.right D e) (K.left D e) (K.sig e))) &&
-    (K.searchData D q0).dfs (K.lim - 1) (K.right D (K.num q0)) (K.sig (K.num q0))
-      (1 <<< K.right D (K.num q0)) [K.num q0]
-      (addComp [] (K.faceL D (K.num q0)) (K.faceR D (K.num q0)))
-
 /-- The Boolean check of `EdgeOK` on a range of edges. -/
 def edgeIn (lo hi : ℕ) : Bool := allIn lo hi fun e => decide (K.EdgeOK D e)
 
@@ -236,33 +301,32 @@ theorem ok_of_vertexIn {lo hi : ℕ} (h : K.vertexIn D lo hi = true) :
 theorem ok_of_starIn {lo hi : ℕ} (h : K.starIn D lo hi = true) :
     ∀ f, lo ≤ f → f < hi → K.StarOK D f := forall_of_allIn h
 
-theorem startOK_of_startCheck {q0 : ℕ} (h : K.startCheck D q0 = true) : K.StartOK D q0 := by
-  simp only [startCheck, Bool.and_eq_true, decide_eq_true_eq] at h
-  exact ⟨h.1.1.1, h.1.1.2, forall_lt_of_allBelow h.1.2, h.2⟩
+/-- The Boolean check of the potential conditions of the class `j` on a range
+of edges. -/
+def stepIn (j lo hi : ℕ) : Bool :=
+  allIn lo hi fun e => decide (K.StepOK j (K.left D e) (K.right D e) (K.sig e) ∧
+    K.StepOK j (K.right D e) (K.left D e) (K.sig e))
 
-/-- The Boolean check of the potential conditions of the base dart `q0` on a
-range of edges. -/
-def stepIn (q0 lo hi : ℕ) : Bool :=
-  allIn lo hi fun e => decide (K.StepOK q0 (K.left D e) (K.right D e) (K.sig e) ∧
-    K.StepOK q0 (K.right D e) (K.left D e) (K.sig e))
-
-theorem ok_of_stepIn {q0 lo hi : ℕ} (h : K.stepIn D q0 lo hi = true) :
-    ∀ e, lo ≤ e → e < hi → K.StepOK q0 (K.left D e) (K.right D e) (K.sig e) ∧
-      K.StepOK q0 (K.right D e) (K.left D e) (K.sig e) := forall_of_allIn h
+theorem ok_of_stepIn {j lo hi : ℕ} (h : K.stepIn D j lo hi = true) :
+    ∀ e, lo ≤ e → e < hi → K.StepOK j (K.left D e) (K.right D e) (K.sig e) ∧
+      K.StepOK j (K.right D e) (K.left D e) (K.sig e) := forall_of_allIn h
 
 /-- The Boolean check of the search from the base dart `q0`, without the
 potential conditions on the edges. -/
 def searchCheck (q0 : ℕ) : Bool :=
-  decide (K.pre q0 (K.left D (K.num q0)) = 0) && decide (K.d0 q0 (K.left D (K.num q0)) = 0) &&
+  decide (K.pre (K.sclass q0) (K.left D (K.num q0)) = 0) &&
+    decide (K.d0 (K.sclass q0) (K.left D (K.num q0)) = 0) &&
     (K.searchData D q0).dfs (K.lim - 1) (K.right D (K.num q0)) (K.sig (K.num q0))
       (1 <<< K.right D (K.num q0)) [K.num q0]
       (addComp [] (K.faceL D (K.num q0)) (K.faceR D (K.num q0)))
 
-/-- The conditions for a base dart from the search and the potential
-conditions on all edges. -/
-theorem startOK_of_searchCheck {q0 : ℕ} (h : K.searchCheck D q0 = true)
-    (hs : ∀ e < K.ne, K.StepOK q0 (K.left D e) (K.right D e) (K.sig e) ∧
-      K.StepOK q0 (K.right D e) (K.left D e) (K.sig e)) : K.StartOK D q0 := by
+/-- The conditions for a base dart from its search and the potential
+conditions of its class on all edges. -/
+theorem startOK_of_searchCheck {q0 j : ℕ} (hj : K.sclass q0 = j)
+    (h : K.searchCheck D q0 = true)
+    (hs : ∀ e < K.ne, K.StepOK j (K.left D e) (K.right D e) (K.sig e) ∧
+      K.StepOK j (K.right D e) (K.left D e) (K.sig e)) : K.StartOK D q0 := by
+  subst hj
   simp only [searchCheck, Bool.and_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1.1, h.1.2, hs, h.2⟩
 

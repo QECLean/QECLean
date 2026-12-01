@@ -14,15 +14,23 @@ has weight more than `lim`. Its hypotheses are
 * automorphisms moving every dart into a base set `B`;
 * for every base dart, a search (`SearchData.dfs`) over the simple closed walks
   through its edge of length at most `lim` and nonzero signature, which
-  establishes `WalkOK` for each of them;
+  establishes `WalkBound` for each of them;
 * no parallel edges in `R_c`, and `lim < sys + 3`.
 
-`WalkOK` for a closed walk `W` says that `W` has at least `sys` edges and that
-there are `m` disjoint sets of vertices of color `c`, each closed under the
-edges of `W` and containing an odd number of them, with `lim < |W| + m`. Every
-such set must carry a dart on an edge with two darts
-(`length_le_fullWeight`), so a zero-syndrome chain restricting to `W` has
-weight at least `|W| + m`, by the weight identity.
+`WalkBound` for a closed walk `W` says that `W` has at least `sys` edges and
+that every chain restricting to `W`, with an even number of darts at each
+vertex of color `c`, has at least `t` darts on edges with two darts, where
+`lim < |W| + t`; by the weight identity such a chain has weight more than
+`lim`. Two ways to get it:
+
+* `WalkOK` (`walkBound_of_walkOK`): `m` disjoint sets of vertices of color `c`,
+  each closed under the edges of `W` and containing an odd number of them.
+  Every such set carries a dart on an edge with two darts
+  (`length_le_fullWeight`), so `t = m`.
+* nested cuts (`two_mul_le_fullWeight_of_cuts`): sets `N 0 ⊆ … ⊆ N (r-1)`, each
+  closed and odd, each containing the neighbors of the previous one. Each is
+  left by an edge with two darts, and these edges are distinct, so `t = 2 r`.
+  This is the lower bound for a minimum T-join by a packing of odd cuts.
 
 The proof has two steps. First the restricted systole: a restricted cycle
 that is not a boundary and has the fewest edges cannot be split into two even
@@ -143,10 +151,219 @@ theorem length_le_fullWeight [Finite E] [DecidableEq E] (σ : EdgeSection T c E)
     · rw [← (hf r (List.mem_toFinset.1 (Finset.mem_coe.1 hr))).1,
         ← (hf r' (List.mem_toFinset.1 (Finset.mem_coe.1 hr'))).1, h]
 
+/-- The darts of `x` on edges with two darts, at the vertices of a set `P` that
+is closed under the edges of the walk and contains an odd number of them, are
+odd in number. -/
+theorem sum_full_eq_one [Finite E] [DecidableEq E] (σ : EdgeSection T c E) {x : T.Q → ZMod 2}
+    (hx : T.push c x = 0) {W : List (E × T.V)} (hnd : (W.map Prod.fst).Nodup)
+    (hW : Multigraph.chainOf W = σ.chain x) (P : T.V → Bool)
+    (hcl : ∀ st ∈ W, P (T.vtx c (σ.dart st.1)) = P (T.vtx c (T.nb c (σ.dart st.1))))
+    (hodd : Odd (W.filter fun st => P (T.vtx c (σ.dart st.1))).length) :
+    ∑ q, (if P (T.vtx c q) = true then x q * x (T.nb c q) else 0) = 1 := by
+  classical
+  cases nonempty_fintype E
+  have hzero : ∑ q, (if P (T.vtx c q) = true then x q else 0) = 0 := by
+    have hq : ∀ q, (if P (T.vtx c q) = true then x q else 0) =
+        ∑ f, if P f = true then (if T.vtx c q = f then x q else 0) else 0 := fun q => by
+      rw [Finset.sum_eq_single (T.vtx c q) (fun f _ hf => by
+        rw [ite_eq_right (Ne.symm hf)]
+        exact ite_self _) (fun h => absurd (Finset.mem_univ _) h), ite_eq_left rfl]
+    simp_rw [hq]
+    rw [Finset.sum_comm]
+    refine Finset.sum_eq_zero fun f _ => ?_
+    by_cases hf : P f = true
+    · simp only [hf, ite_true]
+      exact congrFun hx f
+    · exact Finset.sum_eq_zero fun q _ => ite_eq_right hf
+  have hchain : ∀ e, σ.chain x e = if e ∈ W.map Prod.fst then 1 else 0 := fun e => by
+    rw [← hW, Multigraph.chainOf_apply_of_nodup hnd]
+  have hval : ∀ u w : ZMod 2, u * (1 + w) + w * (1 + u) = u + w := by decide
+  have hval0 : ∀ u : ZMod 2, u * (1 + u) = 0 := by decide
+  have hedge : ∀ e,
+      (if P (T.vtx c (σ.dart e)) = true then
+        x (σ.dart e) * (1 + x (T.nb c (σ.dart e))) else 0) +
+      (if P (T.vtx c (T.nb c (σ.dart e))) = true then
+        x (T.nb c (σ.dart e)) * (1 + x (T.nb c (T.nb c (σ.dart e)))) else 0) =
+      if e ∈ W.map Prod.fst ∧ P (T.vtx c (σ.dart e)) = true then 1 else 0 := by
+    intro e
+    have hc := hchain e
+    rw [EdgeSection.chain_apply] at hc
+    rw [T.nb_nb]
+    by_cases he : e ∈ W.map Prod.fst
+    · obtain ⟨st, hst, rfl⟩ := List.mem_map.1 he
+      rw [ite_eq_left he] at hc
+      rw [← hcl st hst]
+      by_cases hl : P (T.vtx c (σ.dart st.1)) = true
+      · rw [ite_eq_left hl, ite_eq_left hl, ite_eq_left ⟨he, hl⟩, hval, hc]
+      · rw [ite_eq_right hl, ite_eq_right hl, ite_eq_right fun h => hl h.2, add_zero]
+    · rw [ite_eq_right he] at hc
+      have heq := CharTwo.add_eq_zero.1 hc
+      have hR0 : (if e ∈ W.map Prod.fst ∧ P (T.vtx c (σ.dart e)) = true then (1 : ZMod 2)
+          else 0) = 0 := ite_eq_right fun h => he h.1
+      rw [hR0, ← heq, hval0]
+      simp
+  have hcount : (Finset.univ.filter fun e => e ∈ W.map Prod.fst ∧
+      P (T.vtx c (σ.dart e)) = true).card =
+      (W.filter fun st => P (T.vtx c (σ.dart st.1))).length := by
+    have hfm : (W.map Prod.fst).filter (fun e => P (T.vtx c (σ.dart e))) =
+        (W.filter fun st => P (T.vtx c (σ.dart st.1))).map Prod.fst := by
+      rw [List.filter_map]
+      rfl
+    rw [← List.length_map (f := Prod.fst), ← hfm,
+      ← List.toFinset_card_of_nodup (hnd.filter _)]
+    congr 1
+    ext e
+    simp
+  have hsplit : ∀ q, (if P (T.vtx c q) = true then x q else 0) =
+      (if P (T.vtx c q) = true then x q * (1 + x (T.nb c q)) else 0) +
+        (if P (T.vtx c q) = true then x q * x (T.nb c q) else 0) := fun q => by
+    have h3 : ∀ u w : ZMod 2, u = u * (1 + w) + u * w := by decide
+    split_ifs
+    · exact h3 _ _
+    · simp
+  simp_rw [hsplit] at hzero
+  rw [Finset.sum_add_distrib, σ.sum_eq
+    (fun q => if P (T.vtx c q) = true then x q * (1 + x (T.nb c q)) else 0)] at hzero
+  simp_rw [hedge] at hzero
+  rw [Finset.sum_boole, hcount, (ZMod.natCast_eq_one_iff_odd).2 hodd] at hzero
+  exact (CharTwo.add_eq_zero.1 hzero).symm
+
+/-- A set of vertices of color `c` that is closed under the edges of the walk
+and contains an odd number of them is left by an edge carrying two darts. -/
+theorem exists_crossing_full_dart [Finite E] [DecidableEq E] (σ : EdgeSection T c E)
+    {x : T.Q → ZMod 2} (hx : T.push c x = 0) {W : List (E × T.V)}
+    (hnd : (W.map Prod.fst).Nodup) (hW : Multigraph.chainOf W = σ.chain x) (P : T.V → Bool)
+    (hcl : ∀ st ∈ W, P (T.vtx c (σ.dart st.1)) = P (T.vtx c (T.nb c (σ.dart st.1))))
+    (hodd : Odd (W.filter fun st => P (T.vtx c (σ.dart st.1))).length) :
+    ∃ q, P (T.vtx c q) = true ∧ P (T.vtx c (T.nb c q)) = false ∧ x q ≠ 0 ∧
+      x (T.nb c q) ≠ 0 := by
+  have h1 := sum_full_eq_one σ hx hnd hW P hcl hodd
+  by_contra hno
+  push Not at hno
+  have hinv : ∑ q, (if P (T.vtx c q) = true ∧ P (T.vtx c (T.nb c q)) = true then
+      x q * x (T.nb c q) else 0) = 0 :=
+    T.sum_eq_zero_of_nb_invariant c _ fun q => by
+      rw [T.nb_nb]
+      exact if_congr and_comm (mul_comm _ _) rfl
+  have h0 : ∑ q, (if P (T.vtx c q) = true then x q * x (T.nb c q) else 0) = 0 := by
+    refine Eq.trans (Finset.sum_congr rfl fun q _ => ?_) hinv
+    by_cases hp : P (T.vtx c q) = true
+    · by_cases hp' : P (T.vtx c (T.nb c q)) = true
+      · rw [ite_eq_left hp, ite_eq_left ⟨hp, hp'⟩]
+      · have hp'' : P (T.vtx c (T.nb c q)) = false := by simpa using hp'
+        rw [ite_eq_left hp, ite_eq_right fun h => hp' h.2]
+        by_cases hxq : x q = 0
+        · rw [hxq, zero_mul]
+        · rw [hno q hp hp'' hxq, mul_zero]
+    · rw [ite_eq_right hp, ite_eq_right fun h => hp h.1]
+  rw [h0] at h1
+  exact zero_ne_one h1
+
+/-- **Nested odd cuts cost a pair of darts each.** Let `N 0 ⊆ N 1 ⊆ … ⊆ N (r-1)`
+be sets of vertices of color `c`, each closed under the edges of the walk and
+containing an odd number of them, such that every neighbor (in the shrunk
+lattice) of a vertex of `N j` lies in `N (j+1)`. Then `x` has at least `r`
+edges carrying two darts. -/
+theorem two_mul_le_fullWeight_of_cuts [Finite E] [DecidableEq E] (σ : EdgeSection T c E)
+    {x : T.Q → ZMod 2} (hx : T.push c x = 0) {W : List (E × T.V)}
+    (hnd : (W.map Prod.fst).Nodup) (hW : Multigraph.chainOf W = σ.chain x) (r : ℕ)
+    (N : ℕ → T.V → Bool)
+    (hcl : ∀ j < r, ∀ st ∈ W,
+      N j (T.vtx c (σ.dart st.1)) = N j (T.vtx c (T.nb c (σ.dart st.1))))
+    (hodd : ∀ j < r, Odd (W.filter fun st => N j (T.vtx c (σ.dart st.1))).length)
+    (hmono : ∀ j, j + 1 < r → ∀ f, N j f = true → N (j + 1) f = true)
+    (hnbr : ∀ j, j + 1 < r → ∀ q, N j (T.vtx c q) = true →
+      N (j + 1) (T.vtx c (T.nb c q)) = true) :
+    2 * r ≤ T.fullWeight c x := by
+  classical
+  have hmono' : ∀ i j, i ≤ j → j < r → ∀ f, N i f = true → N j f = true := by
+    intro i j hij
+    induction hij with
+    | refl => exact fun _ f h => h
+    | step hle ih => exact fun hj f h => hmono _ hj f (ih (by omega) f h)
+  have hcross : ∀ j, j < r → ∃ q, N j (T.vtx c q) = true ∧
+      N j (T.vtx c (T.nb c q)) = false ∧ x q ≠ 0 ∧ x (T.nb c q) ≠ 0 := fun j hj =>
+    exists_crossing_full_dart σ hx hnd hW (N j) (hcl j hj) (hodd j hj)
+  rcases Nat.eq_zero_or_pos r with rfl | hr
+  · simp
+  obtain ⟨q0, -⟩ := hcross 0 hr
+  have : Nonempty T.Q := ⟨q0⟩
+  choose! qf hqf using hcross
+  let φ : Fin r × Bool → T.Q := fun p => if p.2 then T.nb c (qf p.1) else qf p.1
+  have hφf : ∀ j : Fin r, φ (j, false) = qf j := fun _ => rfl
+  have hφt : ∀ j : Fin r, φ (j, true) = T.nb c (qf j) := fun _ => rfl
+  have hmem : ∀ p, φ p ∈ Finset.univ.filter fun q => x q ≠ 0 ∧ x (T.nb c q) ≠ 0 := by
+    rintro ⟨j, b⟩
+    obtain ⟨-, -, h3, h4⟩ := hqf j j.2
+    cases b
+    · rw [hφf]
+      exact Finset.mem_filter.2 ⟨Finset.mem_univ _, h3, h4⟩
+    · rw [hφt]
+      exact Finset.mem_filter.2 ⟨Finset.mem_univ _, h4, by rw [T.nb_nb]; exact h3⟩
+  have hin : ∀ (i j : Fin r) (b : Bool), i.val < j.val →
+      N j (T.vtx c (φ (i, b))) = true ∧ N j (T.vtx c (T.nb c (φ (i, b)))) = true := by
+    intro i j b hij
+    obtain ⟨h1, -, -, -⟩ := hqf i i.2
+    have ha : N j (T.vtx c (qf i)) = true := hmono' i j hij.le j.2 _ h1
+    have hb : N j (T.vtx c (T.nb c (qf i))) = true :=
+      hmono' (i + 1) j hij j.2 _ (hnbr i (lt_of_le_of_lt hij j.2) _ h1)
+    cases b
+    · rw [hφf]
+      exact ⟨ha, hb⟩
+    · rw [hφt, T.nb_nb]
+      exact ⟨hb, ha⟩
+  have hout : ∀ (j : Fin r) (b : Bool),
+      ¬ (N j (T.vtx c (φ (j, b))) = true ∧ N j (T.vtx c (T.nb c (φ (j, b)))) = true) := by
+    intro j b h
+    obtain ⟨-, h2, -, -⟩ := hqf j j.2
+    cases b
+    · rw [hφf] at h
+      rw [h2] at h
+      exact absurd h.2 (by decide)
+    · rw [hφt] at h
+      rw [h2] at h
+      exact absurd h.1 (by decide)
+  have hinj : Function.Injective φ := by
+    rintro ⟨i, b⟩ ⟨j, b'⟩ h
+    rcases lt_trichotomy i.val j.val with hij | hij | hij
+    · exact absurd (h ▸ hin i j b hij) (hout j b')
+    · have hij' : i = j := Fin.ext hij
+      subst hij'
+      cases b <;> cases b'
+      · rfl
+      · rw [hφf, hφt] at h
+        exact absurd h.symm (T.nb_ne c _)
+      · rw [hφf, hφt] at h
+        exact absurd h (T.nb_ne c _)
+      · rfl
+    · exact absurd (h.symm ▸ hin j i b' hij) (hout i b)
+  have hcard := Finset.card_le_card_of_injOn (s := Finset.univ) φ (fun p _ => hmem p) hinj.injOn
+  rw [Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool] at hcard
+  unfold fullWeight
+  omega
+
+/-- What a search must establish for a closed walk `W`, in the form the lower
+bound uses: `W` has at least `sys` edges, and every chain with an even number
+of darts at each vertex of color `c` whose restriction is `W` has at least `t`
+darts on edges with two darts, where `lim < |W| + t`. -/
+def WalkBound [DecidableEq E] (σ : EdgeSection T c E) (lim sys : ℕ) (W : List (E × T.V)) :
+    Prop :=
+  sys ≤ W.length ∧ ∃ t, lim < W.length + t ∧ ∀ x : T.Q → ZMod 2, T.push c x = 0 →
+    (W.map Prod.fst).Nodup → Multigraph.chainOf W = σ.chain x → t ≤ T.fullWeight c x
+
+/-- The count of odd components gives a `WalkBound`. -/
+theorem walkBound_of_walkOK [Finite E] [DecidableEq E] {a b : Fin 3} (σ : EdgeSection T c E)
+    {lim sys : ℕ} {W : List (E × T.V)} (h : WalkOK (T.restricted a b σ) lim sys W) :
+    WalkBound σ lim sys W := by
+  obtain ⟨h1, lab, R, hR, hlt, hcl, hodd⟩ := h
+  exact ⟨h1, R.length, hlt, fun x hx hnd hW =>
+    length_le_fullWeight σ hx hnd hW lab hR hcl hodd⟩
+
 /-- **The lower bound certified by a cycle search.** See the module
 docstring for the hypotheses. Every zero-syndrome chain whose restriction to
 `c` is not a boundary has weight more than `lim`. -/
-theorem lt_chainWeight_of_search [Fintype E] {a b : Fin 3} (hac : a ≠ c) (hbc : b ≠ c)
+theorem lt_chainWeight_of_search [Fintype E] [DecidableEq E] {a b : Fin 3} (hac : a ≠ c)
+    (hbc : b ≠ c)
     (hab : a ≠ b)
     (σ : EdgeSection T c E) (sig : E → ℕ) (C : TreeCotree (T.restricted a b σ) sig)
     (hsigF : ∀ i t, sigBit sig i ((T.restricted a b σ).faceBd t) = 0)
@@ -162,8 +379,7 @@ theorem lt_chainWeight_of_search [Fintype E] {a b : Fin 3} (hac : a ≠ c) (hbc 
         (1 <<< encV ((T.restricted a b σ).right (σ.num q0))) [encE (σ.num q0)]
         (D.step [] (encE (σ.num q0))) = true ∧
       ∀ (W : List (E × T.V)) (aux : List ℕ),
-        D.ok ((W.map fun st => encE st.1).reverse) aux = true →
-        WalkOK (T.restricted a b σ) lim sys W)
+        D.ok ((W.map fun st => encE st.1).reverse) aux = true → WalkBound σ lim sys W)
     (hsys : sys ≤ lim + 1) (hlim : lim < sys + 3)
     (x : T.Q → ZMod 2) (hx : x ∈ T.homologicalCode.cycles) (hnb : x ∉ T.resBoundaries c) :
     lim < T.homologicalCode.chainWeight x := by
@@ -176,7 +392,7 @@ theorem lt_chainWeight_of_search [Fintype E] {a b : Fin 3} (hac : a ≠ c) (hbc 
         α = 0 ∨ α = σ.chain y) →
       ∀ q0, B q0 → T.res c y q0 ≠ 0 →
       ∃ W : List (E × T.V), (W.map Prod.fst).Nodup ∧ Multigraph.chainOf W = σ.chain y ∧
-        W.length = T.resWeight c y ∧ WalkOK S lim sys W := by
+        W.length = T.resWeight c y ∧ WalkBound σ lim sys W := by
     intro y hy hynb hyw hind q0 hq0 hres
     have hbd : S.bd (σ.chain y) = 0 := (bd_chain_eq_zero_iff σ hac hbc hab y).2 hy
     have he0 : σ.chain y (σ.num q0) ≠ 0 := by rwa [← σ.res_eq_chain_num]
@@ -319,8 +535,8 @@ theorem lt_chainWeight_of_search [Fintype E] {a b : Fin 3} (hac : a ≠ c) (hbc 
         exact S.toMultigraph.two_lt_card_support (restricted_left_ne_right σ hab) hpar
           ((bd_chain_eq_zero_iff σ hac hbc hab v).2 hv) hv0
       omega) q0 hq0 hq0res
-  obtain ⟨-, lab, R, hR, hlt, hcl, hodd⟩ := hWok
-  have hfull := length_le_fullWeight σ ((mem_cycles_iff c).1 hx').2 hnd hch lab hR hcl hodd
+  obtain ⟨-, t, hlt, hfull⟩ := hWok
+  have hfull' := hfull (x ∘ ψ) ((mem_cycles_iff c).1 hx').2 hnd hch
   have := T.chainWeight_eq_resWeight_add_fullWeight c (x ∘ ψ)
   omega
 

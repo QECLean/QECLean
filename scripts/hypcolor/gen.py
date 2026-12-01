@@ -34,16 +34,17 @@ from hyp import Code  # noqa: E402
 from tilings import tiling  # noqa: E402
 from witness import string_logical, left_action, syndrome_zero  # noqa: E402
 
-LEAF_BITS = 4096
-# estimated kernel seconds per item of each check (measured on a 5376-qubit code)
-RATE = dict(tables=0.0035, sym=0.0040, dart=0.0008, edge=0.0010, vertex=0.0008,
-            star=0.0010, rank=0.0008, step=0.0004, node=0.0015, closed=0.012)
+LEAF_BITS = 65536
+# estimated kernel seconds per item of each check (measured on 5k-21k qubit codes;
+# a table lookup costs about 40 microseconds), and per theorem
+RATE = dict(tables=0.0040, sym=0.0040, dart=0.0010, edge=0.0012, vertex=0.0010,
+            star=0.0012, rank=0.0010, step=0.0009, node=0.0015, closed=0.012)
+THEOREM_SECONDS = 0.7
 # The kernel retains every intermediate term of one theorem: measured megabytes
-# per item (a table lookup costs about 20 kB). A range is cut so that one
-# theorem stays below SEG_MB.
-MEM = dict(tables=0.70, sym=0.55, dart=0.20, edge=0.40, vertex=0.20, star=0.50,
-           rank=0.20, step=0.25)
-SEG_MB = float(os.environ.get("HYPCOLOR_SEG_MB", "350"))
+# per item. A range is cut so that one theorem stays below SEG_MB.
+MEM = dict(tables=1.0, sym=0.8, dart=0.3, edge=0.5, vertex=0.3, star=0.6,
+           rank=0.3, step=0.18)
+SEG_MB = float(os.environ.get("HYPCOLOR_SEG_MB", "450"))
 SEG_SECONDS = float(os.environ.get("HYPCOLOR_SEG", "40"))
 FILE_SECONDS = float(os.environ.get("HYPCOLOR_FILE", "150"))
 
@@ -69,6 +70,7 @@ class Gen:
         self.tabs = {}
         self.checks = []   # (theorem text, estimated seconds, colors used)
         self.segs = {}     # key -> list of (theorem name, lo, hi)
+        self.sclass = {}   # color -> class of each base dart
 
     # ---------------------------------------------------------- Lean output
     def emit(self, s=""):
@@ -164,7 +166,7 @@ class Gen:
             hi = min(total, lo + size)
             nm = "%s_seg_%d" % (key, len(names))
             self.checks.append(("theorem %s :\n    %s = true := by\n  decide +kernel" % (nm, stmt % (lo, hi)),
-                                (hi - lo) * rate + 0.5, set(colors)))
+                                (hi - lo) * rate + THEOREM_SECONDS, set(colors)))
             names.append((nm, lo, hi))
             lo = hi
             if total == 0:
@@ -441,8 +443,10 @@ class Gen:
         rpre = lim // 2 + 3
         ball, bidx = [], [0] * nv
         d0s, d1s, pres = [], [], []
-        for q0 in range(per):
-            s = left[num[q0]]
+        svert = sorted(set(left[num[q0]] for q0 in range(per)))
+        sclass = [svert.index(left[num[q0]]) for q0 in range(per)]
+        ns = len(svert)
+        for s in svert:
             d0, pre = [None] * nv, [0] * nv
             d0[s] = 0
             dq = deque([s])
@@ -484,7 +488,7 @@ class Gen:
             pres.append(pre)
         K = dict(c=c, a=a, b=b, ne=ne, num=num, dart=darts, sig=sig, w=w, adj=adj, lim=lim,
                  sys=sys_, d0=d0s, d1=d1s, pre=pres, left=left, right=right, fL=fL, fR=fR,
-                 dmax=dmax)
+                 dmax=dmax, sclass=sclass)
         stats = self.simulate(K)
         # ---- Lean
         t = "c%d" % c
@@ -523,16 +527,17 @@ class Gen:
         self.table(t + "d1Tab", [x for row in d1s for x in row], wd)
         nb_ = len(ball)
         poffs, pidxs = [0], []
-        for q0 in range(per):
+        for j in range(ns):
             for v in ball:
-                x, i = pres[q0][v], 0
+                x, i = pres[j][v], 0
                 while x:
                     if x & 1:
                         pidxs.append(i)
                     x >>= 1
                     i += 1
                 poffs.append(len(pidxs))
-        assert all(pres[q0][v] == 0 for q0 in range(per) for v in range(nv) if not bidx[v])
+        assert all(pres[j][v] == 0 for j in range(ns) for v in range(nv) if not bidx[v])
+        self.table(t + "sclassTab", sclass)
         self.table(t + "ballTab", bidx)
         self.table(t + "preOff", poffs)
         self.table(t + "preIdx", pidxs if pidxs else [0], bits(w))
@@ -545,9 +550,9 @@ class Gen:
         self.emit()
         self.emit("/-- The reference signature of a vertex for the search from a base dart:")
         self.emit("stored for the vertices near the base only, zero elsewhere. -/")
-        self.emit("def %spre (q0 v : ℕ) : ℕ :=" % t)
+        self.emit("def %spre (j v : ℕ) : ℕ :=" % t)
         self.emit("  bif Nat.beq (%s) 0 then 0" % self.look(t + "ballTab", "v", "      "))
-        pix = "Nat.add (Nat.mul %d q0) (Nat.pred (%s))" % (nb_, self.look(t + "ballTab", "v", "          "))
+        pix = "Nat.add (Nat.mul %d j) (Nat.pred (%s))" % (nb_, self.look(t + "ballTab", "v", "          "))
         self.emit("  else sparseOr (fun p => %s)" % self.look(t + "preIdx", "p", "      "))
         self.emit("    (Nat.sub (%s)" % self.look(t + "preOff", "Nat.succ (%s)" % pix, "      "))
         self.emit("      (%s))" % self.look(t + "preOff", pix, "        "))
@@ -573,9 +578,10 @@ class Gen:
         self.emit("  adj := fun v => unpackAdjGo %d %d %d (%s)" % (we, self.wv, dmax, self.look(t + "adjTab", "v")))
         self.emit("  lim := %d" % lim)
         self.emit("  sys := %d" % sys_)
-        idx = "Nat.add (Nat.mul %d q0) v" % nv
-        self.emit("  d0 := fun q0 v => " + self.look(t + "d0Tab", idx))
-        self.emit("  d1 := fun q0 v => " + self.look(t + "d1Tab", idx))
+        idx = "Nat.add (Nat.mul %d j) v" % nv
+        self.emit("  sclass := fun q0 => " + self.look(t + "sclassTab", "q0"))
+        self.emit("  d0 := fun j v => " + self.look(t + "d0Tab", idx))
+        self.emit("  d1 := fun j v => " + self.look(t + "d1Tab", idx))
         self.emit("  pre := %spre" % t)
         self.emit()
         cs = (c,)
@@ -585,15 +591,19 @@ class Gen:
         self.segmented("color%d_star" % c, nv, "star", "color%d.starIn tables %%d %%d" % c, cs)
         for q0 in range(per):
             nodes, closed = stats[q0]
-            est = nodes * RATE["node"] + closed * RATE["closed"] + 0.5
+            est = nodes * RATE["node"] + closed * RATE["closed"] + THEOREM_SECONDS
             self.checks.append(("theorem color%d_search_%d : color%d.searchCheck tables %d = true := by\n  decide +kernel"
                                 % (c, q0, c, q0), est, {c}))
-            self.segmented("color%d_step_%d" % (c, q0), ne, "step",
-                           "color%d.stepIn tables %d %%d %%d" % (c, q0), cs)
+        for j in range(ns):
+            self.segmented("color%d_step_%d" % (c, j), ne, "step",
+                           "color%d.stepIn tables %d %%d %%d" % (c, j), cs)
+        self.sclass[c] = sclass
         print("  color %d: ne=%d w=%d dmax=%d sig bits %d (max %d) pre %s; dfs nodes %d, closed walks %d"
               % (c, ne, w, dmax, len(idxs), max(offs[i + 1] - offs[i] for i in range(ne)),
                  "ball %d/%d bits" % (nb_, len(pidxs)), sum(x for x, _ in stats),
                  sum(y for _, y in stats)))
+        print("    per start (nodes, closed):", " ".join("%d/%d" % st for st in stats),
+              " walks needing two cuts so far:", getattr(self, "cuts", 0))
 
     # --------------------------------------- mirror of the Lean-side search
     def simulate(self, K):
@@ -602,16 +612,18 @@ class Gen:
         lim, sys_ = K["lim"], K["sys"]
         assert sys_ <= lim + 1 and lim < sys_ + 3, (lim, sys_)
         stats = []
-        for q0 in range(per):
-            d0, d1, pre = K["d0"][q0], K["d1"][q0], K["pre"][q0]
-            e0 = K["num"][q0]
-            s, v0 = left[e0], right[e0]
-            assert pre[s] == 0 and d0[s] == 0
+        for d0, d1, pre in zip(K["d0"], K["d1"], K["pre"]):
             for e in range(ne):
                 for u, v in ((left[e], right[e]), (right[e], left[e])):
                     assert d0[u] <= d0[v] + 1
                     assert d1[u] <= (d1[v] if pre[u] ^ sig[e] == pre[v] else d0[v]) + 1
-            cnt = [0, 0]
+        for q0 in range(per):
+            j = K["sclass"][q0]
+            d0, d1, pre = K["d0"][j], K["d1"][j], K["pre"][j]
+            e0 = K["num"][q0]
+            s, v0 = left[e0], right[e0]
+            assert pre[s] == 0 and d0[s] == 0
+            cnt = [0, 0, 0]
 
             def ok(acc):
                 labs = {}
@@ -626,7 +638,23 @@ class Gen:
                     labs[K["fR"][e]] = la
                 els = [lab(K["fL"][e]) for e in acc]
                 R = [r for r in dict.fromkeys(els) if els.count(r) % 2 == 1]
-                return sys_ <= len(acc) and lim < len(acc) + len(R)
+                if sys_ > len(acc):
+                    return False
+                if lim < len(acc) + len(R):
+                    return True
+                # two nested odd cuts: an odd component and its neighborhood
+                if not R or lim >= len(acc) + 4:
+                    return False
+                comp = {}
+                for f, r in labs.items():
+                    comp.setdefault(r, set()).add(f)
+                n1 = set(comp[R[0]])
+                for f in comp[R[0]]:
+                    for q in self.star[f]:
+                        g = self.code.tri[self.code.nb[q][K["c"]]][K["c"]]
+                        n1 |= comp.get(lab(g), {g})
+                cnt[2] += 1
+                return sum(1 for e in acc if K["fL"][e] in n1) % 2 == 1
 
             def dfs(b, v, sg, vis, acc):
                 cnt[0] += 1
@@ -648,7 +676,8 @@ class Gen:
                         return False
                 return True
             assert dfs(lim - 1, v0, sig[e0], {v0}, [e0]), "search fails"
-            stats.append(tuple(cnt))
+            stats.append((cnt[0], cnt[1]))
+            self.cuts = getattr(self, 'cuts', 0) + cnt[2]
         return stats
 
     # -------------------------------------------------------------- witness
@@ -744,9 +773,11 @@ def main():
         for part in ("edge", "dart", "vertex", "star"):
             Q[part] = g.joined("color%d_%s" % (c, part), "color%d.ok_of_%sIn tables" % (c, part))
         Q["cases"] = "\n".join(
-            "  · exact color%d.startOK_of_searchCheck tables color%d_search_%d\n      (%s)"
-            % (c, c, q0, g.joined("color%d_step_%d" % (c, q0), "color%d.ok_of_stepIn tables" % c).replace("\n", "\n    "))
-            for q0 in range(code.per))
+            "  · exact color%d.startOK_of_searchCheck tables (by decide) color%d_search_%d color%d_step_%d"
+            % (c, c, q0, c, g.sclass[c][q0]) for q0 in range(code.per))
+        Q["steps"] = "\n".join(STEP_BLOCK % dict(c=c, j=j, proof=g.joined(
+            "color%d_step_%d" % (c, j), "color%d.ok_of_stepIn tables" % c))
+            for j in range(max(g.sclass[c]) + 1))
         blocks.append(COLOR_BLOCK % Q)
     P["blocks"] = "\n".join(blocks)
     with open(os.path.join(outdir, "Code.lean"), "w") as f:
@@ -755,6 +786,13 @@ def main():
     print("wrote %s: %d check files, %.1f MB, estimated %d s of kernel checks (largest file %d s), k = %d"
           % (outdir, len(files), total / 1e6, est_total, max(e for _, e, _ in files), g.k))
 
+
+STEP_BLOCK = """theorem color%(c)d_step_%(j)d : ∀ e < color%(c)d.ne,
+    color%(c)d.StepOK %(j)d (color%(c)d.left tables e) (color%(c)d.right tables e) (color%(c)d.sig e) ∧
+      color%(c)d.StepOK %(j)d (color%(c)d.right tables e) (color%(c)d.left tables e)
+        (color%(c)d.sig e) :=
+  %(proof)s
+"""
 
 COLOR_BLOCK = """theorem color%(c)d_edge : ∀ e < color%(c)d.ne, color%(c)d.EdgeOK tables e :=
   %(edge)s
@@ -768,6 +806,7 @@ theorem color%(c)d_vertex : ∀ f < tables.nv, color%(c)d.VertexOK tables f :=
 theorem color%(c)d_star : ∀ f < tables.nv, color%(c)d.StarOK tables f :=
   %(star)s
 
+%(steps)s
 theorem color%(c)d_start : ∀ q0 < sym.per, color%(c)d.StartOK tables q0 := by
   intro q0 hq0
   change q0 < %(per)d at hq0
