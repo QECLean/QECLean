@@ -39,7 +39,7 @@ LEAF_BITS = 65536
 # a table lookup costs about 40 microseconds, decoding an adjacency list a few
 # milliseconds, which dominates the edge and square checks: 5 to 15 ms each)
 RATE = dict(tables=0.0040, sym=0.0040, dart=0.0010, edge=0.010, vertex=0.0010, square=0.012,
-            star=0.0025, rank=0.0025, step=0.0009, node=0.0015, closed=0.012)
+            star=0.0025, rank=0.0025, step=0.0009, node=0.0015, closed=0.012, cut=0.05)
 THEOREM_SECONDS = 0.7
 # The kernel retains every intermediate term of one theorem: measured megabytes
 # per item. A range is cut so that one theorem stays below SEG_MB.
@@ -47,10 +47,19 @@ MEM = dict(tables=1.0, sym=0.8, dart=0.3, edge=1.2, vertex=0.3, star=0.6, square
            rank=0.3, step=0.18)
 SEG_MB = float(os.environ.get("HYPCOLOR_SEG_MB", "450"))
 SEG_SECONDS = float(os.environ.get("HYPCOLOR_SEG", "40"))
-FILE_SECONDS = float(os.environ.get("HYPCOLOR_FILE", "110"))
+FILE_SECONDS = float(os.environ.get("HYPCOLOR_FILE", "90"))
 # A search is cut into subtrees of at most this many nodes, a closed walk
 # counting for 8: the kernel keeps about 0.2 MB per unit until the theorem ends.
 SEARCH_CAP = int(os.environ.get("HYPCOLOR_SEARCH", "5000"))
+
+
+def weight(nodes, closed, cuts):
+    """The size of a part of a search, in units of one node."""
+    return nodes + 8 * closed + 40 * cuts
+
+
+def search_seconds(nodes, closed, cuts):
+    return nodes * RATE["node"] + closed * RATE["closed"] + cuts * RATE["cut"]
 
 
 def bits(m):
@@ -70,6 +79,9 @@ class Gen:
         self.spec, self.L, self.name = spec, L, name
         self.code = code = Code(tiling(spec), L)
         self.n, self.nv, self.per = code.n, code.nv, code.per
+        # a search node updates a mask with one bit per vertex: measured
+        # 1.4 ms per node at 3.5k vertices, 3.5 ms at 47k
+        RATE["node"] = 0.0010 + 5.5e-8 * code.nv
         self.out = []
         self.tabs = {}
         self.checks = []   # (theorem text, estimated seconds, colors used)
@@ -607,16 +619,16 @@ class Gen:
                 """Leaves become kernel checks, inner nodes assembly theorems."""
                 nm = "color%d_search_%d_p%s" % (c, q0, "".join("_%d" % i for i in t[1]))
                 if t[0] == "leaf":
-                    est = t[2] * RATE["node"] + t[3] * RATE["closed"] + THEOREM_SECONDS
+                    est = search_seconds(*t[2:]) + THEOREM_SECONDS
                     self.checks.append((
-                        "theorem %s :\n    color%d.searchSub tables %d [%s] = true := by\n  decide +kernel"
-                        % (nm, c, q0, ", ".join(map(str, t[1]))), est, {c}))
+                        "-- %d nodes, %d closed walks, %d cuts\ntheorem %s :\n    color%d.searchSub tables %d [%s] = true := by\n  decide +kernel"
+                        % (t[2], t[3], t[4], nm, c, q0, ", ".join(map(str, t[1]))), est, {c}))
                     return nm
                 # the small subtrees below this node are checked together
                 names, bins = {}, []
                 for k in t[2]:
                     if k[0] == "leaf":
-                        wt = max(1, k[2] + 8 * k[3])
+                        wt = max(1, weight(*k[2:]))
                         if not bins or bins[-1][0] + wt > SEARCH_CAP:
                             bins.append([0, []])
                         bins[-1][0] += wt
@@ -625,11 +637,11 @@ class Gen:
                         names[k[1][-1]] = walk(k)
                 for gi, (_, ks) in enumerate(bins):
                     gn = "%s_g%d" % (nm, gi)
-                    est = (sum(k[2] for k in ks) * RATE["node"] + sum(k[3] for k in ks) * RATE["closed"]
-                           + THEOREM_SECONDS)
+                    tot = [sum(k[j] for k in ks) for j in (2, 3, 4)]
+                    est = search_seconds(*tot) + THEOREM_SECONDS
                     self.checks.append((
-                        "theorem %s :\n    color%d.searchSubs tables %d [%s] [%s] = true := by\n  decide +kernel"
-                        % (gn, c, q0, ", ".join(map(str, t[1])),
+                        "-- %d nodes, %d closed walks, %d cuts\ntheorem %s :\n    color%d.searchSubs tables %d [%s] [%s] = true := by\n  decide +kernel"
+                        % (tot[0], tot[1], tot[2], gn, c, q0, ", ".join(map(str, t[1])),
                            ", ".join(str(k[1][-1]) for k in ks)), est, {c}))
                     for k in ks:
                         names[k[1][-1]] = "color%d.searchSub_of_searchSubs tables %s (by decide)" % (c, gn)
@@ -654,9 +666,9 @@ class Gen:
                 return nm
             tree = K["plans"][q0]
             if tree[0] == "leaf":
-                nodes, closed = stats[q0]
-                est = nodes * RATE["node"] + closed * RATE["closed"] + THEOREM_SECONDS
-                self.checks.append(("theorem color%d_search_%d : color%d.searchCheck tables %d = true := by\n  decide +kernel"
+                est = search_seconds(*stats[q0]) + THEOREM_SECONDS
+                self.checks.append(("-- %d nodes, %d closed walks, %d cuts\n" % stats[q0] +
+                                    "theorem color%d_search_%d : color%d.searchCheck tables %d = true := by\n  decide +kernel"
                                     % (c, q0, c, q0), est, {c}))
             else:
                 walk(tree)
@@ -670,9 +682,9 @@ class Gen:
         self.sclass[c] = sclass
         print("  color %d: ne=%d w=%d dmax=%d sig bits %d (max %d) pre %s; dfs nodes %d, closed walks %d"
               % (c, ne, w, dmax, len(idxs), max(offs[i + 1] - offs[i] for i in range(ne)),
-                 "ball %d/%d bits" % (nb_, len(pidxs)), sum(x for x, _ in stats),
-                 sum(y for _, y in stats)))
-        print("    per start (nodes, closed):", " ".join("%d/%d" % st for st in stats),
+                 "ball %d/%d bits" % (nb_, len(pidxs)), sum(x[0] for x in stats),
+                 sum(x[1] for x in stats)))
+        print("    per start (nodes, closed):", " ".join("%d/%d" % st[:2] for st in stats),
               " walks settled by nested cuts so far:", getattr(self, "cuts", 0))
 
     # --------------------------------------- mirror of the Lean-side search
@@ -715,9 +727,9 @@ class Gen:
                 els = [lab(K["fL"][e]) for e in acc]
                 R = [r for r in dict.fromkeys(els) if els.count(r) % 2 == 1]
                 if sys_ > len(acc):
-                    return False
+                    return 0
                 if lim < len(acc) + len(R):
-                    return True
+                    return 1
                 # nested odd cuts (mirror of `okCut`): an odd component, then
                 # (lim - length) / 2 times the previous cut with its neighbors
                 comp = {}
@@ -737,8 +749,8 @@ class Gen:
                         cut = nxt
                     if good:
                         cnt[2] += 1
-                        return True
-                return False
+                        return 2 + (lim - len(acc)) // 2
+                return 0
 
             okc = {}
 
@@ -749,42 +761,45 @@ class Gen:
                 return okc[key]
 
             def dfs(b, v, sg, vis, acc):
-                """Mirror of `SearchData.dfs`: (nodes, closed walks) below."""
-                nodes, closed = 1, 0
+                """Mirror of `SearchData.dfs`: (nodes, closed walks, cuts) below."""
+                nodes, closed, cuts = 1, 0, 0
                 if b == 0:
-                    return nodes, closed
+                    return nodes, closed, cuts
                 for e, u in adj[v]:
                     s2 = sg ^ sig[e]
                     if u == s:
                         if s2 != 0:
                             closed += 1
                             assert okm([e] + acc), ("failing closed walk", [e] + acc)
+                            cuts += okm([e] + acc) - 1
                     elif u in vis:
                         continue
                     elif b - 1 < (d1[u] if s2 == pre[u] else d0[u]):
                         continue
                     else:
-                        x, y = dfs(b - 1, u, s2, vis | {u}, [e] + acc)
+                        x, y, z = dfs(b - 1, u, s2, vis | {u}, [e] + acc)
                         nodes += x
                         closed += y
-                return nodes, closed
+                        cuts += z
+                return nodes, closed, cuts
 
             def plan(b, v, sg, vis, acc, path):
                 """Cut the search into subtrees: mirror of `SearchData.dfsSub`."""
-                nodes, closed = dfs(b, v, sg, vis, acc)
-                if nodes + 8 * closed <= SEARCH_CAP or b == 0:
-                    return ("leaf", path, nodes, closed)
+                nodes, closed, cuts = dfs(b, v, sg, vis, acc)
+                if weight(nodes, closed, cuts) <= SEARCH_CAP or b == 0:
+                    return ("leaf", path, nodes, closed, cuts)
                 kids = []
                 for i in range(K["dmax"]):
                     if i >= len(adj[v]):
-                        kids.append(("leaf", path + [i], 0, 0))
+                        kids.append(("leaf", path + [i], 0, 0, 0))
                         continue
                     e, u = adj[v][i]
                     s2 = sg ^ sig[e]
                     if u == s:
-                        kids.append(("leaf", path + [i], 0, 1 if s2 else 0))
+                        kids.append(("leaf", path + [i], 0, 1 if s2 else 0,
+                                     okm([e] + acc) - 1 if s2 else 0))
                     elif u in vis or b - 1 < (d1[u] if s2 == pre[u] else d0[u]):
-                        kids.append(("leaf", path + [i], 0, 0))
+                        kids.append(("leaf", path + [i], 0, 0, 0))
                     else:
                         kids.append(plan(b - 1, u, s2, vis | {u}, [e] + acc, path + [i]))
                 return ("node", path, kids)
