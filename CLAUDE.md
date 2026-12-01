@@ -54,7 +54,8 @@ build/MCP workflow. Volatile or topic-scoped knowledge lives elsewhere:
 - **[`QEC/Stabilizer/Codes/HyperbolicColor/README.md`](QEC/Stabilizer/Codes/HyperbolicColor/README.md)**
   — the semi-hyperbolic color codes: which are certified, how a distance
   certificate works, how to regenerate one, and the memory guard to run the
-  kernel checks under (`scripts/hypcolor/guard.sh`). Read before touching
+  kernel checks under (`scripts/hypcolor/guard.sh`; build an instance only
+  with `scripts/hypcolor/build.sh NAME`, one file at a time). Read before touching
   `Framework/ColorSurface/Certificate/` or adding an instance: the kernel keeps
   every intermediate term of a `decide`, so checks must use a few big-number
   operations per step and small table blocks.
@@ -118,7 +119,7 @@ QEC/
         │                        # StabilizerCode, Distance{,X,Z} (9 files)
         ├── Color/               # Triangular honeycomb color codes (see its README)
         ├── HyperbolicColor/     # Semi-hyperbolic color codes with certified
-        │                        # distances (generated Data.lean + Code.lean per
+        │                        # distances (generated tables, checks and Code.lean per
         │                        # code; see its README and scripts/hypcolor/)
         ├── Iceberg/             # [[2m, 2m − 2, 2]] family: N.lean + NLogicals.lean
         ├── Repetition/          # Three.lean (3-qubit) + N.lean (parametric),

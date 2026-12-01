@@ -2,6 +2,7 @@ module
 
 public import QEC.Stabilizer.Framework.ColorSurface.Triangulation
 public import QEC.Stabilizer.Framework.ColorSurface.Restriction
+public import QEC.Stabilizer.Framework.ColorSurface.Star
 public import QEC.Stabilizer.Framework.ColorSurface.Distance
 public import QEC.Stabilizer.Framework.ColorSurface.Hexagon
 public import QEC.Stabilizer.Framework.ColorSurface.Symmetry

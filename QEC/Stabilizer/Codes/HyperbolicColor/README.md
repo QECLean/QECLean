@@ -12,20 +12,81 @@ Import `QEC.Stabilizer.Codes.HyperbolicColor`. The namespace of an instance is
 
 ## Certified codes
 
-- `C1344`: `8.8.8 △(4,4,4)₂₇₁`, side 1; quoted `[[1344, 340, 10–12]]`;
-  certified `[[1344, 340, 12]]`.
-- `C2688`: `14.16.16 △(7,8,8)₁₈₉`, side 1; quoted `[[2688, 1636, 6–8]]`;
-  certified `[[2688, 1636, 8]]`.
-- `C1600`: `8.8.8 △(4,4,4)₁₀₉`, side 2; quoted `[[1600, 104, 14–16]]`;
-  certified `[[1600, 104, 16]]`.
-- `C5376a`: `8.8.8 △(4,4,4)₂₇₁`, side 2; quoted `[[5376, 340, 18–20]]`;
-  certified `[[5376, 340, 20]]`.
-- `C2048`: `8.8.8 △(4,4,4)₅₈`, side 4; quoted `[[2048, 36, 20–24]]`;
-  certified `[[2048, 36, 24]]`.
-- `C5376b`: `8.8.8 △(4,4,4)₉₆`, side 4; quoted `[[5376, 88, 26–28]]`;
-  certified `[[5376, 88, 28]]`.
-- `C6912`: `12.12.12 △(6,6,6)₄₄₅`, side 4; quoted `[[6912, 220, 20–24]]`;
-  certified `[[6912, 220, 24]]`.
+Side 1 (the tiling itself):
+
+- `C1344`: `8.8.8 △(4,4,4)₂₇₁`; quoted `[[1344, 340, 10–12]]`; certified
+  `[[1344, 340, 12]]`.
+- `C2688`: `14.16.16 △(7,8,8)₁₈₉`; quoted `[[2688, 1636, 6–8]]`; certified
+  `[[2688, 1636, 8]]`.
+- `C4896`: `8.12.12 PGL(2,17)`; quoted `[[4896, 2044, 8–10]]`; certified
+  `[[4896, 2044, 10]]`.
+- `C12180`: `10.10.10 PSL(2,29)`; quoted `[[12180, 4876, 8–10]]`; certified
+  `[[12180, 4876, 10]]`.
+- `C13680`: `8.8.10 PGL(2,19)×Z₂` (one of a mirror pair); quoted
+  `[[13680, 4108, 8–12]]`; certified `[[13680, 4108, 12]]`.
+- `C15600`: `8.8.8 PSL(2,25)×Z₂`; quoted `[[15600, 3904, 10–14]]`; certified
+  `[[15600, 3904, 14]]`.
+
+Side 2:
+
+- `C1600`: `8.8.8 △(4,4,4)₁₀₉`; quoted `[[1600, 104, 14–16]]`; certified
+  `[[1600, 104, 16]]`.
+- `C5376a`: `8.8.8 △(4,4,4)₂₇₁`; quoted `[[5376, 340, 18–20]]`; certified
+  `[[5376, 340, 20]]`.
+- `C31200`: `8.8.8 PSL(2,25)`; quoted `[[31200, 1954, 22–24]]`; certified
+  `[[31200, 1954, 24]]`.
+
+Side 4:
+
+- `C2048`: `8.8.8 △(4,4,4)₅₈`; quoted `[[2048, 36, 20–24]]`; certified
+  `[[2048, 36, 24]]`.
+- `C5376b`: `8.8.8 △(4,4,4)₉₆`; quoted `[[5376, 88, 26–28]]`; certified
+  `[[5376, 88, 28]]`.
+- `C6912`: `12.12.12 △(6,6,6)₄₄₅`; quoted `[[6912, 220, 20–24]]`; certified
+  `[[6912, 220, 24]]`.
+- `C10976`: `14.14.14 △(7,7,7)₁₆`; quoted `[[10976, 396, 22–24]]`; certified
+  `[[10976, 396, 24]]`.
+- `C12288`: `8.8.12 △(4,4,6)₂₁₁`; quoted `[[12288, 260, 26–28]]`; certified
+  `[[12288, 260, 28]]`.
+- `C21120`: `8.8.12 △(4,4,6)₃₄₀`; quoted `[[21120, 444, 30–32]]`; certified
+  `[[21120, 444, 32]]`.
+- `C21504`: `8.8.8 △(4,4,4)₂₇₁`; quoted `[[21504, 340, 36–38]]`; certified
+  `[[21504, 340, 38]]`.
+- `C23040`: `10.12.12 △(5,6,6)₁₃₀`; quoted `[[23040, 676, 24–28]]`; certified
+  `[[23040, 676, 28]]`.
+- `C80640`: `10.12.12 S₇` (one of a mirror pair); quoted
+  `[[80640, 2356, 30–32]]`; certified `[[80640, 2356, 32]]`.
+
+The thirteen codes up to 15 600 qubits are imported by
+`QEC.Stabilizer.Codes.HyperbolicColor`; the larger ones are in the separate
+target `QECHyperbolicLarge` (see "Regenerating and building").
+
+## Generated, kernel check not finished
+
+For these six the certificate is generated and passes the generator's own
+mirror of the checks, but the kernel has not checked all of it yet (hours of
+checks each; `scripts/hypcolor/build.sh NAME` resumes where it stopped). They
+are not in the repository until they pass: `scripts/hypcolor/regen.sh NAME`
+writes them.
+
+- `C34944`: `12.12.12 △(6,6,6)₂₈₁₉`; quoted `[[34944, 1096, 26–30]]`;
+  expected `[[34944, 1096, 30]]`.
+- `C78336`: `16.16.16 PSL(2,17)×Z₂`; quoted `[[78336, 3064, 24–28]]`;
+  expected `[[78336, 3064, 28]]`.
+- `C97152a`: `8.8.8 PSL(2,23)`; quoted `[[97152, 1522, 42–44]]`; expected
+  `[[97152, 1522, 44]]`.
+- `C97152b`: `12.12.12 PSL(2,23)`; quoted `[[97152, 3040, 26–32]]`; expected
+  `[[97152, 3040, 32]]`.
+- `C124800`: `8.8.8 PSL(2,25)`; quoted `[[124800, 1954, 42–46]]`; expected
+  `[[124800, 1954, 46]]`.
+- `C194304`: `12.16.16 PGL(2,23)`; quoted `[[194304, 7088, 30–32]]`;
+  expected `[[194304, 7088, 32]]`.
+
+## Not certified
+
+`16.16.16 PSL(2,31)`, side 4, quoted `[[238080, 9304, 20–32]]` (see the last
+section), and the mirror partners of `C13680` and `C80640`, which are the same
+codes up to a relabelling of the qubits.
 
 Each has
 
@@ -47,50 +108,82 @@ there is no other relation.
 The general theory is `QEC/Stabilizer/Framework/ColorSurface/`. Fix a color
 `c`; a qubit is a dart of the shrunk lattice of `c`, and a chain of qubits
 restricts to a chain `γ` of the restricted lattice `R_c`, with weight
-`|γ| + 2|F|`.
+`|γ| + 2|F|`, where `F` is the set of edges carrying two darts.
 
 1. A chain is a stabilizer iff its restrictions to two colors are
    null-homologous (`boundaries_eq_resBoundaries_inf`), so it is enough to
    bound, for two colors, the zero-syndrome chains with nontrivial restriction.
 2. For one color, `lt_chainWeight_of_search` reduces this to a search over the
    simple closed walks of `R_c` through a few base edges, of length at most
-   `d − 2` and nonzero homology signature. For each walk found, the connected
-   components of its edges in the shrunk lattice that contain an odd number
-   of edges each cost one more pair of qubits.
-3. The upper bound is an explicit zero-syndrome list of `d` qubits together
+   `d − 2` and nonzero homology signature. Each walk found needs a lower bound
+   on `2|F|`, which is a minimum T-join in the shrunk lattice:
+   - the connected components of its edges that contain an odd number of
+     edges each cost one more pair of qubits (`okWalk`);
+   - a chain of nested odd cuts, each the previous one with all its neighbors,
+     costs a pair of qubits per cut (`okCut`,
+     `two_mul_le_fullWeight_of_cuts`).
+3. A minimum-weight restriction is a single simple cycle as long as
+   `d − 2 < sys + g`, where `sys` is the restricted systole and `g` bounds the
+   girth of `R_c`: `g = 3` (no parallel edges) always, and `g = 5` when the
+   certificate also checks that no vertex lies on a cycle of length four
+   (`SquareOK`; used by `C97152b`, where `d = sys + 6`).
+4. The upper bound is an explicit zero-syndrome list of `d` qubits together
    with a zero-syndrome list meeting it in an odd number of qubits.
 
-`Data.lean` holds the tables (triangulation, automorphisms, edge numbering,
-signatures with a tree–cotree certificate, search potentials, witnesses),
-`Rank.lean` the peeling order, and `Code.lean` the checks, each a
-`decide +kernel`. Nothing in the generator is
-trusted.
+## Files of an instance
 
-## Regenerating
+- `Data.lean`: the triangulation, its automorphisms, the peeling order for
+  the rank, the two witnesses;
+- `Color<c>Data.lean`: for each of the two colors, the edge numbering, the
+  signatures with a tree–cotree certificate, and the search potentials;
+- `Check<k>.lean`: the kernel checks, each a `decide +kernel` on a range of a
+  table or on a part of a search;
+- `Code.lean`: the assembly, ending in `stabilizerCodeWithDistance`.
+
+Nothing in the generator is trusted. The tables are `noncomputable`: they are
+only ever reduced by the kernel, and compiling them would multiply the size of
+the build products.
+
+## The kernel's memory, and why the checks are cut up
+
+The kernel keeps every intermediate term of one `decide +kernel` until the
+theorem ends, a few kilobytes per reduction step. Three rules follow, and the
+generator applies them:
+
+- tables are small blocks behind a tree of definitions, never one big
+  number (a lookup then copies one block, not the table);
+- a check over a table is one theorem per range of a few hundred entries
+  (`edgeIn lo hi`, …, joined by `seg_join`);
+- a search costs about 0.4 MB per node, so a search of more than a few
+  thousand nodes is cut into the searches below its branches
+  (`SearchData.dfsSub`, `searchSub_of_children`), one theorem per part.
+
+## Regenerating and building
 
 ```
-python3 scripts/hypcolor/gen.py SPEC L NAME OUT/Data.lean c1,c2 "doc line"
+scripts/hypcolor/regen.sh NAME...       # tables and checks, from the tiling
+scripts/hypcolor/build.sh NAME...       # one file at a time, under the guard
 ```
 
-The tilings are constructed by `tools/hypdist` (not part of this repository;
-set `HYPDIST`). The script mirrors the Lean checks in Python and fails early
-on a bad certificate. Build an instance through the memory guard, one at a
-time:
+`regen.sh` holds the table of instances (tiling spec, side, the two colors,
+the quoted parameters) and calls `gen.py`. The tilings are constructed by
+`tools/hypdist` (not part of this repository; set `HYPDIST`). The generator
+mirrors the Lean checks in Python and fails early on a bad certificate.
 
-```
-scripts/hypcolor/guard.sh env LEAN_NUM_THREADS=1 \
-  lake build QEC.Stabilizer.Codes.HyperbolicColor.C1344.Code
-```
+**Always build an instance with `build.sh`**, never through an umbrella on a
+cold cache: Lake would start several check files at once, and each needs
+3–5 GB. `build.sh` runs every file through `guard.sh`, which kills the job
+when the machine runs short of memory and refuses to start while another Lean
+compile is running. Once the instances are built, `lake build` only replays
+them.
 
-Build times on a laptop: 10 s (`C1344`) to 100 s (`C5376b`). `C6912` has many
-more cycles to check (4272 per color); it is generated with a final argument
-`split`, which puts the checks of each color in a file of its own
-(`Color0.lean`, `Color2.lean`, about 160 s each).
+Build times on a 16 GB laptop: half a minute (`C1344`) to a few minutes for
+the codes up to 15 000 qubits; the largest take one to two hours each, in
+files of at most a few minutes.
 
 ## What the certificate does not cover
 
-The search handles the codes for which, on two colors, a short nontrivial
-cycle is a single simple cycle (`lim < sys + 3`) and the count of odd
-components already excludes it. That is 18 of the 25 codes whose distance the
-paper leaves open. The other 7 need a genuine minimum T-join bound or pairs of
-cycles; they are not formalized.
+`[[238080, 9304, 20–32]]` (`16.16.16 PSL(2,31)`, side 4) has restricted
+systole 20 and distance 32. With `d − 2 = sys + 10` the restriction of a
+minimum-weight logical operator can consist of several cycles, which the
+single-cycle search does not see. Its distance is not formalized.

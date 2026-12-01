@@ -12,11 +12,14 @@ public import QEC.Stabilizer.Codes.HyperbolicColor.C10976.Code
 public import QEC.Stabilizer.Codes.HyperbolicColor.C12180.Code
 public import QEC.Stabilizer.Codes.HyperbolicColor.C12288.Code
 public import QEC.Stabilizer.Codes.HyperbolicColor.C13680.Code
+public import QEC.Stabilizer.Codes.HyperbolicColor.C15600.Code
 
 /-!
 # Semi-hyperbolic color codes
 
 Color codes on triangle-group tilings of closed hyperbolic surfaces, from
-arXiv:2610.03682, with kernel-checked distances. See the README of this
-directory for the list of codes and how the certificates are generated.
+arXiv:2610.03682, with kernel-checked distances: the thirteen codes on up to
+15 600 qubits. The larger certified codes are imported by the separate root
+`QECHyperbolicLarge`. See the README of this directory for the list of codes
+and how the certificates are generated and built.
 -/

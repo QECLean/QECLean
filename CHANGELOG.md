@@ -24,14 +24,19 @@ See [RELEASING.md](RELEASING.md) for how to cut a release.
   bound; the closed formula when one color has only hexagonal faces
   (`hasCodeDistance_of_hexagonal`).
 - `Framework/ColorSurface/Certificate`: kernel-checked distance certificates
-  (`lt_chainWeight_of_search`, `Tables.hasCodeDistance`).
+  (`lt_chainWeight_of_search`, `Tables.hasCodeDistance`): a search over the
+  short simple cycles of the restricted lattice, each settled by its odd
+  components or by nested odd cuts (`two_mul_le_fullWeight_of_cuts`), in the
+  regime `d - 2 < sys + 3`, or `d - 2 < sys + 5` without cycles of length four
+  (`Multigraph.four_lt_card_support`). Long searches are cut into parts
+  (`SearchData.dfsSub_of_children`).
 - `Framework/ColorSurface/Rank`: the number of logical qubits of a color code
   on a connected surface, `n - 2 (nv - 2)` (`finrank_H1_eq`).
-- `Codes/HyperbolicColor`: seven semi-hyperbolic color codes of
-  arXiv:2610.03682 as `StabilizerCodeWithDistance n k d`, with the exact
-  distances the paper leaves as ranges: `[[1344, 340, 12]]`,
-  `[[2688, 1636, 8]]`, `[[1600, 104, 16]]`, `[[5376, 340, 20]]`,
-  `[[2048, 36, 24]]`, `[[5376, 88, 28]]`, `[[6912, 220, 24]]`.
+- `Codes/HyperbolicColor`: 18 semi-hyperbolic color codes of arXiv:2610.03682
+  as `StabilizerCodeWithDistance n k d`, from `[[1344, 340, 12]]` to
+  `[[80640, 2356, 32]]`, with the exact distances the paper leaves as ranges;
+  the list is in the README of the directory. The five on more than 20 000
+  qubits are in the separate target `QECHyperbolicLarge`.
 
 ## [0.2.0] — 2026-11-19
 

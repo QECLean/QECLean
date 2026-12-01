@@ -1,0 +1,27 @@
+module
+
+public import QEC.Stabilizer.Codes.HyperbolicColor.C21120.Code
+public import QEC.Stabilizer.Codes.HyperbolicColor.C21504.Code
+public import QEC.Stabilizer.Codes.HyperbolicColor.C23040.Code
+public import QEC.Stabilizer.Codes.HyperbolicColor.C31200.Code
+public import QEC.Stabilizer.Codes.HyperbolicColor.C80640.Code
+
+/-!
+# The large semi-hyperbolic color codes
+
+The codes of `QEC/Stabilizer/Codes/HyperbolicColor/` on more than 20 000
+qubits, from `[[21120, 444, 32]]` to `[[80640, 2356, 32]]`. Their kernel
+checks take an hour and a half in total, so they are not part of the default
+target:
+`QEC.Stabilizer.Codes.HyperbolicColor` imports only the thirteen smaller codes.
+
+Do not `lake build QECHyperbolicLarge` on a cold cache: Lake would run several
+check files at once, each needing gigabytes. Build the instances first, one
+file at a time under the memory guard,
+
+```
+scripts/hypcolor/build.sh C21120 C21504 …
+```
+
+and then this target only replays them. See the README of the directory.
+-/
