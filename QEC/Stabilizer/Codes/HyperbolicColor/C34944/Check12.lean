@@ -16,114 +16,124 @@ namespace Quantum.Stabilizer.HyperbolicColor.C34944
 
 open ColorSurface
 
--- 1743 nodes, 211 closed walks, 12 cuts
-theorem color0_search_3_p_5_2_2_0_1_g1 :
-    color0.searchSubs tables 3 [5, 2, 2, 0, 1] [2, 3, 4, 5] = true := by
+theorem color0_step_1_seg_4 :
+    color0.stepIn tables 1 1 10000 12500 = true := by
   decide +kernel
 
--- 193 nodes, 24 closed walks, 0 cuts
-theorem color0_search_3_p_5_2_2_0_g0 :
-    color0.searchSubs tables 3 [5, 2, 2, 0] [0, 2, 3, 4, 5] = true := by
+theorem color0_step_1_seg_5 :
+    color0.stepIn tables 1 1 12500 15000 = true := by
   decide +kernel
 
--- 1145 nodes, 184 closed walks, 24 cuts
-theorem color0_search_3_p_5_2_2_2_2_1_1_g0 :
-    color0.searchSubs tables 3 [5, 2, 2, 2, 2, 1, 1] [0, 1] = true := by
+theorem color0_step_1_seg_6 :
+    color0.stepIn tables 1 1 15000 17472 = true := by
   decide +kernel
 
--- 591 nodes, 99 closed walks, 12 cuts
-theorem color0_search_3_p_5_2_2_2_2_1_1_g1 :
-    color0.searchSubs tables 3 [5, 2, 2, 2, 2, 1, 1] [2, 3, 4, 5] = true := by
+theorem color0_step_2_seg_0 :
+    color0.stepIn tables 2 2 0 2500 = true := by
   decide +kernel
 
--- 95 nodes, 12 closed walks, 0 cuts
-theorem color0_search_3_p_5_2_2_2_2_1_g0 :
-    color0.searchSubs tables 3 [5, 2, 2, 2, 2, 1] [0, 2, 3, 4, 5] = true := by
+theorem color0_step_2_seg_1 :
+    color0.stepIn tables 2 2 2500 5000 = true := by
   decide +kernel
 
--- 874 nodes, 135 closed walks, 12 cuts
-theorem color0_search_3_p_5_2_2_2_2_g0 :
-    color0.searchSubs tables 3 [5, 2, 2, 2, 2] [0, 2, 3, 4, 5] = true := by
+theorem color0_step_2_seg_2 :
+    color0.stepIn tables 2 2 5000 7500 = true := by
   decide +kernel
 
--- 238 nodes, 30 closed walks, 0 cuts
-theorem color0_search_3_p_5_2_2_2_g0 :
-    color0.searchSubs tables 3 [5, 2, 2, 2] [0, 1, 3, 4, 5] = true := by
+theorem color0_step_2_seg_3 :
+    color0.stepIn tables 2 2 7500 10000 = true := by
   decide +kernel
 
--- 0 nodes, 0 closed walks, 0 cuts
-theorem color0_search_3_p_5_2_2_g0 :
-    color0.searchSubs tables 3 [5, 2, 2] [1, 3, 4, 5] = true := by
+theorem color0_step_2_seg_4 :
+    color0.stepIn tables 2 2 10000 12500 = true := by
   decide +kernel
 
--- 432 nodes, 54 closed walks, 0 cuts
-theorem color0_search_3_p_5_2_g0 :
-    color0.searchSubs tables 3 [5, 2] [0, 1, 3, 4, 5] = true := by
+theorem color0_step_2_seg_5 :
+    color0.stepIn tables 2 2 12500 15000 = true := by
   decide +kernel
 
--- 0 nodes, 0 closed walks, 0 cuts
-theorem color0_search_3_p_5_g0 :
-    color0.searchSubs tables 3 [5] [0, 3, 4, 5] = true := by
+theorem color0_step_2_seg_6 :
+    color0.stepIn tables 2 2 15000 17472 = true := by
   decide +kernel
 
--- 0 nodes, 0 closed walks, 0 cuts
-theorem color0_search_3_p_g0 :
-    color0.searchSubs tables 3 [] [0] = true := by
+theorem color0_step_3_seg_0 :
+    color0.stepIn tables 3 3 0 2500 = true := by
   decide +kernel
 
--- 2115 nodes, 276 closed walks, 0 cuts
-theorem color0_search_4_p_g0 :
-    color0.searchSubs tables 4 [] [0, 1] = true := by
+theorem color0_step_3_seg_1 :
+    color0.stepIn tables 3 3 2500 5000 = true := by
   decide +kernel
 
--- 2115 nodes, 276 closed walks, 0 cuts
-theorem color0_search_4_p_g1 :
-    color0.searchSubs tables 4 [] [2, 3, 4, 5] = true := by
+theorem color0_step_3_seg_2 :
+    color0.stepIn tables 3 3 5000 7500 = true := by
   decide +kernel
 
--- 1449 nodes, 212 closed walks, 30 cuts
-theorem color0_search_5_p_0_2_2_2_1_5_g0 :
-    color0.searchSubs tables 5 [0, 2, 2, 2, 1, 5] [0, 1] = true := by
+theorem color0_step_3_seg_3 :
+    color0.stepIn tables 3 3 7500 10000 = true := by
   decide +kernel
 
--- 586 nodes, 83 closed walks, 6 cuts
-theorem color0_search_5_p_0_2_2_2_1_5_g1 :
-    color0.searchSubs tables 5 [0, 2, 2, 2, 1, 5] [2, 3, 4, 5] = true := by
+theorem color0_step_3_seg_4 :
+    color0.stepIn tables 3 3 10000 12500 = true := by
   decide +kernel
 
--- 1909 nodes, 246 closed walks, 24 cuts
-theorem color0_search_5_p_0_2_2_2_1_g0 :
-    color0.searchSubs tables 5 [0, 2, 2, 2, 1] [0, 1, 2, 3] = true := by
+theorem color0_step_3_seg_5 :
+    color0.stepIn tables 3 3 12500 15000 = true := by
   decide +kernel
 
--- 94 nodes, 9 closed walks, 0 cuts
-theorem color0_search_5_p_0_2_2_2_1_g1 :
-    color0.searchSubs tables 5 [0, 2, 2, 2, 1] [4] = true := by
+theorem color0_step_3_seg_6 :
+    color0.stepIn tables 3 3 15000 17472 = true := by
   decide +kernel
 
--- 996 nodes, 120 closed walks, 12 cuts
-theorem color0_search_5_p_0_2_2_2_g0 :
-    color0.searchSubs tables 5 [0, 2, 2, 2] [0, 2, 3, 4, 5] = true := by
+theorem color0_step_4_seg_0 :
+    color0.stepIn tables 4 4 0 2500 = true := by
   decide +kernel
 
--- 268 nodes, 30 closed walks, 0 cuts
-theorem color0_search_5_p_0_2_2_g0 :
-    color0.searchSubs tables 5 [0, 2, 2] [0, 1, 3, 4, 5] = true := by
+theorem color0_step_4_seg_1 :
+    color0.stepIn tables 4 4 2500 5000 = true := by
   decide +kernel
 
--- 2009 nodes, 222 closed walks, 12 cuts
-theorem color0_search_5_p_0_2_g0 :
-    color0.searchSubs tables 5 [0, 2] [0, 1, 3, 4, 5] = true := by
+theorem color0_step_4_seg_2 :
+    color0.stepIn tables 4 4 5000 7500 = true := by
   decide +kernel
 
--- 602 nodes, 66 closed walks, 0 cuts
-theorem color0_search_5_p_0_g0 :
-    color0.searchSubs tables 5 [0] [0, 1, 3, 4, 5] = true := by
+theorem color0_step_4_seg_3 :
+    color0.stepIn tables 4 4 7500 10000 = true := by
   decide +kernel
 
--- 1253 nodes, 138 closed walks, 12 cuts
-theorem color0_search_5_p_1_1_2_2_2_g0 :
-    color0.searchSubs tables 5 [1, 1, 2, 2, 2] [0, 1] = true := by
+theorem color0_step_4_seg_4 :
+    color0.stepIn tables 4 4 10000 12500 = true := by
+  decide +kernel
+
+theorem color0_step_4_seg_5 :
+    color0.stepIn tables 4 4 12500 15000 = true := by
+  decide +kernel
+
+theorem color0_step_4_seg_6 :
+    color0.stepIn tables 4 4 15000 17472 = true := by
+  decide +kernel
+
+theorem color0_step_5_seg_0 :
+    color0.stepIn tables 5 5 0 2500 = true := by
+  decide +kernel
+
+theorem color0_step_5_seg_1 :
+    color0.stepIn tables 5 5 2500 5000 = true := by
+  decide +kernel
+
+theorem color0_step_5_seg_2 :
+    color0.stepIn tables 5 5 5000 7500 = true := by
+  decide +kernel
+
+theorem color0_step_5_seg_3 :
+    color0.stepIn tables 5 5 7500 10000 = true := by
+  decide +kernel
+
+theorem color0_step_5_seg_4 :
+    color0.stepIn tables 5 5 10000 12500 = true := by
+  decide +kernel
+
+theorem color0_step_5_seg_5 :
+    color0.stepIn tables 5 5 12500 15000 = true := by
   decide +kernel
 
 end Quantum.Stabilizer.HyperbolicColor.C34944

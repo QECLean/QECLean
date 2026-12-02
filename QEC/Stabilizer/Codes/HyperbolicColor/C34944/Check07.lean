@@ -16,84 +16,84 @@ namespace Quantum.Stabilizer.HyperbolicColor.C34944
 
 open ColorSurface
 
-theorem color0_edge_seg_23 :
-    color0.edgeIn tables 8625 9000 = true := by
+theorem color0_edge_seg_0 :
+    color0.edgeIn tables 0 375 = true := by
   decide +kernel
 
-theorem color0_edge_seg_24 :
-    color0.edgeIn tables 9000 9375 = true := by
+theorem color0_edge_seg_1 :
+    color0.edgeIn tables 375 750 = true := by
   decide +kernel
 
-theorem color0_edge_seg_25 :
-    color0.edgeIn tables 9375 9750 = true := by
+theorem color0_edge_seg_2 :
+    color0.edgeIn tables 750 1125 = true := by
   decide +kernel
 
-theorem color0_edge_seg_26 :
-    color0.edgeIn tables 9750 10125 = true := by
+theorem color0_edge_seg_3 :
+    color0.edgeIn tables 1125 1500 = true := by
   decide +kernel
 
-theorem color0_edge_seg_27 :
-    color0.edgeIn tables 10125 10500 = true := by
+theorem color0_edge_seg_4 :
+    color0.edgeIn tables 1500 1875 = true := by
   decide +kernel
 
-theorem color0_edge_seg_28 :
-    color0.edgeIn tables 10500 10875 = true := by
+theorem color0_edge_seg_5 :
+    color0.edgeIn tables 1875 2250 = true := by
   decide +kernel
 
-theorem color0_edge_seg_29 :
-    color0.edgeIn tables 10875 11250 = true := by
+theorem color0_edge_seg_6 :
+    color0.edgeIn tables 2250 2625 = true := by
   decide +kernel
 
-theorem color0_edge_seg_30 :
-    color0.edgeIn tables 11250 11625 = true := by
+theorem color0_edge_seg_7 :
+    color0.edgeIn tables 2625 3000 = true := by
   decide +kernel
 
-theorem color0_edge_seg_31 :
-    color0.edgeIn tables 11625 12000 = true := by
+theorem color0_edge_seg_8 :
+    color0.edgeIn tables 3000 3375 = true := by
   decide +kernel
 
-theorem color0_edge_seg_32 :
-    color0.edgeIn tables 12000 12375 = true := by
+theorem color0_edge_seg_9 :
+    color0.edgeIn tables 3375 3750 = true := by
   decide +kernel
 
-theorem color0_edge_seg_33 :
-    color0.edgeIn tables 12375 12750 = true := by
+theorem color0_edge_seg_10 :
+    color0.edgeIn tables 3750 4125 = true := by
   decide +kernel
 
-theorem color0_edge_seg_34 :
-    color0.edgeIn tables 12750 13125 = true := by
+theorem color0_edge_seg_11 :
+    color0.edgeIn tables 4125 4500 = true := by
   decide +kernel
 
-theorem color0_edge_seg_35 :
-    color0.edgeIn tables 13125 13500 = true := by
+theorem color0_edge_seg_12 :
+    color0.edgeIn tables 4500 4875 = true := by
   decide +kernel
 
-theorem color0_edge_seg_36 :
-    color0.edgeIn tables 13500 13875 = true := by
+theorem color0_edge_seg_13 :
+    color0.edgeIn tables 4875 5250 = true := by
   decide +kernel
 
-theorem color0_edge_seg_37 :
-    color0.edgeIn tables 13875 14250 = true := by
+theorem color0_edge_seg_14 :
+    color0.edgeIn tables 5250 5625 = true := by
   decide +kernel
 
-theorem color0_edge_seg_38 :
-    color0.edgeIn tables 14250 14625 = true := by
+theorem color0_edge_seg_15 :
+    color0.edgeIn tables 5625 6000 = true := by
   decide +kernel
 
-theorem color0_edge_seg_39 :
-    color0.edgeIn tables 14625 15000 = true := by
+theorem color0_edge_seg_16 :
+    color0.edgeIn tables 6000 6375 = true := by
   decide +kernel
 
-theorem color0_edge_seg_40 :
-    color0.edgeIn tables 15000 15375 = true := by
+theorem color0_edge_seg_17 :
+    color0.edgeIn tables 6375 6750 = true := by
   decide +kernel
 
-theorem color0_edge_seg_41 :
-    color0.edgeIn tables 15375 15750 = true := by
+theorem color0_edge_seg_18 :
+    color0.edgeIn tables 6750 7125 = true := by
   decide +kernel
 
-theorem color0_edge_seg_42 :
-    color0.edgeIn tables 15750 16125 = true := by
+theorem color0_edge_seg_19 :
+    color0.edgeIn tables 7125 7500 = true := by
   decide +kernel
 
 end Quantum.Stabilizer.HyperbolicColor.C34944
