@@ -8,6 +8,7 @@ public import QEC.Stabilizer.Framework.ColorSurface.Certificate.LowerBound
 public import QEC.Stabilizer.Framework.ColorSurface.Certificate.Tables
 public import QEC.Stabilizer.Framework.ColorSurface.Certificate.SearchTables
 public import QEC.Stabilizer.Framework.ColorSurface.Certificate.ColorTables
+public import QEC.Stabilizer.Framework.ColorSurface.Certificate.ColorSym
 public import QEC.Stabilizer.Framework.ColorSurface.Certificate.ColorTablesSound
 public import QEC.Stabilizer.Framework.ColorSurface.Certificate.Instance
 public import QEC.Stabilizer.Framework.ColorSurface.Certificate.RankTables

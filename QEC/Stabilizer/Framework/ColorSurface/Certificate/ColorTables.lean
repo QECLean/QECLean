@@ -108,6 +108,12 @@ structure ColorTables where
   lim : ℕ
   /-- The restricted systole. -/
   sys : ℕ
+  /-- The number of base triangles: the type of a triangle is its number
+  modulo `per`, which the automorphisms preserve. -/
+  per : ℕ
+  /-- The type of an edge: at least the smaller type of its two darts. The
+  search from a base dart only crosses edges of at least its type. -/
+  etab : ℕ → ℕ
   /-- The class of a base dart: base darts whose edges start at the same vertex
   share their potentials. -/
   sclass : ℕ → ℕ
@@ -147,7 +153,8 @@ def EdgeOK (e : ℕ) : Prop :=
 /-- The local conditions at a dart. -/
 def DartOK (q : ℕ) : Prop :=
   K.num q < K.ne ∧ K.num (D.nb K.c q) = K.num q ∧
-    (K.dart (K.num q) = q ∨ K.dart (K.num q) = D.nb K.c q)
+    (K.dart (K.num q) = q ∨ K.dart (K.num q) = D.nb K.c q) ∧
+    min (q % K.per) (D.nb K.c q % K.per) ≤ K.etab (K.num q)
 
 /-- The local conditions at a vertex: its cotree and tree parent edges. -/
 def VertexOK (f : ℕ) : Prop :=
@@ -257,9 +264,10 @@ four of the restricted lattice: no vertex is reached from `u` by two different
 paths of two edges. -/
 def SquareOK (u : ℕ) : Prop := D.col u ≠ K.a ∨ (K.twoStep u).Nodup
 
-/-- The search data of the base dart `q0`. -/
+/-- The search data of the base dart `q0`: the search only crosses edges of at
+least the type of `q0`. -/
 def searchData (q0 : ℕ) : SearchData where
-  adj := K.adj
+  adj := fun v => (K.adj v).filter fun st => Nat.ble (q0 % K.per) (K.etab st.1)
   sig := K.sig
   s := K.left D (K.num q0)
   d0 := K.d0 (K.sclass q0)
@@ -268,13 +276,14 @@ def searchData (q0 : ℕ) : SearchData where
   step := fun aux e => addComp aux (K.faceL D e) (K.faceR D e)
   ok := fun acc aux => okWalk K.lim K.sys (K.faceL D) (K.faceR D) acc aux || K.okCut D acc aux
 
-/-- The conditions for the base dart `q0`: valid potentials and a successful
-search. -/
+/-- The conditions for the base dart `q0`: valid potentials on the edges of at
+least its type, and a successful search. -/
 def StartOK (q0 : ℕ) : Prop :=
   K.pre (K.sclass q0) (K.left D (K.num q0)) = 0 ∧
     K.d0 (K.sclass q0) (K.left D (K.num q0)) = 0 ∧
-    (∀ e < K.ne, K.StepOK (K.sclass q0) (K.left D e) (K.right D e) (K.sig e) ∧
-      K.StepOK (K.sclass q0) (K.right D e) (K.left D e) (K.sig e)) ∧
+    (∀ e < K.ne, K.etab e < q0 % K.per ∨
+      (K.StepOK (K.sclass q0) (K.left D e) (K.right D e) (K.sig e) ∧
+        K.StepOK (K.sclass q0) (K.right D e) (K.left D e) (K.sig e))) ∧
     (K.searchData D q0).dfs (K.lim - 1) (K.right D (K.num q0)) (K.sig (K.num q0))
       (1 <<< K.right D (K.num q0)) [K.num q0]
       (addComp [] (K.faceL D (K.num q0)) (K.faceR D (K.num q0))) = true
@@ -311,13 +320,14 @@ structure Valid (per : ℕ) : Prop where
   hac : K.a ≠ K.c
   hbc : K.b ≠ K.c
   hab : K.a ≠ K.b
+  hper : K.per = per
   hsys : K.sys ≤ K.lim + 1
   hlim : K.lim < K.sys + 3 ∨ (K.lim < K.sys + 5 ∧ ∀ u < D.nv, K.SquareOK D u)
   edge : ∀ e < K.ne, K.EdgeOK D e
   dart : ∀ q < D.n, K.DartOK D q
   vertex : ∀ f < D.nv, K.VertexOK D f
   star : ∀ f < D.nv, K.StarOK D f
-  start : ∀ q0 < per, K.StartOK D q0
+  start : ∀ q0 < per, q0 % K.per ≤ D.nb K.c q0 % K.per → K.StartOK D q0
 
 /-- The Boolean check of `EdgeOK` on a range of edges. -/
 def edgeIn (lo hi : ℕ) : Bool := allIn lo hi fun e => decide (K.EdgeOK D e)
@@ -350,14 +360,16 @@ theorem ok_of_starIn {lo hi : ℕ} (h : K.starIn D lo hi = true) :
     ∀ f, lo ≤ f → f < hi → K.StarOK D f := forall_of_allIn h
 
 /-- The Boolean check of the potential conditions of the class `j` on a range
-of edges. -/
-def stepIn (j lo hi : ℕ) : Bool :=
-  allIn lo hi fun e => decide (K.StepOK j (K.left D e) (K.right D e) (K.sig e) ∧
-    K.StepOK j (K.right D e) (K.left D e) (K.sig e))
+of edges, for the edges of type at least `t`. -/
+def stepIn (j t lo hi : ℕ) : Bool :=
+  allIn lo hi fun e => decide (K.etab e < t ∨
+    (K.StepOK j (K.left D e) (K.right D e) (K.sig e) ∧
+      K.StepOK j (K.right D e) (K.left D e) (K.sig e)))
 
-theorem ok_of_stepIn {j lo hi : ℕ} (h : K.stepIn D j lo hi = true) :
-    ∀ e, lo ≤ e → e < hi → K.StepOK j (K.left D e) (K.right D e) (K.sig e) ∧
-      K.StepOK j (K.right D e) (K.left D e) (K.sig e) := forall_of_allIn h
+theorem ok_of_stepIn {j t lo hi : ℕ} (h : K.stepIn D j t lo hi = true) :
+    ∀ e, lo ≤ e → e < hi → K.etab e < t ∨
+      (K.StepOK j (K.left D e) (K.right D e) (K.sig e) ∧
+        K.StepOK j (K.right D e) (K.left D e) (K.sig e)) := forall_of_allIn h
 
 /-- The Boolean check of the search from the base dart `q0`, without the
 potential conditions on the edges. -/
@@ -370,11 +382,13 @@ def searchCheck (q0 : ℕ) : Bool :=
 
 /-- The conditions for a base dart from its search and the potential
 conditions of its class on all edges. -/
-theorem startOK_of_searchCheck {q0 j : ℕ} (hj : K.sclass q0 = j)
+theorem startOK_of_searchCheck {q0 j t : ℕ} (hj : K.sclass q0 = j) (ht : q0 % K.per = t)
     (h : K.searchCheck D q0 = true)
-    (hs : ∀ e < K.ne, K.StepOK j (K.left D e) (K.right D e) (K.sig e) ∧
-      K.StepOK j (K.right D e) (K.left D e) (K.sig e)) : K.StartOK D q0 := by
+    (hs : ∀ e < K.ne, K.etab e < t ∨
+      (K.StepOK j (K.left D e) (K.right D e) (K.sig e) ∧
+        K.StepOK j (K.right D e) (K.left D e) (K.sig e))) : K.StartOK D q0 := by
   subst hj
+  subst ht
   simp only [searchCheck, Bool.and_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1.1, h.1.2, hs, h.2⟩
 
@@ -390,7 +404,8 @@ This cuts a long search into several kernel checks. -/
 theorem searchSub_of_children {dmax : ℕ} (hlen : ∀ v, (K.adj v).length ≤ dmax) {q0 : ℕ}
     {π : List ℕ} (h : ∀ i < dmax, K.searchSub D q0 (π ++ [i]) = true) :
     K.searchSub D q0 π = true :=
-  (K.searchData D q0).dfsSub_of_children hlen π _ _ _ _ _ _ h
+  (K.searchData D q0).dfsSub_of_children
+    (fun v => (List.length_filter_le _ _).trans (hlen v)) π _ _ _ _ _ _ h
 
 /-- The searches below several branches of a path at once. -/
 def searchSubs (q0 : ℕ) (π is : List ℕ) : Bool :=

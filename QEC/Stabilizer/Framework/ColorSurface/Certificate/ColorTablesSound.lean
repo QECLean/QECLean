@@ -44,7 +44,7 @@ theorem lt_chainWeight (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D) (hK : K.V
       dart := fun e => (⟨K.dart e, (hK.edge e e.2).1⟩ : Fin D.n)
       num_dart := fun e => Fin.ext (hK.edge e e.2).2.1
       num_nb := fun q : Fin D.n => Fin.ext (hK.dart q q.2).2.1
-      dart_num := fun q : Fin D.n => (hK.dart q q.2).2.2.imp (fun h => Fin.ext h)
+      dart_num := fun q : Fin D.n => (hK.dart q q.2).2.2.1.imp (fun h => Fin.ext h)
         (fun h => Fin.ext h) }
   set S := T.restricted aF bF σ with hS
   have hleft : ∀ e : Fin K.ne, (S.left e : Fin D.nv).val = K.left D e := fun _ => rfl
@@ -317,8 +317,11 @@ theorem lt_chainWeight (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D) (hK : K.V
           (Bool.not_eq_true' _).mpr (Bool.eq_false_iff.2 fun h =>
             hne₃ (Fin.ext (Nat.eq_of_beq_eq_true h)))⟩, rfl⟩
   -- the searches
-  have hsearch : ∀ q0 : Fin D.n, q0.val < Y.per → ∃ D' : SearchData,
-      Encodes S.toMultigraph D' Fin.val Fin.val (S.left (σ.num q0)) ∧
+  let ty : Fin D.n → ℕ := fun q => q.val % Y.per
+  have hsearch : ∀ q0 : Fin D.n, q0.val < Y.per → ty q0 ≤ ty (T.nb cF q0) →
+      ∃ D' : SearchData,
+      Encodes S.toMultigraph D' Fin.val Fin.val (S.left (σ.num q0))
+        (fun e => ty q0 ≤ ty (σ.dart e) ∧ ty q0 ≤ ty (T.nb cF (σ.dart e))) ∧
       (∀ e : Fin K.ne, D'.sig e.val = sigA e) ∧
       D'.dfs (K.lim - 1) (S.right (σ.num q0)).val (sigA (σ.num q0))
         (1 <<< (S.right (σ.num q0)).val) [(σ.num q0).val]
@@ -326,8 +329,17 @@ theorem lt_chainWeight (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D) (hK : K.V
       ∀ (W : List (Fin K.ne × Fin D.nv)) (aux : List ℕ),
         D'.ok ((W.map fun st => st.1.val).reverse) aux = true →
         ColorTriangulation.WalkBound σ K.lim K.sys W := by
-    intro q0 hq0
-    obtain ⟨hpre, hd0, hstep, hdfs⟩ := hK.start q0 hq0
+    intro q0 hq0 hq0nb
+    obtain ⟨hpre, hd0, hstep, hdfs⟩ := hK.start q0 hq0 (by rw [hK.hper]; exact hq0nb)
+    -- an edge whose two darts have at least the type of `q0` passes the filter
+    have hfil : ∀ e : Fin K.ne,
+        (ty q0 ≤ ty (σ.dart e) ∧ ty q0 ≤ ty (T.nb cF (σ.dart e))) →
+        q0.val % K.per ≤ K.etab e := by
+      intro e he
+      have h1 := (hK.dart (K.dart e) (hK.edge e e.2).1).2.2.2
+      rw [(hK.edge e e.2).2.1, hK.hper] at h1
+      rw [hK.hper]
+      exact (le_min he.1 he.2).trans h1
     refine ⟨K.searchData D q0, ?enc, fun _ => rfl, hdfs, fun W aux h => ?ok⟩
     case ok =>
       rcases Bool.or_eq_true_iff.1 h with h | h
@@ -335,17 +347,18 @@ theorem lt_chainWeight (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D) (hK : K.V
           (walkOK_of_okWalk S Fin.val Fin.val (fun _ => rfl) (fun _ => rfl) W aux h)
       · exact hcut W aux h
     refine ⟨Fin.val_injective, rfl, ?_, hpre, hd0, ?_, ?_⟩
-    · rintro e a v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-      · exact (hK.edge e e.2).2.2.2.1
-      · exact (hK.edge e e.2).2.2.2.2.1
-    · rintro e a v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-      · exact (hstep e e.2).1.1
-      · exact (hstep e e.2).2.1
-    · rintro e a v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-      · exact (hstep e e.2).1.2
-      · exact (hstep e e.2).2.2
+    · rintro e a v he (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+      · exact List.mem_filter.2 ⟨(hK.edge e e.2).2.2.2.1, Nat.ble_eq_true_of_le (hfil e he)⟩
+      · exact List.mem_filter.2 ⟨(hK.edge e e.2).2.2.2.2.1, Nat.ble_eq_true_of_le (hfil e he)⟩
+    · rintro e a v he (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+      · exact (((hstep e e.2).resolve_left (not_lt.2 (hfil e he)))).1.1
+      · exact (((hstep e e.2).resolve_left (not_lt.2 (hfil e he)))).2.1
+    · rintro e a v he (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+      · exact (((hstep e e.2).resolve_left (not_lt.2 (hfil e he)))).1.2
+      · exact (((hstep e e.2).resolve_left (not_lt.2 (hfil e he)))).2.2
   exact ColorTriangulation.lt_chainWeight_of_search hac hbc hab σ sigA C hsigF
-    (fun q : Fin D.n => q.val < Y.per) (fun q => Y.exists_isAut_lt_per hD hY q) Fin.val Fin.val
+    (fun q : Fin D.n => q.val < Y.per) ty (fun q => Y.exists_isAut_lt_per hD hY q)
+    Fin.val Fin.val
     hsearch hK.hsys hgirth hlimg x hx hnb
 
 end ColorTables

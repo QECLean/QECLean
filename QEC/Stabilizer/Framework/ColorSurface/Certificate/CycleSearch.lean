@@ -171,33 +171,34 @@ end SearchData
 /-- The search data `D` describes the multigraph `G` and the start vertex `s`
 through the codes `encV`, `encE`, and its potentials are valid. -/
 structure Encodes {V E : Type} (G : Multigraph V E) (D : SearchData) (encV : V → ℕ)
-    (encE : E → ℕ) (s : V) : Prop where
+    (encE : E → ℕ) (s : V) (ok : E → Prop) : Prop where
   /-- Distinct vertices have distinct codes. -/
   encV_injective : Function.Injective encV
   /-- The start vertex of the data is the code of `s`. -/
   s_eq : D.s = encV s
   /-- Every step of the graph is listed. -/
-  adj_complete : ∀ e a v, G.Joins e a v → (encE e, encV v) ∈ D.adj (encV a)
+  adj_complete : ∀ e a v, ok e → G.Joins e a v → (encE e, encV v) ∈ D.adj (encV a)
   /-- The reference signature of the start vertex is zero. -/
   pre_s : D.pre (encV s) = 0
   /-- The start vertex is at distance zero. -/
   d0_s : D.d0 (encV s) = 0
   /-- `d0` decreases by at most one along an edge. -/
-  d0_step : ∀ e a v, G.Joins e a v → D.d0 (encV a) ≤ D.d0 (encV v) + 1
+  d0_step : ∀ e a v, ok e → G.Joins e a v → D.d0 (encV a) ≤ D.d0 (encV v) + 1
   /-- `d1` decreases by at most one along an edge compatible with the reference
   signatures, and is at most `d0 + 1` across any other edge. -/
-  d1_step : ∀ e a v, G.Joins e a v → D.d1 (encV a) ≤
+  d1_step : ∀ e a v, ok e → G.Joins e a v → D.d1 (encV a) ≤
     (if D.pre (encV a) ^^^ D.sig (encE e) = D.pre (encV v) then D.d1 (encV v)
       else D.d0 (encV v)) + 1
 
 namespace Encodes
 
 variable {V E : Type} {G : Multigraph V E} {D : SearchData} {encV : V → ℕ} {encE : E → ℕ}
-  {s : V}
+  {s : V} {ok : E → Prop}
 
-/-- The potentials bound the length of a walk to the start vertex. -/
-theorem le_length (h : Encodes G D encV encE s) {v : V} {p : List (E × V)}
-    (hp : G.IsWalk v p) (hend : walkEnd v p = s) :
+/-- The potentials bound the length of a walk to the start vertex through
+edges of the search. -/
+theorem le_length (h : Encodes G D encV encE s ok) {v : V} {p : List (E × V)}
+    (hp : G.IsWalk v p) (hokp : ∀ st ∈ p, ok st.1) (hend : walkEnd v p = s) :
     D.d0 (encV v) ≤ p.length ∧
       (walkSig (fun e => D.sig (encE e)) p ≠ D.pre (encV v) → D.d1 (encV v) ≤ p.length) := by
   induction p generalizing v with
@@ -207,9 +208,10 @@ theorem le_length (h : Encodes G D encV encE s) {v : V} {p : List (E × V)}
     exact ⟨by rw [h.d0_s]; exact Nat.zero_le _, fun hne => absurd h.pre_s.symm hne⟩
   | cons st p ih =>
     obtain ⟨hj, hp'⟩ := hp
-    obtain ⟨ih0, ih1⟩ := ih hp' hend
-    refine ⟨(h.d0_step _ _ _ hj).trans (Nat.succ_le_succ ih0), fun hne => ?_⟩
-    refine (h.d1_step _ _ _ hj).trans (Nat.succ_le_succ ?_)
+    have hst := hokp st List.mem_cons_self
+    obtain ⟨ih0, ih1⟩ := ih hp' (fun st' hst' => hokp st' (List.mem_cons_of_mem _ hst')) hend
+    refine ⟨(h.d0_step _ _ _ hst hj).trans (Nat.succ_le_succ ih0), fun hne => ?_⟩
+    refine (h.d1_step _ _ _ hst hj).trans (Nat.succ_le_succ ?_)
     split_ifs with hc
     · refine ih1 fun heq => hne ?_
       change D.sig (encE st.1) ^^^ walkSig (fun e => D.sig (encE e)) p = D.pre (encV v)
@@ -218,12 +220,14 @@ theorem le_length (h : Encodes G D encV encE s) {v : V} {p : List (E × V)}
 
 /-- **Soundness of the search.** If the search from the state reached after a
 partial walk returns `true`, then `ok` holds for every completion of that walk
+through edges of the search
 to a closed walk at `s` which stays within the budget, avoids the visited
 vertices, repeats no vertex and has nonzero total signature. -/
-theorem dfs_sound (h : Encodes G D encV encE s) :
+theorem dfs_sound (h : Encodes G D encV encE s ok) :
     ∀ (b : ℕ) (v : V) (σ vis : ℕ) (acc aux : List ℕ) (p : List (E × V)) (e' : E),
       D.dfs b (encV v) σ vis acc aux = true →
       G.IsWalk v (p ++ [(e', s)]) →
+      (∀ st ∈ p ++ [(e', s)], ok st.1) →
       (p.map Prod.snd).Nodup →
       (∀ u ∈ p.map Prod.snd, u ≠ s ∧ vis.testBit (encV u) = false) →
       p.length + 1 ≤ b →
@@ -231,14 +235,14 @@ theorem dfs_sound (h : Encodes G D encV encE s) :
       ∃ aux', D.ok (((p ++ [(e', s)]).map fun st => encE st.1).reverse ++ acc) aux' = true := by
   intro b
   induction b with
-  | zero => intro v σ vis acc aux p e' _ _ _ _ hlen; omega
+  | zero => intro v σ vis acc aux p e' _ _ _ _ _ hlen; omega
   | succ b ih =>
-    intro v σ vis acc aux p e' hdfs hW hnd hvis hlen hsig
+    intro v σ vis acc aux p e' hdfs hW hokp hnd hvis hlen hsig
     rw [SearchData.dfs, List.all_eq_true] at hdfs
     rcases p with _ | ⟨st, p⟩
     · -- the walk closes up now
       have hj : G.Joins e' v s := hW.1
-      have := hdfs _ (h.adj_complete _ _ _ hj)
+      have := hdfs _ (h.adj_complete _ _ _ (hokp _ List.mem_cons_self) hj)
       rw [ite_eq_left h.s_eq.symm, Bool.or_eq_true, beq_iff_eq] at this
       rcases this with h0 | hok
       · exact absurd (by simpa [walkSig] using h0) hsig
@@ -246,7 +250,7 @@ theorem dfs_sound (h : Encodes G D encV encE s) :
     · -- one more step, to `st.2`
       obtain ⟨hj, hW'⟩ := hW
       have hu := hvis st.2 (by simp)
-      have hstep := hdfs _ (h.adj_complete _ _ _ hj)
+      have hstep := hdfs _ (h.adj_complete _ _ _ (hokp st List.mem_cons_self) hj)
       have hne : encV st.2 ≠ D.s := fun heq => hu.1 (h.encV_injective (heq.trans h.s_eq))
       rw [ite_eq_right hne, hu.2] at hstep
       simp only [Bool.false_eq_true, ite_false] at hstep
@@ -263,14 +267,16 @@ theorem dfs_sound (h : Encodes G D encV encE s) :
           rw [Multigraph.walkEnd_append]
           rfl
         have hW'' : G.IsWalk st.2 (p ++ [(e', s)]) := hW'
-        obtain ⟨hd0, hd1⟩ := h.le_length hW'' hend
+        obtain ⟨hd0, hd1⟩ := h.le_length hW''
+          (fun st' hst' => hokp st' (List.mem_cons_of_mem _ hst')) hend
         rw [List.length_append, List.length_singleton] at hd0 hd1
         unfold SearchData.need at hprune
         split_ifs at hprune with hc
         · have := hd1 fun heq => hsig' (by rw [heq, ← hc, Nat.xor_self])
           omega
         · omega
-      · obtain ⟨aux', this⟩ := ih st.2 _ _ _ _ p e' hstep hW' (List.nodup_cons.1 hnd).2
+      · obtain ⟨aux', this⟩ := ih st.2 _ _ _ _ p e' hstep hW'
+          (fun st' hst' => hokp st' (List.mem_cons_of_mem _ hst')) (List.nodup_cons.1 hnd).2
           (fun u hu' => ⟨(hvis u (List.mem_cons_of_mem _ hu')).1, by
             rw [Nat.testBit_or, (hvis u (List.mem_cons_of_mem _ hu')).2, Bool.false_or,
               Nat.one_shiftLeft, Nat.testBit_two_pow]

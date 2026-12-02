@@ -11,10 +11,14 @@ has weight more than `lim`. Its hypotheses are
 
 * a tree–cotree certificate for signatures on the restricted lattice `R_c`,
   so that signatures detect the nontrivial cycles;
-* automorphisms moving every dart into a base set `B`;
-* for every base dart, a search (`SearchData.dfs`) over the simple closed walks
-  through its edge of length at most `lim` and nonzero signature, which
-  establishes `WalkBound` for each of them;
+* automorphisms moving every dart into a base set `B`, and a type `ty` of
+  darts that they preserve;
+* for every base dart whose type is at most that of the other dart of its
+  edge, a search (`SearchData.dfs`) over the simple closed walks through its
+  edge, of length at most `lim` and nonzero signature, through edges whose two
+  darts have at least its type; it establishes `WalkBound` for each of them.
+  A cycle is moved so that a dart of least type on it lies in the base, so it
+  is only found from its edges of least type;
 * a bound `g` on the girth of `R_c` (every nonzero even chain has at least
   `g` edges), and `lim < sys + g`.
 
@@ -368,11 +372,13 @@ theorem lt_chainWeight_of_search [Fintype E] [DecidableEq E] {a b : Fin 3} (hac 
     (hab : a ≠ b)
     (σ : EdgeSection T c E) (sig : E → ℕ) (C : TreeCotree (T.restricted a b σ) sig)
     (hsigF : ∀ i t, sigBit sig i ((T.restricted a b σ).faceBd t) = 0)
-    (B : T.Q → Prop) (hB : ∀ q, ∃ φ, T.IsAut φ ∧ B (φ q))
+    (B : T.Q → Prop) (ty : T.Q → ℕ)
+    (hB : ∀ q, ∃ φ, T.IsAut φ ∧ B (φ q) ∧ ∀ q', ty (φ q') = ty q')
     (encV : T.V → ℕ) (encE : E → ℕ) {lim sys : ℕ}
-    (hsearch : ∀ q0, B q0 → ∃ D : SearchData,
+    (hsearch : ∀ q0, B q0 → ty q0 ≤ ty (T.nb c q0) → ∃ D : SearchData,
       Encodes (T.restricted a b σ).toMultigraph D encV encE
-        ((T.restricted a b σ).left (σ.num q0)) ∧
+        ((T.restricted a b σ).left (σ.num q0))
+        (fun e => ty q0 ≤ ty (σ.dart e) ∧ ty q0 ≤ ty (T.nb c (σ.dart e))) ∧
       (∀ e, D.sig (encE e) = sig e) ∧
       D.dfs (lim - 1) (encV ((T.restricted a b σ).right (σ.num q0))) (sig (σ.num q0))
         (1 <<< encV ((T.restricted a b σ).right (σ.num q0))) [encE (σ.num q0)]
@@ -392,10 +398,12 @@ theorem lt_chainWeight_of_search [Fintype E] [DecidableEq E] {a b : Fin 3} (hac 
       T.resWeight c y ≤ lim →
       (∀ α : E → ZMod 2, S.bd α = 0 → (∀ e, α e ≠ 0 → σ.chain y e ≠ 0) →
         α = 0 ∨ α = σ.chain y) →
-      ∀ q0, B q0 → T.res c y q0 ≠ 0 →
+      ∀ q0, B q0 → T.res c y q0 ≠ 0 → (∀ q, T.res c y q ≠ 0 → ty q0 ≤ ty q) →
       ∃ W : List (E × T.V), (W.map Prod.fst).Nodup ∧ Multigraph.chainOf W = σ.chain y ∧
         W.length = T.resWeight c y ∧ WalkBound σ lim sys W := by
-    intro y hy hynb hyw hind q0 hq0 hres
+    intro y hy hynb hyw hind q0 hq0 hres hmin
+    have hresnb : ∀ q, T.res c y q ≠ 0 → T.res c y (T.nb c q) ≠ 0 := fun q hq => by
+      rwa [σ.res_eq_chain_num, σ.num_nb, ← σ.res_eq_chain_num]
     have hbd : S.bd (σ.chain y) = 0 := (bd_chain_eq_zero_iff σ hac hbc hab y).2 hy
     have he0 : σ.chain y (σ.num q0) ≠ 0 := by rwa [← σ.res_eq_chain_num]
     obtain ⟨p, e', hW, hvn, hen, hch⟩ := S.toMultigraph.exists_closed_walk_of_indecomposable
@@ -418,7 +426,17 @@ theorem lt_chainWeight_of_search [Fintype E] [DecidableEq E] {a b : Fin 3} (hac 
         exact hynb ((mem_resBoundaries_iff (a := a) (b := b) σ y).2 ⟨t, ht⟩)
       obtain ⟨i, hi⟩ := hex
       exact walkSig_ne_zero_of_sigBit sig (hch ▸ hi)
-    obtain ⟨D, hEnc, hDsig, hdfs, hok⟩ := hsearch q0 hq0
+    obtain ⟨D, hEnc, hDsig, hdfs, hok⟩ := hsearch q0 hq0 (hmin _ (hresnb q0 hres))
+    -- every edge of the walk has both darts of at least the type of `q0`
+    have hallow : ∀ st ∈ W, ty q0 ≤ ty (σ.dart st.1) ∧ ty q0 ≤ ty (T.nb c (σ.dart st.1)) := by
+      intro st hst
+      have hmem : st.1 ∈ W.map Prod.fst := List.mem_map.2 ⟨st, hst, rfl⟩
+      have hne : σ.chain y st.1 ≠ 0 := by
+        rw [← hch, Multigraph.chainOf_apply_of_nodup hnd, ite_eq_left hmem]
+        exact one_ne_zero
+      have hd : T.res c y (σ.dart st.1) ≠ 0 := by
+        rwa [σ.res_eq_chain_num, σ.num_dart]
+      exact ⟨hmin _ hd, hmin _ (hresnb _ hd)⟩
     have hDs : (fun e => D.sig (encE e)) = sig := funext hDsig
     have hvn' := List.nodup_cons.1 hvn
     have hvn'' := List.nodup_cons.1 hvn'.2
@@ -426,7 +444,7 @@ theorem lt_chainWeight_of_search [Fintype E] [DecidableEq E] {a b : Fin 3} (hac 
     have hWlen : W.length = p.length + 2 := by simp [hWdef]
     have hsig' : sig e0 ^^^ walkSig sig (p ++ [(e', S.left e0)]) ≠ 0 := hsig
     obtain ⟨aux', this⟩ := hEnc.dfs_sound (lim - 1) (S.right e0) (sig e0) _ [encE e0] _ p e'
-      hdfs hW2 hvn''.2
+      hdfs hW2 (fun st hst => hallow st (List.mem_cons_of_mem _ hst)) hvn''.2
       (fun u hu => ⟨fun h => hvn'.1 (h ▸ List.mem_cons_of_mem _ hu), by
         rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
         exact decide_eq_false fun h => hvn''.1 (hEnc.encV_injective h ▸ hu)⟩)
@@ -496,7 +514,7 @@ theorem lt_chainWeight_of_search [Fintype E] [DecidableEq E] {a b : Fin 3} (hac 
       intro y hyn hy hynb
       by_contra hlt
       rw [not_le] at hlt
-      obtain ⟨ψ, hψ, q0, hq0, hq0res⟩ := exists_isAut_res_ne_zero hB (res_ne y hynb)
+      obtain ⟨ψ, hψ, q0, hq0, hq0res, hq0min⟩ := exists_isAut_res_min ty hB (res_ne y hynb)
       have hy' : y ∘ ψ ∈ T.resCycles c := hψ.comp_mem_resCycles hy
       have hy'nb : y ∘ ψ ∉ T.resBoundaries c := fun h =>
         hynb (hψ.comp_mem_resBoundaries_iff.1 h)
@@ -510,13 +528,13 @@ theorem lt_chainWeight_of_search [Fintype E] [DecidableEq E] {a b : Fin 3} (hac 
             split (y ∘ ψ) hy'nb α hbdy' hbdα hsub hno.1 hno.2
           have hvpos := pos_of_ne v hv0
           have := ih (T.resWeight c u) (by omega) u rfl hu hunb
-          omega) q0 hq0 hq0res
+          omega) q0 hq0 hq0res hq0min
       have := hWok.1
       omega
   -- the main bound
   by_contra hle
   rw [not_lt] at hle
-  obtain ⟨ψ, hψ, q0, hq0, hq0res⟩ := exists_isAut_res_ne_zero hB (res_ne x hnb)
+  obtain ⟨ψ, hψ, q0, hq0, hq0res, hq0min⟩ := exists_isAut_res_min ty hB (res_ne x hnb)
   have hx' : x ∘ ψ ∈ T.homologicalCode.cycles := hψ.comp_mem_cycles hx
   have hx'r : x ∘ ψ ∈ T.resCycles c := T.cycles_le_resCycles c hx'
   have hx'nb : x ∘ ψ ∉ T.resBoundaries c := fun h => hnb (hψ.comp_mem_resBoundaries_iff.1 h)
@@ -535,7 +553,7 @@ theorem lt_chainWeight_of_search [Fintype E] [DecidableEq E] {a b : Fin 3} (hac 
       have h3 : g ≤ T.resWeight c v := by
         rw [σ.resWeight_eq_card]
         exact hgirth _ ((bd_chain_eq_zero_iff σ hac hbc hab v).2 hv) hv0
-      omega) q0 hq0 hq0res
+      omega) q0 hq0 hq0res hq0min
   obtain ⟨-, t, hlt, hfull⟩ := hWok
   have hfull' := hfull (x ∘ ψ) ((mem_cycles_iff c).1 hx').2 hnd hch
   have := T.chainWeight_eq_resWeight_add_fullWeight c (x ∘ ψ)

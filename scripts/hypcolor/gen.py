@@ -24,6 +24,7 @@ are emitted as small blocks behind a tree of definitions, signatures as lists
 of set bits, and every long check as several theorems.
 """
 import heapq
+import itertools
 import os
 import sys
 from collections import deque
@@ -39,11 +40,11 @@ LEAF_BITS = 65536
 # a table lookup costs about 40 microseconds, decoding an adjacency list a few
 # milliseconds, which dominates the edge and square checks: 5 to 15 ms each)
 RATE = dict(tables=0.0040, sym=0.0040, dart=0.0010, edge=0.010, vertex=0.0010, square=0.012,
-            star=0.0025, rank=0.0025, step=0.0009, node=0.0015, closed=0.012, cut=0.05)
+            colorsym=0.0020, star=0.0025, rank=0.0025, step=0.0009, node=0.0015, closed=0.012, cut=0.05)
 THEOREM_SECONDS = 0.7
 # The kernel retains every intermediate term of one theorem: measured megabytes
 # per item. A range is cut so that one theorem stays below SEG_MB.
-MEM = dict(tables=1.0, sym=0.8, dart=0.3, edge=1.2, vertex=0.3, star=0.6, square=1.0,
+MEM = dict(tables=1.0, sym=0.8, dart=0.3, edge=1.2, vertex=0.3, star=0.6, square=1.0, colorsym=0.6,
            rank=0.3, step=0.18)
 SEG_MB = float(os.environ.get("HYPCOLOR_SEG_MB", "450"))
 SEG_SECONDS = float(os.environ.get("HYPCOLOR_SEG", "40"))
@@ -89,6 +90,7 @@ class Gen:
         self.sclass = {}   # color -> class of each base dart
         self.wide = {}     # color -> whether the search runs beyond sys + 2
         self.asm = {}      # color -> the theorems assembling the split searches
+        self.need = {}     # color -> the base darts that are searched from
 
     # ---------------------------------------------------------- Lean output
     def emit(self, s=""):
@@ -288,6 +290,51 @@ class Gen:
         self.emit()
         self.segmented("sym", n, "sym", "sym.checkIn tables %d %d")
 
+    # ------------------------------------------------- symmetry of the colors
+    def colorsym(self, c):
+        """A symmetry of the triangulation that moves the color `c`, if any:
+        a bijection of the triangles carrying the neighbor across the side of
+        color `x` to the neighbor across the side of color `pi[x]`."""
+        code, n, per, nb = self.code, self.n, self.per, self.code.nb
+        for pi in itertools.permutations(range(3)):
+            if pi[c] == c:
+                continue
+            for t in range(per):
+                phi = [None] * n
+                phi[0] = t
+                dq, good, cnt = deque([0]), True, 1
+                while dq and good:
+                    q = dq.popleft()
+                    for x in range(3):
+                        r, img = nb[q][x], nb[phi[q]][pi[x]]
+                        if phi[r] is None:
+                            phi[r] = img
+                            cnt += 1
+                            dq.append(r)
+                        elif phi[r] != img:
+                            good = False
+                            break
+                if good and cnt == n and len(set(phi)) == n:
+                    inv = [0] * n
+                    for q in range(n):
+                        inv[phi[q]] = q
+                    pinv = [pi.index(x) for x in range(3)]
+                    self.table("csMapTab", phi, self.wq)
+                    self.table("csInvTab", inv, self.wq)
+                    self.table("csPermTab", list(pi), 2)
+                    self.table("csPinvTab", pinv, 2)
+                    self.emit("/-- A symmetry of the triangulation that permutes the colors by")
+                    self.emit("`%s`. -/" % " ".join("%d ↦ %d" % (x, pi[x]) for x in range(3)))
+                    self.emit("def colorsym : ColorSymTables where")
+                    self.emit("  map := fun q => " + self.look("csMapTab", "q"))
+                    self.emit("  inv := fun q => " + self.look("csInvTab", "q"))
+                    self.emit("  perm := fun x => " + self.look("csPermTab", "x"))
+                    self.emit("  pinv := fun x => " + self.look("csPinvTab", "x"))
+                    self.emit()
+                    self.segmented("colorsym", n, "colorsym", "colorsym.checkIn tables %d %d")
+                    return pi
+        return None
+
     # ------------------------------------------------------ rank certificate
     def rank(self):
         """A peeling order on the vertices: all but two are numbered, each with
@@ -464,10 +511,18 @@ class Gen:
         rpre = lim // 2 + 3
         ball, bidx = [], [0] * nv
         d0s, d1s, pres = [], [], []
-        svert = sorted(set(left[num[q0]] for q0 in range(per)))
-        sclass = [svert.index(left[num[q0]]) for q0 in range(per)]
-        ns = len(svert)
-        for s in svert:
+        # Symmetry breaking: the type of a triangle is its number modulo `per`
+        # (the automorphisms preserve it), the type of an edge the smaller
+        # type of its two darts. A cycle is moved so that a dart of least type
+        # lies in the base, so the search from the base dart `q0` only crosses
+        # edges of type at least `q0`, and is not needed at all when the other
+        # dart of its edge has a smaller type.
+        etab = [min(q % per, code.nb[q][c] % per) for q in darts]
+        need = [q0 for q0 in range(per) if q0 <= code.nb[q0][c] % per]
+        sclass = [need.index(q0) if q0 in need else 0 for q0 in range(per)]
+        ns = len(need)
+        for t0 in need:
+            s = left[num[t0]]
             d0, pre = [None] * nv, [0] * nv
             d0[s] = 0
             dq = deque([s])
@@ -475,7 +530,7 @@ class Gen:
             while dq:
                 u = dq.popleft()
                 for e, v in adj[u]:
-                    if d0[v] is None:
+                    if etab[e] >= t0 and d0[v] is None:
                         d0[v] = d0[u] + 1
                         full[v] = full[u] ^ sig[e]
                         if d0[v] <= rpre:
@@ -489,7 +544,7 @@ class Gen:
             heap = []
             for e in range(ne):
                 u, v = left[e], right[e]
-                if d0[u] is None:
+                if etab[e] < t0 or d0[u] is None:
                     continue
                 if pre[u] ^ sig[e] != pre[v]:
                     for x, y in ((u, v), (v, u)):
@@ -501,7 +556,7 @@ class Gen:
                 if d > d1[u]:
                     continue
                 for e, v in adj[u]:
-                    if pre[u] ^ sig[e] == pre[v] and d + 1 < d1[v]:
+                    if etab[e] >= t0 and pre[u] ^ sig[e] == pre[v] and d + 1 < d1[v]:
                         d1[v] = d + 1
                         heapq.heappush(heap, (d + 1, v))
             d0s.append([cap if x is None else min(x, cap) for x in d0])
@@ -509,7 +564,7 @@ class Gen:
             pres.append(pre)
         K = dict(c=c, a=a, b=b, ne=ne, num=num, dart=darts, sig=sig, w=w, adj=adj, lim=lim,
                  sys=sys_, d0=d0s, d1=d1s, pre=pres, left=left, right=right, fL=fL, fR=fR,
-                 dmax=dmax, sclass=sclass)
+                 dmax=dmax, sclass=sclass, etab=etab, need=need)
         stats = self.simulate(K)
         # ---- Lean
         t = "c%d" % c
@@ -559,6 +614,7 @@ class Gen:
                 poffs.append(len(pidxs))
         assert all(pres[j][v] == 0 for j in range(ns) for v in range(nv) if not bidx[v])
         self.table(t + "sclassTab", sclass)
+        self.table(t + "etabTab", etab)
         self.table(t + "ballTab", bidx)
         self.table(t + "preOff", poffs)
         self.table(t + "preIdx", pidxs if pidxs else [0], bits(w))
@@ -599,6 +655,8 @@ class Gen:
         self.emit("  adj := fun v => unpackAdjGo %d %d %d (%s)" % (we, self.wv, dmax, self.look(t + "adjTab", "v")))
         self.emit("  lim := %d" % lim)
         self.emit("  sys := %d" % sys_)
+        self.emit("  per := %d" % per)
+        self.emit("  etab := fun e => " + self.look(t + "etabTab", "e"))
         idx = "Nat.add (Nat.mul %d j) v" % nv
         self.emit("  sclass := fun q0 => " + self.look(t + "sclassTab", "q0"))
         self.emit("  d0 := fun j v => " + self.look(t + "d0Tab", idx))
@@ -614,7 +672,7 @@ class Gen:
         if self.wide[c]:
             self.segmented("color%d_square" % c, nv, "square", "color%d.squareIn tables %%d %%d" % c, cs)
         asm = []
-        for q0 in range(per):
+        for q0 in need:
             def walk(t):
                 """Leaves become kernel checks, inner nodes assembly theorems."""
                 nm = "color%d_search_%d_p%s" % (c, q0, "".join("_%d" % i for i in t[1]))
@@ -676,10 +734,11 @@ class Gen:
             asm.insert(0, "theorem color%d_adj_length : ∀ v, (color%d.adj v).length ≤ %d :=\n"
                           "  fun _ => length_unpackAdjGo_le _ _ _ _\n" % (c, c, dmax))
         self.asm[c] = "\n".join(asm) + ("\n" if asm else "")
-        for j in range(ns):
+        for j, t0 in enumerate(need):
             self.segmented("color%d_step_%d" % (c, j), ne, "step",
-                           "color%d.stepIn tables %d %%d %%d" % (c, j), cs)
+                           "color%d.stepIn tables %d %d %%d %%d" % (c, j, t0), cs)
         self.sclass[c] = sclass
+        self.need[c] = need
         print("  color %d: ne=%d w=%d dmax=%d sig bits %d (max %d) pre %s; dfs nodes %d, closed walks %d"
               % (c, ne, w, dmax, len(idxs), max(offs[i + 1] - offs[i] for i in range(ne)),
                  "ball %d/%d bits" % (nb_, len(pidxs)), sum(x[0] for x in stats),
@@ -700,17 +759,26 @@ class Gen:
                     two = [w for e, v in adj[u] for e2, w in adj[v] if e2 != e]
                     assert len(set(two)) == len(two), "cycle of length four"
         stats, plans = [], []
-        for d0, d1, pre in zip(K["d0"], K["d1"], K["pre"]):
+        etab, need = K["etab"], K["need"]
+        for t0, d0, d1, pre in zip(need, K["d0"], K["d1"], K["pre"]):
             for e in range(ne):
+                if etab[e] < t0:
+                    continue
                 for u, v in ((left[e], right[e]), (right[e], left[e])):
                     assert d0[u] <= d0[v] + 1
                     assert d1[u] <= (d1[v] if pre[u] ^ sig[e] == pre[v] else d0[v]) + 1
         for q0 in range(per):
+            if q0 not in need:
+                stats.append((0, 0, 0))
+                plans.append(None)
+                continue
             j = K["sclass"][q0]
             d0, d1, pre = K["d0"][j], K["d1"][j], K["pre"][j]
             e0 = K["num"][q0]
             s, v0 = left[e0], right[e0]
             assert pre[s] == 0 and d0[s] == 0
+            # mirror of the filter in `ColorTables.searchData`
+            fadj = [[(e, u) for e, u in row if etab[e] >= q0] for row in adj]
             cnt = [0, 0, 0]
 
             def ok(acc):
@@ -765,7 +833,7 @@ class Gen:
                 nodes, closed, cuts = 1, 0, 0
                 if b == 0:
                     return nodes, closed, cuts
-                for e, u in adj[v]:
+                for e, u in fadj[v]:
                     s2 = sg ^ sig[e]
                     if u == s:
                         if s2 != 0:
@@ -790,10 +858,10 @@ class Gen:
                     return ("leaf", path, nodes, closed, cuts)
                 kids = []
                 for i in range(K["dmax"]):
-                    if i >= len(adj[v]):
+                    if i >= len(fadj[v]):
                         kids.append(("leaf", path + [i], 0, 0, 0))
                         continue
-                    e, u = adj[v][i]
+                    e, u = fadj[v][i]
                     s2 = sg ^ sig[e]
                     if u == s:
                         kids.append(("leaf", path + [i], 0, 1 if s2 else 0,
@@ -862,6 +930,10 @@ def main():
     g.base()
     g.sym()
     g.rank()
+    # with a symmetry that moves the first color, its certificate is enough
+    pi = None if os.environ.get("HYPCOLOR_TWO") else g.colorsym(colors[0])
+    if pi is not None:
+        colors = colors[:1]
     g.witness(dstr)
     total += g.write(outdir, "Data.lean")
     for c in colors:
@@ -889,13 +961,31 @@ def main():
             g.emit()
         total += g.write(outdir, "Check%02d.lean" % (i + 1))
     # assembly
-    c1, c2 = colors
-    P = dict(name=name, spec=spec, L=L, n=code.n, nv=code.nv, d=dstr, lim=dstr - 2, c1=c1, c2=c2,
+    c1 = colors[0]
+    P = dict(name=name, spec=spec, L=L, n=code.n, nv=code.nv, d=dstr, lim=dstr - 2, c1=c1,
              quoted=quoted, k=g.k)
     P["imports"] = "\n".join("public import %sCheck%02d" % (mod, i + 1) for i in range(len(files)))
     P["tables_valid"] = g.joined("tables", "tables.ok_of_checkIn")
     P["sym_valid"] = g.joined("sym", "sym.ok_of_checkIn tables")
     P["rank_valid"] = g.joined("rank", "rank.ok_of_checkIn tables")
+    if pi is None:
+        c2 = colors[1]
+        P["colordoc"] = ("* `color%d_valid`, `color%d_valid`: for the colors `%d` and `%d`, the"
+                         % (c1, c2, c1, c2))
+        P["extra"] = ""
+        P["distance"] = ("Tables.hasCodeDistance (X := witnessX) (Z := witnessZ) tables_valid sym_valid\n"
+                         "    color%d_valid color%d_valid (by decide) (by decide) (by decide) (by decide)"
+                         % (c1, c2))
+    else:
+        P["colordoc"] = ("* `colorsym_valid`: a symmetry of the triangulation that moves the color `%d`\n"
+                         "  to the color `%d`, so that one color certificate is enough;\n"
+                         "* `color%d_valid`: for the color `%d`, the" % (c1, pi[c1], c1, c1))
+        P["extra"] = ("theorem colorsym_valid : colorsym.Valid tables :=\n"
+                      "  ⟨by decide +kernel,\n    %s⟩\n\n"
+                      % g.joined("colorsym", "colorsym.ok_of_checkIn tables").replace("\n", "\n  "))
+        P["distance"] = ("Tables.hasCodeDistance_of_colorSym (X := witnessX) (Z := witnessZ) tables_valid\n"
+                         "    sym_valid color%d_valid colorsym_valid (by decide +kernel) (by decide) (by decide)"
+                         % c1)
     blocks = []
     for c in colors:
         Q = dict(c=c, per=code.per)
@@ -908,11 +998,14 @@ def main():
             Q["square"] += ("theorem color%d_square : ∀ u < tables.nv, color%d.SquareOK tables u :=\n  %s\n\n"
                            % (c, c, g.joined("color%d_square" % c, "color%d.ok_of_squareIn tables" % c)))
         Q["cases"] = "\n".join(
-            "  · exact color%d.startOK_of_searchCheck tables (by decide) color%d_search_%d color%d_step_%d"
-            % (c, c, q0, c, g.sclass[c][q0]) for q0 in range(code.per))
-        Q["steps"] = "\n".join(STEP_BLOCK % dict(c=c, j=j, proof=g.joined(
+            ("  · exact fun _ => color%d.startOK_of_searchCheck tables (by decide +kernel)\n"
+             "      (by decide +kernel) color%d_search_%d color%d_step_%d"
+             % (c, c, q0, c, g.sclass[c][q0])) if q0 in g.need[c] else
+            "  · exact fun h => absurd h (by decide +kernel)"
+            for q0 in range(code.per))
+        Q["steps"] = "\n".join(STEP_BLOCK % dict(c=c, j=j, t=t0, proof=g.joined(
             "color%d_step_%d" % (c, j), "color%d.ok_of_stepIn tables" % c))
-            for j in range(max(g.sclass[c]) + 1))
+            for j, t0 in enumerate(g.need[c]))
         blocks.append(COLOR_BLOCK % Q)
     P["blocks"] = "\n".join(blocks)
     with open(os.path.join(outdir, "Code.lean"), "w") as f:
@@ -922,10 +1015,11 @@ def main():
           % (outdir, len(files), total / 1e6, est_total, max(e for _, e, _ in files), g.k))
 
 
-STEP_BLOCK = """theorem color%(c)d_step_%(j)d : ∀ e < color%(c)d.ne,
-    color%(c)d.StepOK %(j)d (color%(c)d.left tables e) (color%(c)d.right tables e) (color%(c)d.sig e) ∧
+STEP_BLOCK = """theorem color%(c)d_step_%(j)d : ∀ e < color%(c)d.ne, color%(c)d.etab e < %(t)d ∨
+    (color%(c)d.StepOK %(j)d (color%(c)d.left tables e) (color%(c)d.right tables e)
+        (color%(c)d.sig e) ∧
       color%(c)d.StepOK %(j)d (color%(c)d.right tables e) (color%(c)d.left tables e)
-        (color%(c)d.sig e) :=
+        (color%(c)d.sig e)) :=
   %(proof)s
 """
 
@@ -942,14 +1036,16 @@ theorem color%(c)d_star : ∀ f < tables.nv, color%(c)d.StarOK tables f :=
   %(star)s
 
 %(square)s%(steps)s
-theorem color%(c)d_start : ∀ q0 < sym.per, color%(c)d.StartOK tables q0 := by
+theorem color%(c)d_start : ∀ q0 < sym.per,
+    q0 %% color%(c)d.per ≤ tables.nb color%(c)d.c q0 %% color%(c)d.per →
+      color%(c)d.StartOK tables q0 := by
   intro q0 hq0
   change q0 < %(per)d at hq0
   interval_cases q0
 %(cases)s
 
 theorem color%(c)d_valid : color%(c)d.Valid tables sym.per :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
     %(hlim)s, color%(c)d_edge, color%(c)d_dart, color%(c)d_vertex, color%(c)d_star,
     color%(c)d_start⟩
 """
@@ -971,7 +1067,7 @@ Everything is checked by the kernel from the tables of `Data` and
 
 * `tables_valid`, `sym_valid`: the tables describe a colored triangulation
   with three automorphisms that move every triangle into the base triangle;
-* `color%(c1)d_valid`, `color%(c2)d_valid`: for the colors `%(c1)d` and `%(c2)d`, the
+%(colordoc)s
   tree-cotree certificate and the search over the simple nontrivial cycles of
   the restricted lattice of length at most `%(lim)d` through a base edge, each
   settled by its odd components or by nested odd cuts;
@@ -996,7 +1092,7 @@ theorem sym_valid : sym.Valid tables :=
 theorem rank_valid : rank.Valid tables :=
   %(rank_valid)s
 
-%(blocks)s
+%(extra)s%(blocks)s
 /-- The colored triangulation: %(n)d triangles, %(nv)d vertices. -/
 noncomputable def triangulation : ColorTriangulation := Tables.toTriangulation tables_valid
 
@@ -1016,8 +1112,7 @@ theorem stabilizerCode_toStabilizerGroup :
 
 /-- The lower and the upper bound for the chain-complex form of the code. -/
 theorem triangulation_hasCodeDistance : HasCodeDistance triangulation.stabilizerCode %(d)d :=
-  Tables.hasCodeDistance (X := witnessX) (Z := witnessZ) tables_valid sym_valid
-    color%(c1)d_valid color%(c2)d_valid (by decide) (by decide) (by decide) (by decide)
+  %(distance)s
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 

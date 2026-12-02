@@ -169,7 +169,8 @@ variable (D : Tables) (Y : SymTables)
 /-- The local conditions on the generator `g` at the triangle `q`. -/
 def OKAt (g q : ℕ) : Prop :=
   Y.aut g q < D.n ∧ Y.aut g (Y.aut g q) = q ∧ Y.aut g (D.nb 0 q) = D.nb 0 (Y.aut g q) ∧
-    Y.aut g (D.nb 1 q) = D.nb 1 (Y.aut g q) ∧ Y.aut g (D.nb 2 q) = D.nb 2 (Y.aut g q)
+    Y.aut g (D.nb 1 q) = D.nb 1 (Y.aut g q) ∧ Y.aut g (D.nb 2 q) = D.nb 2 (Y.aut g q) ∧
+    Y.aut g q % Y.per = q % Y.per
 
 instance (g q : ℕ) : Decidable (Y.OKAt D g q) := by
   unfold OKAt
@@ -200,9 +201,11 @@ theorem ok_of_checkIn {lo hi : ℕ} (h : Y.checkIn D lo hi = true) :
 
 variable {D Y}
 
-/-- Every triangle can be moved into the base by an automorphism. -/
+/-- Every triangle can be moved into the base by an automorphism that
+preserves the type `q % per` of every triangle. -/
 theorem exists_isAut_lt_per (hD : D.Valid) (hY : Y.Valid D) (q : Fin D.n) :
-    ∃ φ, (Tables.toTriangulation hD).IsAut φ ∧ (φ q).val < Y.per := by
+    ∃ φ, (Tables.toTriangulation hD).IsAut φ ∧ (φ q).val < Y.per ∧
+      ∀ q' : Fin D.n, (φ q').val % Y.per = q'.val % Y.per := by
   have hg : ∀ g : Fin 3, ∀ q : Fin D.n, Y.OKAt D g q := fun g q => by
     obtain ⟨h0, h1, h2, -⟩ := hY q q.2
     fin_cases g
@@ -215,14 +218,14 @@ theorem exists_isAut_lt_per (hD : D.Valid) (hY : Y.Valid D) (q : Fin D.n) :
   have haut : ∀ g, (Tables.toTriangulation hD).IsAut (φ g) := fun g c (q : Fin D.n) => by
     apply Fin.ext
     change Y.aut g (D.nb c q.val) = D.nb c (Y.aut g q.val)
-    obtain ⟨-, -, h0, h1, h2⟩ := hg g q
+    obtain ⟨-, -, h0, h1, h2, -⟩ := hg g q
     fin_cases c
     · exact h0
     · exact h1
     · exact h2
   refine ColorTriangulation.exists_isAut_base (T := Tables.toTriangulation hD) [φ 0, φ 1, φ 2] ?_
     (fun q : Fin D.n => q.val < Y.per) (fun q : Fin D.n => Y.arank q)
-    (fun (q : Fin D.n) => ?_) q
+    (fun q : Fin D.n => q.val % Y.per) ?_ (fun (q : Fin D.n) => ?_) q
   · intro ψ hψ
     rcases List.mem_cons.1 hψ with rfl | hψ
     · exact haut 0
@@ -230,6 +233,16 @@ theorem exists_isAut_lt_per (hD : D.Valid) (hY : Y.Valid D) (q : Fin D.n) :
     · exact haut 1
     rcases List.mem_cons.1 hψ with rfl | hψ
     · exact haut 2
+    · exact absurd hψ List.not_mem_nil
+  · intro ψ hψ q'
+    have key : ∀ g : Fin 3, (φ g q').val % Y.per = q'.val % Y.per :=
+      fun g => (hg g q').2.2.2.2.2
+    rcases List.mem_cons.1 hψ with rfl | hψ
+    · exact key 0
+    rcases List.mem_cons.1 hψ with rfl | hψ
+    · exact key 1
+    rcases List.mem_cons.1 hψ with rfl | hψ
+    · exact key 2
     · exact absurd hψ List.not_mem_nil
   · obtain ⟨-, -, -, hb | h0 | h1 | h2⟩ := hY q q.2
     · exact Or.inl hb

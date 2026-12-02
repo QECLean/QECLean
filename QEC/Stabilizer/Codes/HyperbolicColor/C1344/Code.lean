@@ -15,7 +15,9 @@ Everything is checked by the kernel from the tables of `Data` and
 
 * `tables_valid`, `sym_valid`: the tables describe a colored triangulation
   with three automorphisms that move every triangle into the base triangle;
-* `color0_valid`, `color1_valid`: for the colors `0` and `1`, the
+* `colorsym_valid`: a symmetry of the triangulation that moves the color `0`
+  to the color `1`, so that one color certificate is enough;
+* `color0_valid`: for the color `0`, the
   tree-cotree certificate and the search over the simple nontrivial cycles of
   the restricted lattice of length at most `10` through a base edge, each
   settled by its odd components or by nested odd cuts;
@@ -47,9 +49,16 @@ theorem rank_valid : rank.Valid tables :=
   forall_lt_of_seg
     (rank.ok_of_checkIn tables rank_seg_0)
 
+theorem colorsym_valid : colorsym.Valid tables :=
+  ⟨by decide +kernel,
+    forall_lt_of_seg
+      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_0)
+      (colorsym.ok_of_checkIn tables colorsym_seg_1))⟩
+
 theorem color0_edge : ∀ e < color0.ne, color0.EdgeOK tables e :=
   forall_lt_of_seg
-    (color0.ok_of_edgeIn tables color0_edge_seg_0)
+    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_0)
+    (color0.ok_of_edgeIn tables color0_edge_seg_1))
 
 theorem color0_dart : ∀ q < tables.n, color0.DartOK tables q :=
   forall_lt_of_seg
@@ -63,57 +72,27 @@ theorem color0_star : ∀ f < tables.nv, color0.StarOK tables f :=
   forall_lt_of_seg
     (color0.ok_of_starIn tables color0_star_seg_0)
 
-theorem color0_step_0 : ∀ e < color0.ne,
-    color0.StepOK 0 (color0.left tables e) (color0.right tables e) (color0.sig e) ∧
+theorem color0_step_0 : ∀ e < color0.ne, color0.etab e < 0 ∨
+    (color0.StepOK 0 (color0.left tables e) (color0.right tables e)
+        (color0.sig e) ∧
       color0.StepOK 0 (color0.right tables e) (color0.left tables e)
-        (color0.sig e) :=
+        (color0.sig e)) :=
   forall_lt_of_seg
     (color0.ok_of_stepIn tables color0_step_0_seg_0)
 
-theorem color0_start : ∀ q0 < sym.per, color0.StartOK tables q0 := by
+theorem color0_start : ∀ q0 < sym.per,
+    q0 % color0.per ≤ tables.nb color0.c q0 % color0.per →
+      color0.StartOK tables q0 := by
   intro q0 hq0
   change q0 < 1 at hq0
   interval_cases q0
-  · exact color0.startOK_of_searchCheck tables (by decide) color0_search_0 color0_step_0
+  · exact fun _ => color0.startOK_of_searchCheck tables (by decide +kernel)
+      (by decide +kernel) color0_search_0 color0_step_0
 
 theorem color0_valid : color0.Valid tables sym.per :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
     Or.inl (by decide), color0_edge, color0_dart, color0_vertex, color0_star,
     color0_start⟩
-
-theorem color1_edge : ∀ e < color1.ne, color1.EdgeOK tables e :=
-  forall_lt_of_seg
-    (color1.ok_of_edgeIn tables color1_edge_seg_0)
-
-theorem color1_dart : ∀ q < tables.n, color1.DartOK tables q :=
-  forall_lt_of_seg
-    (color1.ok_of_dartIn tables color1_dart_seg_0)
-
-theorem color1_vertex : ∀ f < tables.nv, color1.VertexOK tables f :=
-  forall_lt_of_seg
-    (color1.ok_of_vertexIn tables color1_vertex_seg_0)
-
-theorem color1_star : ∀ f < tables.nv, color1.StarOK tables f :=
-  forall_lt_of_seg
-    (color1.ok_of_starIn tables color1_star_seg_0)
-
-theorem color1_step_0 : ∀ e < color1.ne,
-    color1.StepOK 0 (color1.left tables e) (color1.right tables e) (color1.sig e) ∧
-      color1.StepOK 0 (color1.right tables e) (color1.left tables e)
-        (color1.sig e) :=
-  forall_lt_of_seg
-    (color1.ok_of_stepIn tables color1_step_0_seg_0)
-
-theorem color1_start : ∀ q0 < sym.per, color1.StartOK tables q0 := by
-  intro q0 hq0
-  change q0 < 1 at hq0
-  interval_cases q0
-  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_0 color1_step_0
-
-theorem color1_valid : color1.Valid tables sym.per :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
-    Or.inl (by decide), color1_edge, color1_dart, color1_vertex, color1_star,
-    color1_start⟩
 
 /-- The colored triangulation: 1344 triangles, 504 vertices. -/
 noncomputable def triangulation : ColorTriangulation := Tables.toTriangulation tables_valid
@@ -134,8 +113,8 @@ theorem stabilizerCode_toStabilizerGroup :
 
 /-- The lower and the upper bound for the chain-complex form of the code. -/
 theorem triangulation_hasCodeDistance : HasCodeDistance triangulation.stabilizerCode 12 :=
-  Tables.hasCodeDistance (X := witnessX) (Z := witnessZ) tables_valid sym_valid
-    color0_valid color1_valid (by decide) (by decide) (by decide) (by decide)
+  Tables.hasCodeDistance_of_colorSym (X := witnessX) (Z := witnessZ) tables_valid
+    sym_valid color0_valid colorsym_valid (by decide +kernel) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 

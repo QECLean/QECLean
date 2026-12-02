@@ -1,6 +1,7 @@
 module
 
 public import QEC.Stabilizer.Framework.ColorSurface.Certificate.ColorTablesSound
+public import QEC.Stabilizer.Framework.ColorSurface.Certificate.ColorSym
 
 /-!
 # The distance of a table color code from certificates
@@ -129,12 +130,28 @@ theorem sum_listChain_mul {X Z : List ℕ} (hZ : Z.Nodup) (hZn : ∀ q ∈ Z, q 
       by_cases h : q ∈ X <;> simp [h, add_comm]
   rw [hcount, (ZMod.natCast_eq_one_iff_odd).2 (Nat.odd_iff.2 hXZ)]
 
-/-- **The distance of a table color code.** Certificates for two colors
-excluding every weight up to `d - 2`, a zero-syndrome list of `d` triangles and
-a zero-syndrome list meeting it oddly give the distance `d`. -/
-theorem hasCodeDistance (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D) {K₁ K₂ : ColorTables}
-    (h₁ : K₁.Valid D Y.per) (h₂ : K₂.Valid D Y.per) (hc : K₁.c ≠ K₂.c) {d : ℕ}
-    (hd₁ : K₁.lim + 2 = d) (hd₂ : K₂.lim + 2 = d) (hde : Even d) {X Z : List ℕ}
+/-- The lower bound of one color certificate, for an even distance. -/
+theorem le_chainWeight_of_colorTables (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D)
+    {K : ColorTables} (hK : K.Valid D Y.per) {d : ℕ} (hd : K.lim + 2 = d) (hde : Even d)
+    (x : Fin D.n → ZMod 2) (hx : x ∈ (toTriangulation hD).homologicalCode.cycles)
+    (hnb : x ∉ (toTriangulation hD).resBoundaries ⟨K.c, hK.hc⟩) :
+    d ≤ (toTriangulation hD).homologicalCode.chainWeight x := by
+  have h1 : K.lim < (toTriangulation hD).homologicalCode.chainWeight x :=
+    ColorTables.lt_chainWeight hD hY hK x hx hnb
+  obtain ⟨k, hk⟩ := (toTriangulation hD).even_chainWeight_of_mem_cycles hx
+  obtain ⟨j, hj⟩ := hde
+  omega
+
+/-- **The distance of a table color code from lower bounds for two colors**, a
+zero-syndrome list of `d` triangles and a zero-syndrome list meeting it
+oddly. -/
+theorem hasCodeDistance_of_lower (hD : D.Valid) {a b : Fin 3} (hab : a ≠ b) {d : ℕ}
+    (ha : ∀ x ∈ (toTriangulation hD).homologicalCode.cycles,
+      x ∉ (toTriangulation hD).resBoundaries a →
+      d ≤ (toTriangulation hD).homologicalCode.chainWeight x)
+    (hb : ∀ x ∈ (toTriangulation hD).homologicalCode.cycles,
+      x ∉ (toTriangulation hD).resBoundaries b →
+      d ≤ (toTriangulation hD).homologicalCode.chainWeight x) {X Z : List ℕ}
     (hX : X.Nodup) (hXn : ∀ q ∈ X, q < D.n) (hXs : D.synMask X = 0) (hXl : X.length = d)
     (hZ : Z.Nodup) (hZn : ∀ q ∈ Z, q < D.n) (hZs : D.synMask Z = 0)
     (hXZ : (Z.filter (· ∈ X)).length % 2 = 1) :
@@ -142,15 +159,6 @@ theorem hasCodeDistance (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D) {K₁ K�
   set T := toTriangulation hD
   have hXc := listChain_mem_cycles hD hX hXn hXs
   have hZc := listChain_mem_cycles hD hZ hZn hZs
-  have hlow : ∀ (K : ColorTables) (hK : K.Valid D Y.per), K.lim + 2 = d →
-      ∀ x : Fin D.n → ZMod 2, x ∈ T.homologicalCode.cycles →
-        x ∉ T.resBoundaries ⟨K.c, hK.hc⟩ → d ≤ T.homologicalCode.chainWeight x := by
-    intro K hK hd x hx hnb
-    have h1 : K.lim < T.homologicalCode.chainWeight x :=
-      ColorTables.lt_chainWeight hD hY hK x hx hnb
-    obtain ⟨k, hk⟩ := T.even_chainWeight_of_mem_cycles hx
-    obtain ⟨j, hj⟩ := hde
-    omega
   refine T.hasCodeDistance_of_isLeast
     ⟨⟨D.listChain X, hXc, ?_, (chainWeight_listChain hD hX hXn).trans hXl⟩, ?_⟩
   · refine HomologicalCode.not_mem_boundaries_of_dual_witness (X := T.homologicalCode)
@@ -160,8 +168,38 @@ theorem hasCodeDistance (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D) {K₁ K�
       exact hZc
     exact LinearMap.mem_ker.1 this
   · rintro w ⟨x, hx, hnb, rfl⟩
-    exact T.le_chainWeight_of_two_colors (a := ⟨K₁.c, h₁.hc⟩) (b := ⟨K₂.c, h₂.hc⟩)
-      (fun h => hc (congrArg Fin.val h)) (hlow K₁ h₁ hd₁) (hlow K₂ h₂ hd₂) x hx hnb
+    exact T.le_chainWeight_of_two_colors hab ha hb x hx hnb
+
+/-- **The distance of a table color code.** Certificates for two colors
+excluding every weight up to `d - 2`, a zero-syndrome list of `d` triangles and
+a zero-syndrome list meeting it oddly give the distance `d`. -/
+theorem hasCodeDistance (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D) {K₁ K₂ : ColorTables}
+    (h₁ : K₁.Valid D Y.per) (h₂ : K₂.Valid D Y.per) (hc : K₁.c ≠ K₂.c) {d : ℕ}
+    (hd₁ : K₁.lim + 2 = d) (hd₂ : K₂.lim + 2 = d) (hde : Even d) {X Z : List ℕ}
+    (hX : X.Nodup) (hXn : ∀ q ∈ X, q < D.n) (hXs : D.synMask X = 0) (hXl : X.length = d)
+    (hZ : Z.Nodup) (hZn : ∀ q ∈ Z, q < D.n) (hZs : D.synMask Z = 0)
+    (hXZ : (Z.filter (· ∈ X)).length % 2 = 1) :
+    HasCodeDistance (toTriangulation hD).stabilizerCode d :=
+  hasCodeDistance_of_lower hD (a := ⟨K₁.c, h₁.hc⟩) (b := ⟨K₂.c, h₂.hc⟩)
+    (fun h => hc (congrArg Fin.val h))
+    (le_chainWeight_of_colorTables hD hY h₁ hd₁ hde)
+    (le_chainWeight_of_colorTables hD hY h₂ hd₂ hde) hX hXn hXs hXl hZ hZn hZs hXZ
+
+/-- **The distance of a table color code with a symmetry of the colors.** One
+color certificate excluding every weight up to `d - 2` and a symmetry of the
+triangulation that moves its color give the bound for two colors. -/
+theorem hasCodeDistance_of_colorSym (hD : D.Valid) {Y : SymTables} (hY : Y.Valid D)
+    {K : ColorTables} (hK : K.Valid D Y.per) {S : ColorSymTables} (hS : S.Valid D)
+    (hc : S.perm K.c ≠ K.c) {d : ℕ} (hd : K.lim + 2 = d) (hde : Even d) {X Z : List ℕ}
+    (hX : X.Nodup) (hXn : ∀ q ∈ X, q < D.n) (hXs : D.synMask X = 0) (hXl : X.length = d)
+    (hZ : Z.Nodup) (hZn : ∀ q ∈ Z, q < D.n) (hZs : D.synMask Z = 0)
+    (hXZ : (Z.filter (· ∈ X)).length % 2 = 1) :
+    HasCodeDistance (toTriangulation hD).stabilizerCode d :=
+  hasCodeDistance_of_lower hD (a := ⟨K.c, hK.hc⟩)
+    (b := ⟨S.perm K.c, (hS.perm K.c hK.hc).1⟩) (fun h => hc (congrArg Fin.val h).symm)
+    (le_chainWeight_of_colorTables hD hY hK hd hde)
+    (S.le_chainWeight hD hS hK.hc (le_chainWeight_of_colorTables hD hY hK hd hde))
+    hX hXn hXs hXl hZ hZn hZs hXZ
 
 end Tables
 
