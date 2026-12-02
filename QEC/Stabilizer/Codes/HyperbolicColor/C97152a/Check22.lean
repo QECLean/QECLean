@@ -16,168 +16,84 @@ namespace Quantum.Stabilizer.HyperbolicColor.C97152a
 
 open ColorSurface
 
-theorem color0_dart_seg_47 :
-    color0.dartIn tables 70500 72000 = true := by
+theorem color0_edge_seg_88 :
+    color0.edgeIn tables 33000 33375 = true := by
   decide +kernel
 
-theorem color0_dart_seg_48 :
-    color0.dartIn tables 72000 73500 = true := by
+theorem color0_edge_seg_89 :
+    color0.edgeIn tables 33375 33750 = true := by
   decide +kernel
 
-theorem color0_dart_seg_49 :
-    color0.dartIn tables 73500 75000 = true := by
+theorem color0_edge_seg_90 :
+    color0.edgeIn tables 33750 34125 = true := by
   decide +kernel
 
-theorem color0_dart_seg_50 :
-    color0.dartIn tables 75000 76500 = true := by
+theorem color0_edge_seg_91 :
+    color0.edgeIn tables 34125 34500 = true := by
   decide +kernel
 
-theorem color0_dart_seg_51 :
-    color0.dartIn tables 76500 78000 = true := by
+theorem color0_edge_seg_92 :
+    color0.edgeIn tables 34500 34875 = true := by
   decide +kernel
 
-theorem color0_dart_seg_52 :
-    color0.dartIn tables 78000 79500 = true := by
+theorem color0_edge_seg_93 :
+    color0.edgeIn tables 34875 35250 = true := by
   decide +kernel
 
-theorem color0_dart_seg_53 :
-    color0.dartIn tables 79500 81000 = true := by
+theorem color0_edge_seg_94 :
+    color0.edgeIn tables 35250 35625 = true := by
   decide +kernel
 
-theorem color0_dart_seg_54 :
-    color0.dartIn tables 81000 82500 = true := by
+theorem color0_edge_seg_95 :
+    color0.edgeIn tables 35625 36000 = true := by
   decide +kernel
 
-theorem color0_dart_seg_55 :
-    color0.dartIn tables 82500 84000 = true := by
+theorem color0_edge_seg_96 :
+    color0.edgeIn tables 36000 36375 = true := by
   decide +kernel
 
-theorem color0_dart_seg_56 :
-    color0.dartIn tables 84000 85500 = true := by
+theorem color0_edge_seg_97 :
+    color0.edgeIn tables 36375 36750 = true := by
   decide +kernel
 
-theorem color0_dart_seg_57 :
-    color0.dartIn tables 85500 87000 = true := by
+theorem color0_edge_seg_98 :
+    color0.edgeIn tables 36750 37125 = true := by
   decide +kernel
 
-theorem color0_dart_seg_58 :
-    color0.dartIn tables 87000 88500 = true := by
+theorem color0_edge_seg_99 :
+    color0.edgeIn tables 37125 37500 = true := by
   decide +kernel
 
-theorem color0_dart_seg_59 :
-    color0.dartIn tables 88500 90000 = true := by
+theorem color0_edge_seg_100 :
+    color0.edgeIn tables 37500 37875 = true := by
   decide +kernel
 
-theorem color0_dart_seg_60 :
-    color0.dartIn tables 90000 91500 = true := by
+theorem color0_edge_seg_101 :
+    color0.edgeIn tables 37875 38250 = true := by
   decide +kernel
 
-theorem color0_dart_seg_61 :
-    color0.dartIn tables 91500 93000 = true := by
+theorem color0_edge_seg_102 :
+    color0.edgeIn tables 38250 38625 = true := by
   decide +kernel
 
-theorem color0_dart_seg_62 :
-    color0.dartIn tables 93000 94500 = true := by
+theorem color0_edge_seg_103 :
+    color0.edgeIn tables 38625 39000 = true := by
   decide +kernel
 
-theorem color0_dart_seg_63 :
-    color0.dartIn tables 94500 96000 = true := by
+theorem color0_edge_seg_104 :
+    color0.edgeIn tables 39000 39375 = true := by
   decide +kernel
 
-theorem color0_dart_seg_64 :
-    color0.dartIn tables 96000 97152 = true := by
+theorem color0_edge_seg_105 :
+    color0.edgeIn tables 39375 39750 = true := by
   decide +kernel
 
-theorem color0_vertex_seg_0 :
-    color0.vertexIn tables 0 1500 = true := by
+theorem color0_edge_seg_106 :
+    color0.edgeIn tables 39750 40125 = true := by
   decide +kernel
 
-theorem color0_vertex_seg_1 :
-    color0.vertexIn tables 1500 3000 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_2 :
-    color0.vertexIn tables 3000 4500 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_3 :
-    color0.vertexIn tables 4500 6000 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_4 :
-    color0.vertexIn tables 6000 7500 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_5 :
-    color0.vertexIn tables 7500 9000 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_6 :
-    color0.vertexIn tables 9000 10500 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_7 :
-    color0.vertexIn tables 10500 12000 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_8 :
-    color0.vertexIn tables 12000 13500 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_9 :
-    color0.vertexIn tables 13500 15000 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_10 :
-    color0.vertexIn tables 15000 16500 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_11 :
-    color0.vertexIn tables 16500 18000 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_12 :
-    color0.vertexIn tables 18000 19500 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_13 :
-    color0.vertexIn tables 19500 21000 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_14 :
-    color0.vertexIn tables 21000 22500 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_15 :
-    color0.vertexIn tables 22500 24000 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_16 :
-    color0.vertexIn tables 24000 25500 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_17 :
-    color0.vertexIn tables 25500 27000 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_18 :
-    color0.vertexIn tables 27000 28500 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_19 :
-    color0.vertexIn tables 28500 30000 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_20 :
-    color0.vertexIn tables 30000 31500 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_21 :
-    color0.vertexIn tables 31500 33000 = true := by
-  decide +kernel
-
-theorem color0_vertex_seg_22 :
-    color0.vertexIn tables 33000 34500 = true := by
+theorem color0_edge_seg_107 :
+    color0.edgeIn tables 40125 40500 = true := by
   decide +kernel
 
 end Quantum.Stabilizer.HyperbolicColor.C97152a

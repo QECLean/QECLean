@@ -16,148 +16,84 @@ namespace Quantum.Stabilizer.HyperbolicColor.C97152a
 
 open ColorSurface
 
-theorem color0_vertex_seg_23 :
-    color0.vertexIn tables 34500 36000 = true := by
+theorem color0_edge_seg_108 :
+    color0.edgeIn tables 40500 40875 = true := by
   decide +kernel
 
-theorem color0_vertex_seg_24 :
-    color0.vertexIn tables 36000 37500 = true := by
+theorem color0_edge_seg_109 :
+    color0.edgeIn tables 40875 41250 = true := by
   decide +kernel
 
-theorem color0_vertex_seg_25 :
-    color0.vertexIn tables 37500 39000 = true := by
+theorem color0_edge_seg_110 :
+    color0.edgeIn tables 41250 41625 = true := by
   decide +kernel
 
-theorem color0_vertex_seg_26 :
-    color0.vertexIn tables 39000 40500 = true := by
+theorem color0_edge_seg_111 :
+    color0.edgeIn tables 41625 42000 = true := by
   decide +kernel
 
-theorem color0_vertex_seg_27 :
-    color0.vertexIn tables 40500 42000 = true := by
+theorem color0_edge_seg_112 :
+    color0.edgeIn tables 42000 42375 = true := by
   decide +kernel
 
-theorem color0_vertex_seg_28 :
-    color0.vertexIn tables 42000 43500 = true := by
+theorem color0_edge_seg_113 :
+    color0.edgeIn tables 42375 42750 = true := by
   decide +kernel
 
-theorem color0_vertex_seg_29 :
-    color0.vertexIn tables 43500 45000 = true := by
+theorem color0_edge_seg_114 :
+    color0.edgeIn tables 42750 43125 = true := by
   decide +kernel
 
-theorem color0_vertex_seg_30 :
-    color0.vertexIn tables 45000 46500 = true := by
+theorem color0_edge_seg_115 :
+    color0.edgeIn tables 43125 43500 = true := by
   decide +kernel
 
-theorem color0_vertex_seg_31 :
-    color0.vertexIn tables 46500 47817 = true := by
+theorem color0_edge_seg_116 :
+    color0.edgeIn tables 43500 43875 = true := by
   decide +kernel
 
-theorem color0_star_seg_0 :
-    color0.starIn tables 0 750 = true := by
+theorem color0_edge_seg_117 :
+    color0.edgeIn tables 43875 44250 = true := by
   decide +kernel
 
-theorem color0_star_seg_1 :
-    color0.starIn tables 750 1500 = true := by
+theorem color0_edge_seg_118 :
+    color0.edgeIn tables 44250 44625 = true := by
   decide +kernel
 
-theorem color0_star_seg_2 :
-    color0.starIn tables 1500 2250 = true := by
+theorem color0_edge_seg_119 :
+    color0.edgeIn tables 44625 45000 = true := by
   decide +kernel
 
-theorem color0_star_seg_3 :
-    color0.starIn tables 2250 3000 = true := by
+theorem color0_edge_seg_120 :
+    color0.edgeIn tables 45000 45375 = true := by
   decide +kernel
 
-theorem color0_star_seg_4 :
-    color0.starIn tables 3000 3750 = true := by
+theorem color0_edge_seg_121 :
+    color0.edgeIn tables 45375 45750 = true := by
   decide +kernel
 
-theorem color0_star_seg_5 :
-    color0.starIn tables 3750 4500 = true := by
+theorem color0_edge_seg_122 :
+    color0.edgeIn tables 45750 46125 = true := by
   decide +kernel
 
-theorem color0_star_seg_6 :
-    color0.starIn tables 4500 5250 = true := by
+theorem color0_edge_seg_123 :
+    color0.edgeIn tables 46125 46500 = true := by
   decide +kernel
 
-theorem color0_star_seg_7 :
-    color0.starIn tables 5250 6000 = true := by
+theorem color0_edge_seg_124 :
+    color0.edgeIn tables 46500 46875 = true := by
   decide +kernel
 
-theorem color0_star_seg_8 :
-    color0.starIn tables 6000 6750 = true := by
+theorem color0_edge_seg_125 :
+    color0.edgeIn tables 46875 47250 = true := by
   decide +kernel
 
-theorem color0_star_seg_9 :
-    color0.starIn tables 6750 7500 = true := by
+theorem color0_edge_seg_126 :
+    color0.edgeIn tables 47250 47625 = true := by
   decide +kernel
 
-theorem color0_star_seg_10 :
-    color0.starIn tables 7500 8250 = true := by
-  decide +kernel
-
-theorem color0_star_seg_11 :
-    color0.starIn tables 8250 9000 = true := by
-  decide +kernel
-
-theorem color0_star_seg_12 :
-    color0.starIn tables 9000 9750 = true := by
-  decide +kernel
-
-theorem color0_star_seg_13 :
-    color0.starIn tables 9750 10500 = true := by
-  decide +kernel
-
-theorem color0_star_seg_14 :
-    color0.starIn tables 10500 11250 = true := by
-  decide +kernel
-
-theorem color0_star_seg_15 :
-    color0.starIn tables 11250 12000 = true := by
-  decide +kernel
-
-theorem color0_star_seg_16 :
-    color0.starIn tables 12000 12750 = true := by
-  decide +kernel
-
-theorem color0_star_seg_17 :
-    color0.starIn tables 12750 13500 = true := by
-  decide +kernel
-
-theorem color0_star_seg_18 :
-    color0.starIn tables 13500 14250 = true := by
-  decide +kernel
-
-theorem color0_star_seg_19 :
-    color0.starIn tables 14250 15000 = true := by
-  decide +kernel
-
-theorem color0_star_seg_20 :
-    color0.starIn tables 15000 15750 = true := by
-  decide +kernel
-
-theorem color0_star_seg_21 :
-    color0.starIn tables 15750 16500 = true := by
-  decide +kernel
-
-theorem color0_star_seg_22 :
-    color0.starIn tables 16500 17250 = true := by
-  decide +kernel
-
-theorem color0_star_seg_23 :
-    color0.starIn tables 17250 18000 = true := by
-  decide +kernel
-
-theorem color0_star_seg_24 :
-    color0.starIn tables 18000 18750 = true := by
-  decide +kernel
-
-theorem color0_star_seg_25 :
-    color0.starIn tables 18750 19500 = true := by
-  decide +kernel
-
-theorem color0_star_seg_26 :
-    color0.starIn tables 19500 20250 = true := by
+theorem color0_edge_seg_127 :
+    color0.edgeIn tables 47625 48000 = true := by
   decide +kernel
 
 end Quantum.Stabilizer.HyperbolicColor.C97152a
