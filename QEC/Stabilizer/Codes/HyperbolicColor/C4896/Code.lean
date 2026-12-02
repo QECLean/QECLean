@@ -1,6 +1,7 @@
 module
 
 public import QEC.Stabilizer.Codes.HyperbolicColor.C4896.Check01
+public import QEC.Stabilizer.Codes.HyperbolicColor.C4896.Check02
 
 /-!
 # The semi-hyperbolic color code `PGL:17/4,6,6#1`, side length 1: `[[4896, 2044, 10]]`
@@ -15,7 +16,9 @@ Everything is checked by the kernel from the tables of `Data` and
 
 * `tables_valid`, `sym_valid`: the tables describe a colored triangulation
   with three automorphisms that move every triangle into the base triangle;
-* `color0_valid`, `color2_valid`: for the colors `0` and `2`, the
+* `colorsym_valid`: a symmetry of the triangulation that moves the color `0`
+  to the color `2`, so that one color certificate is enough;
+* `color0_valid`: for the color `0`, the
   tree-cotree certificate and the search over the simple nontrivial cycles of
   the restricted lattice of length at most `8` through a base edge, each
   settled by its odd components or by nested odd cuts;
@@ -61,11 +64,26 @@ theorem rank_valid : rank.Valid tables :=
   forall_lt_of_seg
     (rank.ok_of_checkIn tables rank_seg_0)
 
+theorem colorsym_valid : colorsym.Valid tables :=
+  ⟨by decide +kernel,
+    forall_lt_of_seg
+      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_0)
+      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_1)
+      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_2)
+      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_3)
+      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_4)
+      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_5)
+      (colorsym.ok_of_checkIn tables colorsym_seg_6)))))))⟩
+
 theorem color0_edge : ∀ e < color0.ne, color0.EdgeOK tables e :=
   forall_lt_of_seg
     (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_0)
     (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_1)
-    (color0.ok_of_edgeIn tables color0_edge_seg_2)))
+    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_2)
+    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_3)
+    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_4)
+    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_5)
+    (color0.ok_of_edgeIn tables color0_edge_seg_6)))))))
 
 theorem color0_dart : ∀ q < tables.n, color0.DartOK tables q :=
   forall_lt_of_seg
@@ -83,63 +101,27 @@ theorem color0_star : ∀ f < tables.nv, color0.StarOK tables f :=
     (seg_join (color0.ok_of_starIn tables color0_star_seg_0)
     (color0.ok_of_starIn tables color0_star_seg_1))
 
-theorem color0_step_0 : ∀ e < color0.ne,
-    color0.StepOK 0 (color0.left tables e) (color0.right tables e) (color0.sig e) ∧
+theorem color0_step_0 : ∀ e < color0.ne, color0.etab e < 0 ∨
+    (color0.StepOK 0 (color0.left tables e) (color0.right tables e)
+        (color0.sig e) ∧
       color0.StepOK 0 (color0.right tables e) (color0.left tables e)
-        (color0.sig e) :=
+        (color0.sig e)) :=
   forall_lt_of_seg
     (color0.ok_of_stepIn tables color0_step_0_seg_0)
 
-theorem color0_start : ∀ q0 < sym.per, color0.StartOK tables q0 := by
+theorem color0_start : ∀ q0 < sym.per,
+    q0 % color0.per ≤ tables.nb color0.c q0 % color0.per →
+      color0.StartOK tables q0 := by
   intro q0 hq0
   change q0 < 1 at hq0
   interval_cases q0
-  · exact color0.startOK_of_searchCheck tables (by decide) color0_search_0 color0_step_0
+  · exact fun _ => color0.startOK_of_searchCheck tables (by decide +kernel)
+      (by decide +kernel) color0_search_0 color0_step_0
 
 theorem color0_valid : color0.Valid tables sym.per :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
     Or.inl (by decide), color0_edge, color0_dart, color0_vertex, color0_star,
     color0_start⟩
-
-theorem color2_edge : ∀ e < color2.ne, color2.EdgeOK tables e :=
-  forall_lt_of_seg
-    (seg_join (color2.ok_of_edgeIn tables color2_edge_seg_0)
-    (seg_join (color2.ok_of_edgeIn tables color2_edge_seg_1)
-    (color2.ok_of_edgeIn tables color2_edge_seg_2)))
-
-theorem color2_dart : ∀ q < tables.n, color2.DartOK tables q :=
-  forall_lt_of_seg
-    (seg_join (color2.ok_of_dartIn tables color2_dart_seg_0)
-    (seg_join (color2.ok_of_dartIn tables color2_dart_seg_1)
-    (seg_join (color2.ok_of_dartIn tables color2_dart_seg_2)
-    (color2.ok_of_dartIn tables color2_dart_seg_3))))
-
-theorem color2_vertex : ∀ f < tables.nv, color2.VertexOK tables f :=
-  forall_lt_of_seg
-    (color2.ok_of_vertexIn tables color2_vertex_seg_0)
-
-theorem color2_star : ∀ f < tables.nv, color2.StarOK tables f :=
-  forall_lt_of_seg
-    (seg_join (color2.ok_of_starIn tables color2_star_seg_0)
-    (color2.ok_of_starIn tables color2_star_seg_1))
-
-theorem color2_step_0 : ∀ e < color2.ne,
-    color2.StepOK 0 (color2.left tables e) (color2.right tables e) (color2.sig e) ∧
-      color2.StepOK 0 (color2.right tables e) (color2.left tables e)
-        (color2.sig e) :=
-  forall_lt_of_seg
-    (color2.ok_of_stepIn tables color2_step_0_seg_0)
-
-theorem color2_start : ∀ q0 < sym.per, color2.StartOK tables q0 := by
-  intro q0 hq0
-  change q0 < 1 at hq0
-  interval_cases q0
-  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_0 color2_step_0
-
-theorem color2_valid : color2.Valid tables sym.per :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
-    Or.inl (by decide), color2_edge, color2_dart, color2_vertex, color2_star,
-    color2_start⟩
 
 /-- The colored triangulation: 4896 triangles, 1428 vertices. -/
 noncomputable def triangulation : ColorTriangulation := Tables.toTriangulation tables_valid
@@ -160,8 +142,8 @@ theorem stabilizerCode_toStabilizerGroup :
 
 /-- The lower and the upper bound for the chain-complex form of the code. -/
 theorem triangulation_hasCodeDistance : HasCodeDistance triangulation.stabilizerCode 10 :=
-  Tables.hasCodeDistance (X := witnessX) (Z := witnessZ) tables_valid sym_valid
-    color0_valid color2_valid (by decide) (by decide) (by decide) (by decide)
+  Tables.hasCodeDistance_of_colorSym (X := witnessX) (Z := witnessZ) tables_valid
+    sym_valid color0_valid colorsym_valid (by decide +kernel) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 

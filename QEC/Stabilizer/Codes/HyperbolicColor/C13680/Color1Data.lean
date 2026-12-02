@@ -6673,6 +6673,12 @@ noncomputable def c1sclassTab_L0 : ℕ := 0
 /-- The blocks of the table `c1sclassTab`. -/
 noncomputable def c1sclassTab (_ : ℕ) : ℕ := c1sclassTab_L0
 
+/-- Block 0 of the table `c1etabTab` (1-bit entries). -/
+noncomputable def c1etabTab_L0 : ℕ := 0
+
+/-- The blocks of the table `c1etabTab`. -/
+noncomputable def c1etabTab (_ : ℕ) : ℕ := c1etabTab_L0
+
 /-- Block 0 of the table `c1ballTab` (12-bit entries). -/
 noncomputable def c1ballTab_L0 : ℕ := packChunks [
     0xc00801600005100a004000021007003000015000009000006002000001000,
@@ -7031,6 +7037,11 @@ noncomputable def color1 : ColorTables where
       (Nat.sub (Nat.pow 2 135) 1))
   lim := 10
   sys := 8
+  per := 1
+  etab := fun e =>
+    Nat.land (Nat.shiftRight (c1etabTab (Nat.div (e) 65536))
+      (Nat.mul 1 (Nat.mod (e) 65536)))
+      1
   sclass := fun q0 =>
     Nat.land (Nat.shiftRight (c1sclassTab (Nat.div (q0) 65536))
       (Nat.mul 1 (Nat.mod (q0) 65536)))

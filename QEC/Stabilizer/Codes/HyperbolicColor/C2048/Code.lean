@@ -15,7 +15,9 @@ Everything is checked by the kernel from the tables of `Data` and
 
 * `tables_valid`, `sym_valid`: the tables describe a colored triangulation
   with three automorphisms that move every triangle into the base triangle;
-* `color1_valid`, `color2_valid`: for the colors `1` and `2`, the
+* `colorsym_valid`: a symmetry of the triangulation that moves the color `1`
+  to the color `2`, so that one color certificate is enough;
+* `color1_valid`: for the color `1`, the
   tree-cotree certificate and the search over the simple nontrivial cycles of
   the restricted lattice of length at most `22` through a base edge, each
   settled by its odd components or by nested odd cuts;
@@ -50,10 +52,18 @@ theorem rank_valid : rank.Valid tables :=
   forall_lt_of_seg
     (rank.ok_of_checkIn tables rank_seg_0)
 
+theorem colorsym_valid : colorsym.Valid tables :=
+  ⟨by decide +kernel,
+    forall_lt_of_seg
+      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_0)
+      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_1)
+      (colorsym.ok_of_checkIn tables colorsym_seg_2)))⟩
+
 theorem color1_edge : ∀ e < color1.ne, color1.EdgeOK tables e :=
   forall_lt_of_seg
     (seg_join (color1.ok_of_edgeIn tables color1_edge_seg_0)
-    (color1.ok_of_edgeIn tables color1_edge_seg_1))
+    (seg_join (color1.ok_of_edgeIn tables color1_edge_seg_1)
+    (color1.ok_of_edgeIn tables color1_edge_seg_2)))
 
 theorem color1_dart : ∀ q < tables.n, color1.DartOK tables q :=
   forall_lt_of_seg
@@ -69,146 +79,123 @@ theorem color1_star : ∀ f < tables.nv, color1.StarOK tables f :=
     (seg_join (color1.ok_of_starIn tables color1_star_seg_0)
     (color1.ok_of_starIn tables color1_star_seg_1))
 
-theorem color1_step_0 : ∀ e < color1.ne,
-    color1.StepOK 0 (color1.left tables e) (color1.right tables e) (color1.sig e) ∧
+theorem color1_step_0 : ∀ e < color1.ne, color1.etab e < 0 ∨
+    (color1.StepOK 0 (color1.left tables e) (color1.right tables e)
+        (color1.sig e) ∧
       color1.StepOK 0 (color1.right tables e) (color1.left tables e)
-        (color1.sig e) :=
+        (color1.sig e)) :=
   forall_lt_of_seg
     (color1.ok_of_stepIn tables color1_step_0_seg_0)
 
-theorem color1_step_1 : ∀ e < color1.ne,
-    color1.StepOK 1 (color1.left tables e) (color1.right tables e) (color1.sig e) ∧
+theorem color1_step_1 : ∀ e < color1.ne, color1.etab e < 1 ∨
+    (color1.StepOK 1 (color1.left tables e) (color1.right tables e)
+        (color1.sig e) ∧
       color1.StepOK 1 (color1.right tables e) (color1.left tables e)
-        (color1.sig e) :=
+        (color1.sig e)) :=
   forall_lt_of_seg
     (color1.ok_of_stepIn tables color1_step_1_seg_0)
 
-theorem color1_step_2 : ∀ e < color1.ne,
-    color1.StepOK 2 (color1.left tables e) (color1.right tables e) (color1.sig e) ∧
+theorem color1_step_2 : ∀ e < color1.ne, color1.etab e < 2 ∨
+    (color1.StepOK 2 (color1.left tables e) (color1.right tables e)
+        (color1.sig e) ∧
       color1.StepOK 2 (color1.right tables e) (color1.left tables e)
-        (color1.sig e) :=
+        (color1.sig e)) :=
   forall_lt_of_seg
     (color1.ok_of_stepIn tables color1_step_2_seg_0)
 
-theorem color1_step_3 : ∀ e < color1.ne,
-    color1.StepOK 3 (color1.left tables e) (color1.right tables e) (color1.sig e) ∧
+theorem color1_step_3 : ∀ e < color1.ne, color1.etab e < 3 ∨
+    (color1.StepOK 3 (color1.left tables e) (color1.right tables e)
+        (color1.sig e) ∧
       color1.StepOK 3 (color1.right tables e) (color1.left tables e)
-        (color1.sig e) :=
+        (color1.sig e)) :=
   forall_lt_of_seg
     (color1.ok_of_stepIn tables color1_step_3_seg_0)
 
-theorem color1_step_4 : ∀ e < color1.ne,
-    color1.StepOK 4 (color1.left tables e) (color1.right tables e) (color1.sig e) ∧
+theorem color1_step_4 : ∀ e < color1.ne, color1.etab e < 4 ∨
+    (color1.StepOK 4 (color1.left tables e) (color1.right tables e)
+        (color1.sig e) ∧
       color1.StepOK 4 (color1.right tables e) (color1.left tables e)
-        (color1.sig e) :=
+        (color1.sig e)) :=
   forall_lt_of_seg
     (color1.ok_of_stepIn tables color1_step_4_seg_0)
 
-theorem color1_start : ∀ q0 < sym.per, color1.StartOK tables q0 := by
+theorem color1_step_5 : ∀ e < color1.ne, color1.etab e < 5 ∨
+    (color1.StepOK 5 (color1.left tables e) (color1.right tables e)
+        (color1.sig e) ∧
+      color1.StepOK 5 (color1.right tables e) (color1.left tables e)
+        (color1.sig e)) :=
+  forall_lt_of_seg
+    (color1.ok_of_stepIn tables color1_step_5_seg_0)
+
+theorem color1_step_6 : ∀ e < color1.ne, color1.etab e < 6 ∨
+    (color1.StepOK 6 (color1.left tables e) (color1.right tables e)
+        (color1.sig e) ∧
+      color1.StepOK 6 (color1.right tables e) (color1.left tables e)
+        (color1.sig e)) :=
+  forall_lt_of_seg
+    (color1.ok_of_stepIn tables color1_step_6_seg_0)
+
+theorem color1_step_7 : ∀ e < color1.ne, color1.etab e < 7 ∨
+    (color1.StepOK 7 (color1.left tables e) (color1.right tables e)
+        (color1.sig e) ∧
+      color1.StepOK 7 (color1.right tables e) (color1.left tables e)
+        (color1.sig e)) :=
+  forall_lt_of_seg
+    (color1.ok_of_stepIn tables color1_step_7_seg_0)
+
+theorem color1_step_8 : ∀ e < color1.ne, color1.etab e < 8 ∨
+    (color1.StepOK 8 (color1.left tables e) (color1.right tables e)
+        (color1.sig e) ∧
+      color1.StepOK 8 (color1.right tables e) (color1.left tables e)
+        (color1.sig e)) :=
+  forall_lt_of_seg
+    (color1.ok_of_stepIn tables color1_step_8_seg_0)
+
+theorem color1_step_9 : ∀ e < color1.ne, color1.etab e < 9 ∨
+    (color1.StepOK 9 (color1.left tables e) (color1.right tables e)
+        (color1.sig e) ∧
+      color1.StepOK 9 (color1.right tables e) (color1.left tables e)
+        (color1.sig e)) :=
+  forall_lt_of_seg
+    (color1.ok_of_stepIn tables color1_step_9_seg_0)
+
+theorem color1_start : ∀ q0 < sym.per,
+    q0 % color1.per ≤ tables.nb color1.c q0 % color1.per →
+      color1.StartOK tables q0 := by
   intro q0 hq0
   change q0 < 16 at hq0
   interval_cases q0
-  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_0 color1_step_0
-  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_1 color1_step_1
-  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_2 color1_step_2
-  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_3 color1_step_2
-  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_4 color1_step_1
-  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_5 color1_step_1
-  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_6 color1_step_3
-  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_7 color1_step_4
-  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_8 color1_step_3
-  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_9 color1_step_4
-  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_10 color1_step_1
-  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_11 color1_step_1
-  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_12 color1_step_2
-  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_13 color1_step_1
-  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_14 color1_step_3
-  · exact color1.startOK_of_searchCheck tables (by decide) color1_search_15 color1_step_4
+  · exact fun _ => color1.startOK_of_searchCheck tables (by decide +kernel)
+      (by decide +kernel) color1_search_0 color1_step_0
+  · exact fun _ => color1.startOK_of_searchCheck tables (by decide +kernel)
+      (by decide +kernel) color1_search_1 color1_step_1
+  · exact fun _ => color1.startOK_of_searchCheck tables (by decide +kernel)
+      (by decide +kernel) color1_search_2 color1_step_2
+  · exact fun _ => color1.startOK_of_searchCheck tables (by decide +kernel)
+      (by decide +kernel) color1_search_3 color1_step_3
+  · exact fun _ => color1.startOK_of_searchCheck tables (by decide +kernel)
+      (by decide +kernel) color1_search_4 color1_step_4
+  · exact fun _ => color1.startOK_of_searchCheck tables (by decide +kernel)
+      (by decide +kernel) color1_search_5 color1_step_5
+  · exact fun _ => color1.startOK_of_searchCheck tables (by decide +kernel)
+      (by decide +kernel) color1_search_6 color1_step_6
+  · exact fun _ => color1.startOK_of_searchCheck tables (by decide +kernel)
+      (by decide +kernel) color1_search_7 color1_step_7
+  · exact fun _ => color1.startOK_of_searchCheck tables (by decide +kernel)
+      (by decide +kernel) color1_search_8 color1_step_8
+  · exact fun _ => color1.startOK_of_searchCheck tables (by decide +kernel)
+      (by decide +kernel) color1_search_9 color1_step_9
+  · exact fun h => absurd h (by decide +kernel)
+  · exact fun h => absurd h (by decide +kernel)
+  · exact fun h => absurd h (by decide +kernel)
+  · exact fun h => absurd h (by decide +kernel)
+  · exact fun h => absurd h (by decide +kernel)
+  · exact fun h => absurd h (by decide +kernel)
 
 theorem color1_valid : color1.Valid tables sym.per :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
     Or.inl (by decide), color1_edge, color1_dart, color1_vertex, color1_star,
     color1_start⟩
-
-theorem color2_edge : ∀ e < color2.ne, color2.EdgeOK tables e :=
-  forall_lt_of_seg
-    (seg_join (color2.ok_of_edgeIn tables color2_edge_seg_0)
-    (color2.ok_of_edgeIn tables color2_edge_seg_1))
-
-theorem color2_dart : ∀ q < tables.n, color2.DartOK tables q :=
-  forall_lt_of_seg
-    (seg_join (color2.ok_of_dartIn tables color2_dart_seg_0)
-    (color2.ok_of_dartIn tables color2_dart_seg_1))
-
-theorem color2_vertex : ∀ f < tables.nv, color2.VertexOK tables f :=
-  forall_lt_of_seg
-    (color2.ok_of_vertexIn tables color2_vertex_seg_0)
-
-theorem color2_star : ∀ f < tables.nv, color2.StarOK tables f :=
-  forall_lt_of_seg
-    (seg_join (color2.ok_of_starIn tables color2_star_seg_0)
-    (color2.ok_of_starIn tables color2_star_seg_1))
-
-theorem color2_step_0 : ∀ e < color2.ne,
-    color2.StepOK 0 (color2.left tables e) (color2.right tables e) (color2.sig e) ∧
-      color2.StepOK 0 (color2.right tables e) (color2.left tables e)
-        (color2.sig e) :=
-  forall_lt_of_seg
-    (color2.ok_of_stepIn tables color2_step_0_seg_0)
-
-theorem color2_step_1 : ∀ e < color2.ne,
-    color2.StepOK 1 (color2.left tables e) (color2.right tables e) (color2.sig e) ∧
-      color2.StepOK 1 (color2.right tables e) (color2.left tables e)
-        (color2.sig e) :=
-  forall_lt_of_seg
-    (color2.ok_of_stepIn tables color2_step_1_seg_0)
-
-theorem color2_step_2 : ∀ e < color2.ne,
-    color2.StepOK 2 (color2.left tables e) (color2.right tables e) (color2.sig e) ∧
-      color2.StepOK 2 (color2.right tables e) (color2.left tables e)
-        (color2.sig e) :=
-  forall_lt_of_seg
-    (color2.ok_of_stepIn tables color2_step_2_seg_0)
-
-theorem color2_step_3 : ∀ e < color2.ne,
-    color2.StepOK 3 (color2.left tables e) (color2.right tables e) (color2.sig e) ∧
-      color2.StepOK 3 (color2.right tables e) (color2.left tables e)
-        (color2.sig e) :=
-  forall_lt_of_seg
-    (color2.ok_of_stepIn tables color2_step_3_seg_0)
-
-theorem color2_step_4 : ∀ e < color2.ne,
-    color2.StepOK 4 (color2.left tables e) (color2.right tables e) (color2.sig e) ∧
-      color2.StepOK 4 (color2.right tables e) (color2.left tables e)
-        (color2.sig e) :=
-  forall_lt_of_seg
-    (color2.ok_of_stepIn tables color2_step_4_seg_0)
-
-theorem color2_start : ∀ q0 < sym.per, color2.StartOK tables q0 := by
-  intro q0 hq0
-  change q0 < 16 at hq0
-  interval_cases q0
-  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_0 color2_step_0
-  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_1 color2_step_1
-  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_2 color2_step_2
-  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_3 color2_step_2
-  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_4 color2_step_1
-  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_5 color2_step_1
-  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_6 color2_step_3
-  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_7 color2_step_4
-  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_8 color2_step_3
-  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_9 color2_step_4
-  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_10 color2_step_1
-  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_11 color2_step_1
-  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_12 color2_step_2
-  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_13 color2_step_1
-  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_14 color2_step_3
-  · exact color2.startOK_of_searchCheck tables (by decide) color2_search_15 color2_step_4
-
-theorem color2_valid : color2.Valid tables sym.per :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
-    Or.inl (by decide), color2_edge, color2_dart, color2_vertex, color2_star,
-    color2_start⟩
 
 /-- The colored triangulation: 2048 triangles, 1008 vertices. -/
 noncomputable def triangulation : ColorTriangulation := Tables.toTriangulation tables_valid
@@ -229,8 +216,8 @@ theorem stabilizerCode_toStabilizerGroup :
 
 /-- The lower and the upper bound for the chain-complex form of the code. -/
 theorem triangulation_hasCodeDistance : HasCodeDistance triangulation.stabilizerCode 24 :=
-  Tables.hasCodeDistance (X := witnessX) (Z := witnessZ) tables_valid sym_valid
-    color1_valid color2_valid (by decide) (by decide) (by decide) (by decide)
+  Tables.hasCodeDistance_of_colorSym (X := witnessX) (Z := witnessZ) tables_valid
+    sym_valid color1_valid colorsym_valid (by decide +kernel) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
