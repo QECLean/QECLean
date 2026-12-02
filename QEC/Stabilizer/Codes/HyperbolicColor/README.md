@@ -58,6 +58,8 @@ Side 4:
   `[[80640, 2356, 30–32]]`; certified `[[80640, 2356, 32]]`.
 - `C97152a`: `8.8.8 PSL(2,23)`; quoted `[[97152, 1522, 42–44]]`; certified
   `[[97152, 1522, 44]]`.
+- `C34944`: `12.12.12 △(6,6,6)₂₈₁₉`; quoted `[[34944, 1096, 26–30]]`;
+  certified `[[34944, 1096, 30]]`.
 
 The thirteen codes up to 15 600 qubits are imported by
 `QEC.Stabilizer.Codes.HyperbolicColor`; the larger ones are in the separate
@@ -65,14 +67,12 @@ target `QECHyperbolicLarge` (see "Regenerating and building").
 
 ## Generated, kernel check not finished
 
-For these five the certificate is generated and passes the generator's own
+For these four the certificate is generated and passes the generator's own
 mirror of the checks, but the kernel has not checked all of it yet (hours of
 checks each; `scripts/hypcolor/build.sh NAME` resumes where it stopped). They
 are not in the repository until they pass: `scripts/hypcolor/regen.sh NAME`
 writes them.
 
-- `C34944`: `12.12.12 △(6,6,6)₂₈₁₉`; quoted `[[34944, 1096, 26–30]]`;
-  expected `[[34944, 1096, 30]]`.
 - `C78336`: `16.16.16 PSL(2,17)×Z₂`; quoted `[[78336, 3064, 24–28]]`;
   expected `[[78336, 3064, 28]]`.
 - `C97152b`: `12.12.12 PSL(2,23)`; quoted `[[97152, 3040, 26–32]]`; expected

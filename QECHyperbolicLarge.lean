@@ -4,6 +4,7 @@ public import QEC.Stabilizer.Codes.HyperbolicColor.C21120.Code
 public import QEC.Stabilizer.Codes.HyperbolicColor.C21504.Code
 public import QEC.Stabilizer.Codes.HyperbolicColor.C23040.Code
 public import QEC.Stabilizer.Codes.HyperbolicColor.C31200.Code
+public import QEC.Stabilizer.Codes.HyperbolicColor.C34944.Code
 public import QEC.Stabilizer.Codes.HyperbolicColor.C80640.Code
 public import QEC.Stabilizer.Codes.HyperbolicColor.C97152a.Code
 
