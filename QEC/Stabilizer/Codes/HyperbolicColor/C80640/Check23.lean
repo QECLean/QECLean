@@ -16,128 +16,128 @@ namespace Quantum.Stabilizer.HyperbolicColor.C80640
 
 open ColorSurface
 
-theorem color0_step_2_seg_14 :
-    color0.stepIn tables 2 35000 37500 = true := by
-  decide +kernel
-
-theorem color0_step_2_seg_15 :
-    color0.stepIn tables 2 37500 40000 = true := by
-  decide +kernel
-
-theorem color0_step_2_seg_16 :
-    color0.stepIn tables 2 40000 40320 = true := by
-  decide +kernel
-
-theorem color0_step_3_seg_0 :
-    color0.stepIn tables 3 0 2500 = true := by
-  decide +kernel
-
-theorem color0_step_3_seg_1 :
-    color0.stepIn tables 3 2500 5000 = true := by
-  decide +kernel
-
-theorem color0_step_3_seg_2 :
-    color0.stepIn tables 3 5000 7500 = true := by
-  decide +kernel
-
-theorem color0_step_3_seg_3 :
-    color0.stepIn tables 3 7500 10000 = true := by
-  decide +kernel
-
-theorem color0_step_3_seg_4 :
-    color0.stepIn tables 3 10000 12500 = true := by
-  decide +kernel
-
-theorem color0_step_3_seg_5 :
-    color0.stepIn tables 3 12500 15000 = true := by
-  decide +kernel
-
 theorem color0_step_3_seg_6 :
-    color0.stepIn tables 3 15000 17500 = true := by
+    color0.stepIn tables 3 3 15000 17500 = true := by
   decide +kernel
 
 theorem color0_step_3_seg_7 :
-    color0.stepIn tables 3 17500 20000 = true := by
+    color0.stepIn tables 3 3 17500 20000 = true := by
   decide +kernel
 
 theorem color0_step_3_seg_8 :
-    color0.stepIn tables 3 20000 22500 = true := by
+    color0.stepIn tables 3 3 20000 22500 = true := by
   decide +kernel
 
 theorem color0_step_3_seg_9 :
-    color0.stepIn tables 3 22500 25000 = true := by
+    color0.stepIn tables 3 3 22500 25000 = true := by
   decide +kernel
 
 theorem color0_step_3_seg_10 :
-    color0.stepIn tables 3 25000 27500 = true := by
+    color0.stepIn tables 3 3 25000 27500 = true := by
   decide +kernel
 
 theorem color0_step_3_seg_11 :
-    color0.stepIn tables 3 27500 30000 = true := by
+    color0.stepIn tables 3 3 27500 30000 = true := by
   decide +kernel
 
 theorem color0_step_3_seg_12 :
-    color0.stepIn tables 3 30000 32500 = true := by
+    color0.stepIn tables 3 3 30000 32500 = true := by
   decide +kernel
 
 theorem color0_step_3_seg_13 :
-    color0.stepIn tables 3 32500 35000 = true := by
+    color0.stepIn tables 3 3 32500 35000 = true := by
   decide +kernel
 
 theorem color0_step_3_seg_14 :
-    color0.stepIn tables 3 35000 37500 = true := by
+    color0.stepIn tables 3 3 35000 37500 = true := by
   decide +kernel
 
 theorem color0_step_3_seg_15 :
-    color0.stepIn tables 3 37500 40000 = true := by
+    color0.stepIn tables 3 3 37500 40000 = true := by
   decide +kernel
 
 theorem color0_step_3_seg_16 :
-    color0.stepIn tables 3 40000 40320 = true := by
+    color0.stepIn tables 3 3 40000 40320 = true := by
   decide +kernel
 
 theorem color0_step_4_seg_0 :
-    color0.stepIn tables 4 0 2500 = true := by
+    color0.stepIn tables 4 4 0 2500 = true := by
   decide +kernel
 
 theorem color0_step_4_seg_1 :
-    color0.stepIn tables 4 2500 5000 = true := by
+    color0.stepIn tables 4 4 2500 5000 = true := by
   decide +kernel
 
 theorem color0_step_4_seg_2 :
-    color0.stepIn tables 4 5000 7500 = true := by
+    color0.stepIn tables 4 4 5000 7500 = true := by
   decide +kernel
 
 theorem color0_step_4_seg_3 :
-    color0.stepIn tables 4 7500 10000 = true := by
+    color0.stepIn tables 4 4 7500 10000 = true := by
   decide +kernel
 
 theorem color0_step_4_seg_4 :
-    color0.stepIn tables 4 10000 12500 = true := by
+    color0.stepIn tables 4 4 10000 12500 = true := by
   decide +kernel
 
 theorem color0_step_4_seg_5 :
-    color0.stepIn tables 4 12500 15000 = true := by
+    color0.stepIn tables 4 4 12500 15000 = true := by
   decide +kernel
 
 theorem color0_step_4_seg_6 :
-    color0.stepIn tables 4 15000 17500 = true := by
+    color0.stepIn tables 4 4 15000 17500 = true := by
   decide +kernel
 
 theorem color0_step_4_seg_7 :
-    color0.stepIn tables 4 17500 20000 = true := by
+    color0.stepIn tables 4 4 17500 20000 = true := by
   decide +kernel
 
 theorem color0_step_4_seg_8 :
-    color0.stepIn tables 4 20000 22500 = true := by
+    color0.stepIn tables 4 4 20000 22500 = true := by
   decide +kernel
 
 theorem color0_step_4_seg_9 :
-    color0.stepIn tables 4 22500 25000 = true := by
+    color0.stepIn tables 4 4 22500 25000 = true := by
   decide +kernel
 
 theorem color0_step_4_seg_10 :
-    color0.stepIn tables 4 25000 27500 = true := by
+    color0.stepIn tables 4 4 25000 27500 = true := by
+  decide +kernel
+
+theorem color0_step_4_seg_11 :
+    color0.stepIn tables 4 4 27500 30000 = true := by
+  decide +kernel
+
+theorem color0_step_4_seg_12 :
+    color0.stepIn tables 4 4 30000 32500 = true := by
+  decide +kernel
+
+theorem color0_step_4_seg_13 :
+    color0.stepIn tables 4 4 32500 35000 = true := by
+  decide +kernel
+
+theorem color0_step_4_seg_14 :
+    color0.stepIn tables 4 4 35000 37500 = true := by
+  decide +kernel
+
+theorem color0_step_4_seg_15 :
+    color0.stepIn tables 4 4 37500 40000 = true := by
+  decide +kernel
+
+theorem color0_step_4_seg_16 :
+    color0.stepIn tables 4 4 40000 40320 = true := by
+  decide +kernel
+
+theorem color0_step_5_seg_0 :
+    color0.stepIn tables 5 5 0 2500 = true := by
+  decide +kernel
+
+theorem color0_step_5_seg_1 :
+    color0.stepIn tables 5 5 2500 5000 = true := by
+  decide +kernel
+
+theorem color0_step_5_seg_2 :
+    color0.stepIn tables 5 5 5000 7500 = true := by
   decide +kernel
 
 end Quantum.Stabilizer.HyperbolicColor.C80640

@@ -16,168 +16,84 @@ namespace Quantum.Stabilizer.HyperbolicColor.C80640
 
 open ColorSurface
 
-theorem color2_dart_seg_17 :
-    color2.dartIn tables 25500 27000 = true := by
+theorem color2_edge_seg_67 :
+    color2.edgeIn tables 25125 25500 = true := by
   decide +kernel
 
-theorem color2_dart_seg_18 :
-    color2.dartIn tables 27000 28500 = true := by
+theorem color2_edge_seg_68 :
+    color2.edgeIn tables 25500 25875 = true := by
   decide +kernel
 
-theorem color2_dart_seg_19 :
-    color2.dartIn tables 28500 30000 = true := by
+theorem color2_edge_seg_69 :
+    color2.edgeIn tables 25875 26250 = true := by
   decide +kernel
 
-theorem color2_dart_seg_20 :
-    color2.dartIn tables 30000 31500 = true := by
+theorem color2_edge_seg_70 :
+    color2.edgeIn tables 26250 26625 = true := by
   decide +kernel
 
-theorem color2_dart_seg_21 :
-    color2.dartIn tables 31500 33000 = true := by
+theorem color2_edge_seg_71 :
+    color2.edgeIn tables 26625 27000 = true := by
   decide +kernel
 
-theorem color2_dart_seg_22 :
-    color2.dartIn tables 33000 34500 = true := by
+theorem color2_edge_seg_72 :
+    color2.edgeIn tables 27000 27375 = true := by
   decide +kernel
 
-theorem color2_dart_seg_23 :
-    color2.dartIn tables 34500 36000 = true := by
+theorem color2_edge_seg_73 :
+    color2.edgeIn tables 27375 27750 = true := by
   decide +kernel
 
-theorem color2_dart_seg_24 :
-    color2.dartIn tables 36000 37500 = true := by
+theorem color2_edge_seg_74 :
+    color2.edgeIn tables 27750 28125 = true := by
   decide +kernel
 
-theorem color2_dart_seg_25 :
-    color2.dartIn tables 37500 39000 = true := by
+theorem color2_edge_seg_75 :
+    color2.edgeIn tables 28125 28500 = true := by
   decide +kernel
 
-theorem color2_dart_seg_26 :
-    color2.dartIn tables 39000 40500 = true := by
+theorem color2_edge_seg_76 :
+    color2.edgeIn tables 28500 28875 = true := by
   decide +kernel
 
-theorem color2_dart_seg_27 :
-    color2.dartIn tables 40500 42000 = true := by
+theorem color2_edge_seg_77 :
+    color2.edgeIn tables 28875 29250 = true := by
   decide +kernel
 
-theorem color2_dart_seg_28 :
-    color2.dartIn tables 42000 43500 = true := by
+theorem color2_edge_seg_78 :
+    color2.edgeIn tables 29250 29625 = true := by
   decide +kernel
 
-theorem color2_dart_seg_29 :
-    color2.dartIn tables 43500 45000 = true := by
+theorem color2_edge_seg_79 :
+    color2.edgeIn tables 29625 30000 = true := by
   decide +kernel
 
-theorem color2_dart_seg_30 :
-    color2.dartIn tables 45000 46500 = true := by
+theorem color2_edge_seg_80 :
+    color2.edgeIn tables 30000 30375 = true := by
   decide +kernel
 
-theorem color2_dart_seg_31 :
-    color2.dartIn tables 46500 48000 = true := by
+theorem color2_edge_seg_81 :
+    color2.edgeIn tables 30375 30750 = true := by
   decide +kernel
 
-theorem color2_dart_seg_32 :
-    color2.dartIn tables 48000 49500 = true := by
+theorem color2_edge_seg_82 :
+    color2.edgeIn tables 30750 31125 = true := by
   decide +kernel
 
-theorem color2_dart_seg_33 :
-    color2.dartIn tables 49500 51000 = true := by
+theorem color2_edge_seg_83 :
+    color2.edgeIn tables 31125 31500 = true := by
   decide +kernel
 
-theorem color2_dart_seg_34 :
-    color2.dartIn tables 51000 52500 = true := by
+theorem color2_edge_seg_84 :
+    color2.edgeIn tables 31500 31875 = true := by
   decide +kernel
 
-theorem color2_dart_seg_35 :
-    color2.dartIn tables 52500 54000 = true := by
+theorem color2_edge_seg_85 :
+    color2.edgeIn tables 31875 32250 = true := by
   decide +kernel
 
-theorem color2_dart_seg_36 :
-    color2.dartIn tables 54000 55500 = true := by
-  decide +kernel
-
-theorem color2_dart_seg_37 :
-    color2.dartIn tables 55500 57000 = true := by
-  decide +kernel
-
-theorem color2_dart_seg_38 :
-    color2.dartIn tables 57000 58500 = true := by
-  decide +kernel
-
-theorem color2_dart_seg_39 :
-    color2.dartIn tables 58500 60000 = true := by
-  decide +kernel
-
-theorem color2_dart_seg_40 :
-    color2.dartIn tables 60000 61500 = true := by
-  decide +kernel
-
-theorem color2_dart_seg_41 :
-    color2.dartIn tables 61500 63000 = true := by
-  decide +kernel
-
-theorem color2_dart_seg_42 :
-    color2.dartIn tables 63000 64500 = true := by
-  decide +kernel
-
-theorem color2_dart_seg_43 :
-    color2.dartIn tables 64500 66000 = true := by
-  decide +kernel
-
-theorem color2_dart_seg_44 :
-    color2.dartIn tables 66000 67500 = true := by
-  decide +kernel
-
-theorem color2_dart_seg_45 :
-    color2.dartIn tables 67500 69000 = true := by
-  decide +kernel
-
-theorem color2_dart_seg_46 :
-    color2.dartIn tables 69000 70500 = true := by
-  decide +kernel
-
-theorem color2_dart_seg_47 :
-    color2.dartIn tables 70500 72000 = true := by
-  decide +kernel
-
-theorem color2_dart_seg_48 :
-    color2.dartIn tables 72000 73500 = true := by
-  decide +kernel
-
-theorem color2_dart_seg_49 :
-    color2.dartIn tables 73500 75000 = true := by
-  decide +kernel
-
-theorem color2_dart_seg_50 :
-    color2.dartIn tables 75000 76500 = true := by
-  decide +kernel
-
-theorem color2_dart_seg_51 :
-    color2.dartIn tables 76500 78000 = true := by
-  decide +kernel
-
-theorem color2_dart_seg_52 :
-    color2.dartIn tables 78000 79500 = true := by
-  decide +kernel
-
-theorem color2_dart_seg_53 :
-    color2.dartIn tables 79500 80640 = true := by
-  decide +kernel
-
-theorem color2_vertex_seg_0 :
-    color2.vertexIn tables 0 1500 = true := by
-  decide +kernel
-
-theorem color2_vertex_seg_1 :
-    color2.vertexIn tables 1500 3000 = true := by
-  decide +kernel
-
-theorem color2_vertex_seg_2 :
-    color2.vertexIn tables 3000 4500 = true := by
-  decide +kernel
-
-theorem color2_vertex_seg_3 :
-    color2.vertexIn tables 4500 6000 = true := by
+theorem color2_edge_seg_86 :
+    color2.edgeIn tables 32250 32625 = true := by
   decide +kernel
 
 end Quantum.Stabilizer.HyperbolicColor.C80640

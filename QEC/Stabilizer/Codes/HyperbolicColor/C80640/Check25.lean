@@ -1,7 +1,7 @@
 module
 
 public import QEC.Stabilizer.Codes.HyperbolicColor.C80640.Data
-public import QEC.Stabilizer.Codes.HyperbolicColor.C80640.Color2Data
+public import QEC.Stabilizer.Codes.HyperbolicColor.C80640.Color0Data
 
 /-!
 # Kernel checks 25 of the color code `S:7/5,6,6#2`, side length 4
@@ -16,84 +16,128 @@ namespace Quantum.Stabilizer.HyperbolicColor.C80640
 
 open ColorSurface
 
-theorem color2_edge_seg_16 :
-    color2.edgeIn tables 6000 6375 = true := by
+theorem color0_step_7_seg_0 :
+    color0.stepIn tables 7 7 0 2500 = true := by
   decide +kernel
 
-theorem color2_edge_seg_17 :
-    color2.edgeIn tables 6375 6750 = true := by
+theorem color0_step_7_seg_1 :
+    color0.stepIn tables 7 7 2500 5000 = true := by
   decide +kernel
 
-theorem color2_edge_seg_18 :
-    color2.edgeIn tables 6750 7125 = true := by
+theorem color0_step_7_seg_2 :
+    color0.stepIn tables 7 7 5000 7500 = true := by
   decide +kernel
 
-theorem color2_edge_seg_19 :
-    color2.edgeIn tables 7125 7500 = true := by
+theorem color0_step_7_seg_3 :
+    color0.stepIn tables 7 7 7500 10000 = true := by
   decide +kernel
 
-theorem color2_edge_seg_20 :
-    color2.edgeIn tables 7500 7875 = true := by
+theorem color0_step_7_seg_4 :
+    color0.stepIn tables 7 7 10000 12500 = true := by
   decide +kernel
 
-theorem color2_edge_seg_21 :
-    color2.edgeIn tables 7875 8250 = true := by
+theorem color0_step_7_seg_5 :
+    color0.stepIn tables 7 7 12500 15000 = true := by
   decide +kernel
 
-theorem color2_edge_seg_22 :
-    color2.edgeIn tables 8250 8625 = true := by
+theorem color0_step_7_seg_6 :
+    color0.stepIn tables 7 7 15000 17500 = true := by
   decide +kernel
 
-theorem color2_edge_seg_23 :
-    color2.edgeIn tables 8625 9000 = true := by
+theorem color0_step_7_seg_7 :
+    color0.stepIn tables 7 7 17500 20000 = true := by
   decide +kernel
 
-theorem color2_edge_seg_24 :
-    color2.edgeIn tables 9000 9375 = true := by
+theorem color0_step_7_seg_8 :
+    color0.stepIn tables 7 7 20000 22500 = true := by
   decide +kernel
 
-theorem color2_edge_seg_25 :
-    color2.edgeIn tables 9375 9750 = true := by
+theorem color0_step_7_seg_9 :
+    color0.stepIn tables 7 7 22500 25000 = true := by
   decide +kernel
 
-theorem color2_edge_seg_26 :
-    color2.edgeIn tables 9750 10125 = true := by
+theorem color0_step_7_seg_10 :
+    color0.stepIn tables 7 7 25000 27500 = true := by
   decide +kernel
 
-theorem color2_edge_seg_27 :
-    color2.edgeIn tables 10125 10500 = true := by
+theorem color0_step_7_seg_11 :
+    color0.stepIn tables 7 7 27500 30000 = true := by
   decide +kernel
 
-theorem color2_edge_seg_28 :
-    color2.edgeIn tables 10500 10875 = true := by
+theorem color0_step_7_seg_12 :
+    color0.stepIn tables 7 7 30000 32500 = true := by
   decide +kernel
 
-theorem color2_edge_seg_29 :
-    color2.edgeIn tables 10875 11250 = true := by
+theorem color0_step_7_seg_13 :
+    color0.stepIn tables 7 7 32500 35000 = true := by
   decide +kernel
 
-theorem color2_edge_seg_30 :
-    color2.edgeIn tables 11250 11625 = true := by
+theorem color0_step_7_seg_14 :
+    color0.stepIn tables 7 7 35000 37500 = true := by
   decide +kernel
 
-theorem color2_edge_seg_31 :
-    color2.edgeIn tables 11625 12000 = true := by
+theorem color0_step_7_seg_15 :
+    color0.stepIn tables 7 7 37500 40000 = true := by
   decide +kernel
 
-theorem color2_edge_seg_32 :
-    color2.edgeIn tables 12000 12375 = true := by
+theorem color0_step_7_seg_16 :
+    color0.stepIn tables 7 7 40000 40320 = true := by
   decide +kernel
 
-theorem color2_edge_seg_33 :
-    color2.edgeIn tables 12375 12750 = true := by
+theorem color0_step_8_seg_0 :
+    color0.stepIn tables 8 8 0 2500 = true := by
   decide +kernel
 
-theorem color2_edge_seg_34 :
-    color2.edgeIn tables 12750 13125 = true := by
+theorem color0_step_8_seg_1 :
+    color0.stepIn tables 8 8 2500 5000 = true := by
   decide +kernel
 
-theorem color2_edge_seg_35 :
-    color2.edgeIn tables 13125 13500 = true := by
+theorem color0_step_8_seg_2 :
+    color0.stepIn tables 8 8 5000 7500 = true := by
+  decide +kernel
+
+theorem color0_step_8_seg_3 :
+    color0.stepIn tables 8 8 7500 10000 = true := by
+  decide +kernel
+
+theorem color0_step_8_seg_4 :
+    color0.stepIn tables 8 8 10000 12500 = true := by
+  decide +kernel
+
+theorem color0_step_8_seg_5 :
+    color0.stepIn tables 8 8 12500 15000 = true := by
+  decide +kernel
+
+theorem color0_step_8_seg_6 :
+    color0.stepIn tables 8 8 15000 17500 = true := by
+  decide +kernel
+
+theorem color0_step_8_seg_7 :
+    color0.stepIn tables 8 8 17500 20000 = true := by
+  decide +kernel
+
+theorem color0_step_8_seg_8 :
+    color0.stepIn tables 8 8 20000 22500 = true := by
+  decide +kernel
+
+theorem color0_step_8_seg_9 :
+    color0.stepIn tables 8 8 22500 25000 = true := by
+  decide +kernel
+
+theorem color0_step_8_seg_10 :
+    color0.stepIn tables 8 8 25000 27500 = true := by
+  decide +kernel
+
+theorem color0_step_8_seg_11 :
+    color0.stepIn tables 8 8 27500 30000 = true := by
+  decide +kernel
+
+theorem color0_step_8_seg_12 :
+    color0.stepIn tables 8 8 30000 32500 = true := by
+  decide +kernel
+
+theorem color0_step_8_seg_13 :
+    color0.stepIn tables 8 8 32500 35000 = true := by
   decide +kernel
 
 end Quantum.Stabilizer.HyperbolicColor.C80640

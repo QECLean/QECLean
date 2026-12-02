@@ -16,144 +16,168 @@ namespace Quantum.Stabilizer.HyperbolicColor.C80640
 
 open ColorSurface
 
-theorem color2_star_seg_49 :
-    color2.starIn tables 36750 37500 = true := by
+theorem color2_dart_seg_39 :
+    color2.dartIn tables 58500 60000 = true := by
   decide +kernel
 
-theorem color2_star_seg_50 :
-    color2.starIn tables 37500 38250 = true := by
+theorem color2_dart_seg_40 :
+    color2.dartIn tables 60000 61500 = true := by
   decide +kernel
 
-theorem color2_star_seg_51 :
-    color2.starIn tables 38250 39000 = true := by
+theorem color2_dart_seg_41 :
+    color2.dartIn tables 61500 63000 = true := by
   decide +kernel
 
-theorem color2_star_seg_52 :
-    color2.starIn tables 39000 39144 = true := by
+theorem color2_dart_seg_42 :
+    color2.dartIn tables 63000 64500 = true := by
   decide +kernel
 
--- 997 nodes, 128 closed walks, 0 cuts
-theorem color2_search_0 : color2.searchCheck tables 0 = true := by
+theorem color2_dart_seg_43 :
+    color2.dartIn tables 64500 66000 = true := by
   decide +kernel
 
--- 1 nodes, 0 closed walks, 0 cuts
-theorem color2_search_1 : color2.searchCheck tables 1 = true := by
+theorem color2_dart_seg_44 :
+    color2.dartIn tables 66000 67500 = true := by
   decide +kernel
 
--- 1 nodes, 0 closed walks, 0 cuts
-theorem color2_search_2 : color2.searchCheck tables 2 = true := by
+theorem color2_dart_seg_45 :
+    color2.dartIn tables 67500 69000 = true := by
   decide +kernel
 
--- 1 nodes, 0 closed walks, 0 cuts
-theorem color2_search_3 : color2.searchCheck tables 3 = true := by
+theorem color2_dart_seg_46 :
+    color2.dartIn tables 69000 70500 = true := by
   decide +kernel
 
--- 688 nodes, 64 closed walks, 0 cuts
-theorem color2_search_4 : color2.searchCheck tables 4 = true := by
+theorem color2_dart_seg_47 :
+    color2.dartIn tables 70500 72000 = true := by
   decide +kernel
 
--- 625 nodes, 64 closed walks, 0 cuts
-theorem color2_search_5 : color2.searchCheck tables 5 = true := by
+theorem color2_dart_seg_48 :
+    color2.dartIn tables 72000 73500 = true := by
   decide +kernel
 
--- 1 nodes, 0 closed walks, 0 cuts
-theorem color2_search_6 : color2.searchCheck tables 6 = true := by
+theorem color2_dart_seg_49 :
+    color2.dartIn tables 73500 75000 = true := by
   decide +kernel
 
--- 562 nodes, 64 closed walks, 0 cuts
-theorem color2_search_7 : color2.searchCheck tables 7 = true := by
+theorem color2_dart_seg_50 :
+    color2.dartIn tables 75000 76500 = true := by
   decide +kernel
 
--- 1 nodes, 0 closed walks, 0 cuts
-theorem color2_search_8 : color2.searchCheck tables 8 = true := by
+theorem color2_dart_seg_51 :
+    color2.dartIn tables 76500 78000 = true := by
   decide +kernel
 
--- 879 nodes, 128 closed walks, 0 cuts
-theorem color2_search_9 : color2.searchCheck tables 9 = true := by
+theorem color2_dart_seg_52 :
+    color2.dartIn tables 78000 79500 = true := by
   decide +kernel
 
--- 688 nodes, 64 closed walks, 0 cuts
-theorem color2_search_10 : color2.searchCheck tables 10 = true := by
+theorem color2_dart_seg_53 :
+    color2.dartIn tables 79500 80640 = true := by
   decide +kernel
 
--- 1 nodes, 0 closed walks, 0 cuts
-theorem color2_search_11 : color2.searchCheck tables 11 = true := by
+theorem color2_vertex_seg_0 :
+    color2.vertexIn tables 0 1500 = true := by
   decide +kernel
 
--- 1 nodes, 0 closed walks, 0 cuts
-theorem color2_search_12 : color2.searchCheck tables 12 = true := by
+theorem color2_vertex_seg_1 :
+    color2.vertexIn tables 1500 3000 = true := by
   decide +kernel
 
--- 625 nodes, 64 closed walks, 0 cuts
-theorem color2_search_13 : color2.searchCheck tables 13 = true := by
+theorem color2_vertex_seg_2 :
+    color2.vertexIn tables 3000 4500 = true := by
   decide +kernel
 
--- 1 nodes, 0 closed walks, 0 cuts
-theorem color2_search_14 : color2.searchCheck tables 14 = true := by
+theorem color2_vertex_seg_3 :
+    color2.vertexIn tables 4500 6000 = true := by
   decide +kernel
 
--- 562 nodes, 64 closed walks, 0 cuts
-theorem color2_search_15 : color2.searchCheck tables 15 = true := by
+theorem color2_vertex_seg_4 :
+    color2.vertexIn tables 6000 7500 = true := by
   decide +kernel
 
-theorem color2_step_0_seg_0 :
-    color2.stepIn tables 0 0 2500 = true := by
+theorem color2_vertex_seg_5 :
+    color2.vertexIn tables 7500 9000 = true := by
   decide +kernel
 
-theorem color2_step_0_seg_1 :
-    color2.stepIn tables 0 2500 5000 = true := by
+theorem color2_vertex_seg_6 :
+    color2.vertexIn tables 9000 10500 = true := by
   decide +kernel
 
-theorem color2_step_0_seg_2 :
-    color2.stepIn tables 0 5000 7500 = true := by
+theorem color2_vertex_seg_7 :
+    color2.vertexIn tables 10500 12000 = true := by
   decide +kernel
 
-theorem color2_step_0_seg_3 :
-    color2.stepIn tables 0 7500 10000 = true := by
+theorem color2_vertex_seg_8 :
+    color2.vertexIn tables 12000 13500 = true := by
   decide +kernel
 
-theorem color2_step_0_seg_4 :
-    color2.stepIn tables 0 10000 12500 = true := by
+theorem color2_vertex_seg_9 :
+    color2.vertexIn tables 13500 15000 = true := by
   decide +kernel
 
-theorem color2_step_0_seg_5 :
-    color2.stepIn tables 0 12500 15000 = true := by
+theorem color2_vertex_seg_10 :
+    color2.vertexIn tables 15000 16500 = true := by
   decide +kernel
 
-theorem color2_step_0_seg_6 :
-    color2.stepIn tables 0 15000 17500 = true := by
+theorem color2_vertex_seg_11 :
+    color2.vertexIn tables 16500 18000 = true := by
   decide +kernel
 
-theorem color2_step_0_seg_7 :
-    color2.stepIn tables 0 17500 20000 = true := by
+theorem color2_vertex_seg_12 :
+    color2.vertexIn tables 18000 19500 = true := by
   decide +kernel
 
-theorem color2_step_0_seg_8 :
-    color2.stepIn tables 0 20000 22500 = true := by
+theorem color2_vertex_seg_13 :
+    color2.vertexIn tables 19500 21000 = true := by
   decide +kernel
 
-theorem color2_step_0_seg_9 :
-    color2.stepIn tables 0 22500 25000 = true := by
+theorem color2_vertex_seg_14 :
+    color2.vertexIn tables 21000 22500 = true := by
   decide +kernel
 
-theorem color2_step_0_seg_10 :
-    color2.stepIn tables 0 25000 27500 = true := by
+theorem color2_vertex_seg_15 :
+    color2.vertexIn tables 22500 24000 = true := by
   decide +kernel
 
-theorem color2_step_0_seg_11 :
-    color2.stepIn tables 0 27500 30000 = true := by
+theorem color2_vertex_seg_16 :
+    color2.vertexIn tables 24000 25500 = true := by
   decide +kernel
 
-theorem color2_step_0_seg_12 :
-    color2.stepIn tables 0 30000 32500 = true := by
+theorem color2_vertex_seg_17 :
+    color2.vertexIn tables 25500 27000 = true := by
   decide +kernel
 
-theorem color2_step_0_seg_13 :
-    color2.stepIn tables 0 32500 35000 = true := by
+theorem color2_vertex_seg_18 :
+    color2.vertexIn tables 27000 28500 = true := by
   decide +kernel
 
-theorem color2_step_0_seg_14 :
-    color2.stepIn tables 0 35000 37500 = true := by
+theorem color2_vertex_seg_19 :
+    color2.vertexIn tables 28500 30000 = true := by
+  decide +kernel
+
+theorem color2_vertex_seg_20 :
+    color2.vertexIn tables 30000 31500 = true := by
+  decide +kernel
+
+theorem color2_vertex_seg_21 :
+    color2.vertexIn tables 31500 33000 = true := by
+  decide +kernel
+
+theorem color2_vertex_seg_22 :
+    color2.vertexIn tables 33000 34500 = true := by
+  decide +kernel
+
+theorem color2_vertex_seg_23 :
+    color2.vertexIn tables 34500 36000 = true := by
+  decide +kernel
+
+theorem color2_vertex_seg_24 :
+    color2.vertexIn tables 36000 37500 = true := by
+  decide +kernel
+
+theorem color2_vertex_seg_25 :
+    color2.vertexIn tables 37500 39000 = true := by
   decide +kernel
 
 end Quantum.Stabilizer.HyperbolicColor.C80640
