@@ -8,6 +8,7 @@ public import QEC.Stabilizer.Codes.HyperbolicColor.C34944.Code
 public import QEC.Stabilizer.Codes.HyperbolicColor.C78336.Code
 public import QEC.Stabilizer.Codes.HyperbolicColor.C80640.Code
 public import QEC.Stabilizer.Codes.HyperbolicColor.C97152a.Code
+public import QEC.Stabilizer.Codes.HyperbolicColor.C97152b.Code
 
 /-!
 # The large semi-hyperbolic color codes

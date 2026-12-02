@@ -62,6 +62,8 @@ Side 4:
   certified `[[34944, 1096, 30]]`.
 - `C78336`: `16.16.16 PSL(2,17)×Z₂`; quoted `[[78336, 3064, 24–28]]`;
   certified `[[78336, 3064, 28]]`.
+- `C97152b`: `12.12.12 PSL(2,23)`; quoted `[[97152, 3040, 26–32]]`; certified
+  `[[97152, 3040, 32]]`.
 
 The thirteen codes up to 15 600 qubits are imported by
 `QEC.Stabilizer.Codes.HyperbolicColor`; the larger ones are in the separate
@@ -69,14 +71,12 @@ target `QECHyperbolicLarge` (see "Regenerating and building").
 
 ## Generated, kernel check not finished
 
-For these three the certificate is generated and passes the generator's own
+For these two the certificate is generated and passes the generator's own
 mirror of the checks, but the kernel has not checked all of it yet (hours of
 checks each; `scripts/hypcolor/build.sh NAME` resumes where it stopped). They
 are not in the repository until they pass: `scripts/hypcolor/regen.sh NAME`
 writes them.
 
-- `C97152b`: `12.12.12 PSL(2,23)`; quoted `[[97152, 3040, 26–32]]`; expected
-  `[[97152, 3040, 32]]`.
 - `C124800`: `8.8.8 PSL(2,25)`; quoted `[[124800, 1954, 42–46]]`; expected
   `[[124800, 1954, 46]]`.
 - `C194304`: `12.16.16 PGL(2,23)`; quoted `[[194304, 7088, 30–32]]`;
@@ -113,6 +113,12 @@ restricts to a chain `γ` of the restricted lattice `R_c`, with weight
 1. A chain is a stabilizer iff its restrictions to two colors are
    null-homologous (`boundaries_eq_resBoundaries_inf`), so it is enough to
    bound, for two colors, the zero-syndrome chains with nontrivial restriction.
+   When the triangulation has a symmetry that moves one color to another
+   (`IsAutPerm`, checked from the tables of `colorsym`), the bound for one
+   color gives the bound for the other
+   (`Tables.hasCodeDistance_of_colorSym`), and only one color is searched.
+   Every tiling here has one except that of `C80640`, which carries two
+   color certificates.
 2. For one color, `lt_chainWeight_of_search` reduces this to a search over the
    simple closed walks of `R_c` through a few base edges, of length at most
    `d − 2` and nonzero homology signature. Each walk found needs a lower bound
@@ -122,6 +128,15 @@ restricts to a chain `γ` of the restricted lattice `R_c`, with weight
    - a chain of nested odd cuts, each the previous one with all its neighbors,
      costs a pair of qubits per cut (`okCut`,
      `two_mul_le_fullWeight_of_cuts`).
+
+   The search is ordered. The triangles are numbered `g · per + t`, and the
+   automorphisms preserve the *type* `t` of a triangle; the type of an edge
+   is the smaller type of its two darts (`etab`). An automorphism moves a
+   least-type dart of a cycle into the base triangle
+   (`exists_isAut_res_min`), so the search from a base dart of type `t` only
+   crosses edges of type at least `t`. Each cycle is then found from one
+   rotation instead of all of them, which makes the searches about sixteen
+   times smaller.
 3. A minimum-weight restriction is a single simple cycle as long as
    `d − 2 < sys + g`, where `sys` is the restricted systole and `g` bounds the
    girth of `R_c`: `g = 3` (no parallel edges) always, and `g = 5` when the
@@ -132,10 +147,11 @@ restricts to a chain `γ` of the restricted lattice `R_c`, with weight
 
 ## Files of an instance
 
-- `Data.lean`: the triangulation, its automorphisms, the peeling order for
-  the rank, the two witnesses;
-- `Color<c>Data.lean`: for each of the two colors, the edge numbering, the
-  signatures with a tree–cotree certificate, and the search potentials;
+- `Data.lean`: the triangulation, its automorphisms, the color-moving
+  symmetry, the peeling order for the rank, the two witnesses;
+- `Color<c>Data.lean`: for the certified color (two of them for `C80640`),
+  the edge numbering and edge types, the signatures with a tree–cotree
+  certificate, and the search potentials;
 - `Check<k>.lean`: the kernel checks, each a `decide +kernel` on a range of a
   table or on a part of a search;
 - `Code.lean`: the assembly, ending in `stabilizerCodeWithDistance`.
@@ -166,7 +182,9 @@ scripts/hypcolor/build.sh NAME...       # one file at a time, under the guard
 ```
 
 `regen.sh` holds the table of instances (tiling spec, side, the two colors,
-the quoted parameters) and calls `gen.py`. The tilings are constructed by
+the quoted parameters) and calls `gen.py`, which looks for a color-moving
+symmetry and certifies only the first color when it finds one
+(`HYPCOLOR_TWO=1` forces two color certificates). The tilings are constructed by
 `tools/hypdist` (not part of this repository; set `HYPDIST`). The generator
 mirrors the Lean checks in Python and fails early on a bad certificate.
 
