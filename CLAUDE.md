@@ -541,7 +541,9 @@ lake build && lake build QECLight && lake build QECBlueprint \
 ```
 
 - **`QECLight`** (root `QECLight.lean`) re-lists the `Codes` umbrella minus
-  `BivariateBicycle`. Deliberately outside `defaultTargets`, so a module added
+  `BivariateBicycle` and `HyperbolicColor` (whose kernel checks need too much
+  memory for the hosted environments). Deliberately outside `defaultTargets`,
+  so a module added
   to or removed from `Codes/` breaks it invisibly. Checked by the `hosted-env`
   workflow.
 - **`Playground.lean`** `#check`s a few showcase declarations against
