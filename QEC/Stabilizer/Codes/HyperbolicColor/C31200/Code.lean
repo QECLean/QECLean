@@ -44,299 +44,562 @@ open ColorSurface StabilizerGroup
 
 theorem tables_valid : tables.Valid :=
   forall_lt_of_seg
-    (seg_join (tables.ok_of_checkIn tables_seg_0)
-    (seg_join (tables.ok_of_checkIn tables_seg_1)
-    (seg_join (tables.ok_of_checkIn tables_seg_2)
-    (seg_join (tables.ok_of_checkIn tables_seg_3)
-    (seg_join (tables.ok_of_checkIn tables_seg_4)
-    (seg_join (tables.ok_of_checkIn tables_seg_5)
-    (seg_join (tables.ok_of_checkIn tables_seg_6)
-    (seg_join (tables.ok_of_checkIn tables_seg_7)
-    (seg_join (tables.ok_of_checkIn tables_seg_8)
-    (seg_join (tables.ok_of_checkIn tables_seg_9)
-    (seg_join (tables.ok_of_checkIn tables_seg_10)
-    (seg_join (tables.ok_of_checkIn tables_seg_11)
-    (seg_join (tables.ok_of_checkIn tables_seg_12)
-    (seg_join (tables.ok_of_checkIn tables_seg_13)
-    (seg_join (tables.ok_of_checkIn tables_seg_14)
-    (seg_join (tables.ok_of_checkIn tables_seg_15)
-    (seg_join (tables.ok_of_checkIn tables_seg_16)
-    (seg_join (tables.ok_of_checkIn tables_seg_17)
-    (seg_join (tables.ok_of_checkIn tables_seg_18)
-    (seg_join (tables.ok_of_checkIn tables_seg_19)
-    (seg_join (tables.ok_of_checkIn tables_seg_20)
-    (seg_join (tables.ok_of_checkIn tables_seg_21)
-    (seg_join (tables.ok_of_checkIn tables_seg_22)
-    (seg_join (tables.ok_of_checkIn tables_seg_23)
-    (seg_join (tables.ok_of_checkIn tables_seg_24)
-    (seg_join (tables.ok_of_checkIn tables_seg_25)
-    (seg_join (tables.ok_of_checkIn tables_seg_26)
-    (seg_join (tables.ok_of_checkIn tables_seg_27)
-    (seg_join (tables.ok_of_checkIn tables_seg_28)
-    (seg_join (tables.ok_of_checkIn tables_seg_29)
-    (seg_join (tables.ok_of_checkIn tables_seg_30)
-    (seg_join (tables.ok_of_checkIn tables_seg_31)
-    (seg_join (tables.ok_of_checkIn tables_seg_32)
-    (seg_join (tables.ok_of_checkIn tables_seg_33)
-    (seg_join (tables.ok_of_checkIn tables_seg_34)
-    (seg_join (tables.ok_of_checkIn tables_seg_35)
-    (seg_join (tables.ok_of_checkIn tables_seg_36)
-    (seg_join (tables.ok_of_checkIn tables_seg_37)
-    (seg_join (tables.ok_of_checkIn tables_seg_38)
-    (seg_join (tables.ok_of_checkIn tables_seg_39)
-    (seg_join (tables.ok_of_checkIn tables_seg_40)
-    (seg_join (tables.ok_of_checkIn tables_seg_41)
-    (seg_join (tables.ok_of_checkIn tables_seg_42)
-    (seg_join (tables.ok_of_checkIn tables_seg_43)
-    (seg_join (tables.ok_of_checkIn tables_seg_44)
-    (seg_join (tables.ok_of_checkIn tables_seg_45)
-    (seg_join (tables.ok_of_checkIn tables_seg_46)
-    (seg_join (tables.ok_of_checkIn tables_seg_47)
-    (seg_join (tables.ok_of_checkIn tables_seg_48)
-    (seg_join (tables.ok_of_checkIn tables_seg_49)
-    (seg_join (tables.ok_of_checkIn tables_seg_50)
-    (seg_join (tables.ok_of_checkIn tables_seg_51)
-    (seg_join (tables.ok_of_checkIn tables_seg_52)
-    (seg_join (tables.ok_of_checkIn tables_seg_53)
-    (seg_join (tables.ok_of_checkIn tables_seg_54)
-    (seg_join (tables.ok_of_checkIn tables_seg_55)
-    (seg_join (tables.ok_of_checkIn tables_seg_56)
-    (seg_join (tables.ok_of_checkIn tables_seg_57)
-    (seg_join (tables.ok_of_checkIn tables_seg_58)
-    (seg_join (tables.ok_of_checkIn tables_seg_59)
-    (seg_join (tables.ok_of_checkIn tables_seg_60)
-    (seg_join (tables.ok_of_checkIn tables_seg_61)
-    (seg_join (tables.ok_of_checkIn tables_seg_62)
-    (seg_join (tables.ok_of_checkIn tables_seg_63)
-    (seg_join (tables.ok_of_checkIn tables_seg_64)
-    (seg_join (tables.ok_of_checkIn tables_seg_65)
-    (seg_join (tables.ok_of_checkIn tables_seg_66)
-    (seg_join (tables.ok_of_checkIn tables_seg_67)
-    (seg_join (tables.ok_of_checkIn tables_seg_68)
-    (tables.ok_of_checkIn tables_seg_69))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    (seg_join
+      (seg_join
+        (seg_join
+          (seg_join
+            (seg_join
+              (seg_join
+                (seg_join
+                  (tables.ok_of_checkIn tables_seg_0)
+                  (tables.ok_of_checkIn tables_seg_1))
+                (tables.ok_of_checkIn tables_seg_2))
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_3)
+                (tables.ok_of_checkIn tables_seg_4)))
+            (seg_join
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_5)
+                (tables.ok_of_checkIn tables_seg_6))
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_7)
+                (tables.ok_of_checkIn tables_seg_8))))
+          (seg_join
+            (seg_join
+              (seg_join
+                (seg_join
+                  (tables.ok_of_checkIn tables_seg_9)
+                  (tables.ok_of_checkIn tables_seg_10))
+                (tables.ok_of_checkIn tables_seg_11))
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_12)
+                (tables.ok_of_checkIn tables_seg_13)))
+            (seg_join
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_14)
+                (tables.ok_of_checkIn tables_seg_15))
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_16)
+                (tables.ok_of_checkIn tables_seg_17)))))
+        (seg_join
+          (seg_join
+            (seg_join
+              (seg_join
+                (seg_join
+                  (tables.ok_of_checkIn tables_seg_18)
+                  (tables.ok_of_checkIn tables_seg_19))
+                (tables.ok_of_checkIn tables_seg_20))
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_21)
+                (tables.ok_of_checkIn tables_seg_22)))
+            (seg_join
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_23)
+                (tables.ok_of_checkIn tables_seg_24))
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_25)
+                (tables.ok_of_checkIn tables_seg_26))))
+          (seg_join
+            (seg_join
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_27)
+                (tables.ok_of_checkIn tables_seg_28))
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_29)
+                (tables.ok_of_checkIn tables_seg_30)))
+            (seg_join
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_31)
+                (tables.ok_of_checkIn tables_seg_32))
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_33)
+                (tables.ok_of_checkIn tables_seg_34))))))
+      (seg_join
+        (seg_join
+          (seg_join
+            (seg_join
+              (seg_join
+                (seg_join
+                  (tables.ok_of_checkIn tables_seg_35)
+                  (tables.ok_of_checkIn tables_seg_36))
+                (tables.ok_of_checkIn tables_seg_37))
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_38)
+                (tables.ok_of_checkIn tables_seg_39)))
+            (seg_join
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_40)
+                (tables.ok_of_checkIn tables_seg_41))
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_42)
+                (tables.ok_of_checkIn tables_seg_43))))
+          (seg_join
+            (seg_join
+              (seg_join
+                (seg_join
+                  (tables.ok_of_checkIn tables_seg_44)
+                  (tables.ok_of_checkIn tables_seg_45))
+                (tables.ok_of_checkIn tables_seg_46))
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_47)
+                (tables.ok_of_checkIn tables_seg_48)))
+            (seg_join
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_49)
+                (tables.ok_of_checkIn tables_seg_50))
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_51)
+                (tables.ok_of_checkIn tables_seg_52)))))
+        (seg_join
+          (seg_join
+            (seg_join
+              (seg_join
+                (seg_join
+                  (tables.ok_of_checkIn tables_seg_53)
+                  (tables.ok_of_checkIn tables_seg_54))
+                (tables.ok_of_checkIn tables_seg_55))
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_56)
+                (tables.ok_of_checkIn tables_seg_57)))
+            (seg_join
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_58)
+                (tables.ok_of_checkIn tables_seg_59))
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_60)
+                (tables.ok_of_checkIn tables_seg_61))))
+          (seg_join
+            (seg_join
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_62)
+                (tables.ok_of_checkIn tables_seg_63))
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_64)
+                (tables.ok_of_checkIn tables_seg_65)))
+            (seg_join
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_66)
+                (tables.ok_of_checkIn tables_seg_67))
+              (seg_join
+                (tables.ok_of_checkIn tables_seg_68)
+                (tables.ok_of_checkIn tables_seg_69)))))))
 
 theorem sym_valid : sym.Valid tables :=
   forall_lt_of_seg
-    (seg_join (sym.ok_of_checkIn tables sym_seg_0)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_1)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_2)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_3)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_4)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_5)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_6)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_7)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_8)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_9)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_10)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_11)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_12)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_13)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_14)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_15)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_16)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_17)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_18)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_19)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_20)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_21)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_22)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_23)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_24)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_25)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_26)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_27)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_28)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_29)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_30)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_31)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_32)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_33)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_34)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_35)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_36)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_37)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_38)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_39)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_40)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_41)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_42)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_43)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_44)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_45)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_46)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_47)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_48)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_49)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_50)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_51)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_52)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_53)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_54)
-    (sym.ok_of_checkIn tables sym_seg_55))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    (seg_join
+      (seg_join
+        (seg_join
+          (seg_join
+            (seg_join
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_0)
+                (sym.ok_of_checkIn tables sym_seg_1))
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_2)
+                (sym.ok_of_checkIn tables sym_seg_3)))
+            (seg_join
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_4)
+                (sym.ok_of_checkIn tables sym_seg_5))
+              (sym.ok_of_checkIn tables sym_seg_6)))
+          (seg_join
+            (seg_join
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_7)
+                (sym.ok_of_checkIn tables sym_seg_8))
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_9)
+                (sym.ok_of_checkIn tables sym_seg_10)))
+            (seg_join
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_11)
+                (sym.ok_of_checkIn tables sym_seg_12))
+              (sym.ok_of_checkIn tables sym_seg_13))))
+        (seg_join
+          (seg_join
+            (seg_join
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_14)
+                (sym.ok_of_checkIn tables sym_seg_15))
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_16)
+                (sym.ok_of_checkIn tables sym_seg_17)))
+            (seg_join
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_18)
+                (sym.ok_of_checkIn tables sym_seg_19))
+              (sym.ok_of_checkIn tables sym_seg_20)))
+          (seg_join
+            (seg_join
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_21)
+                (sym.ok_of_checkIn tables sym_seg_22))
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_23)
+                (sym.ok_of_checkIn tables sym_seg_24)))
+            (seg_join
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_25)
+                (sym.ok_of_checkIn tables sym_seg_26))
+              (sym.ok_of_checkIn tables sym_seg_27)))))
+      (seg_join
+        (seg_join
+          (seg_join
+            (seg_join
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_28)
+                (sym.ok_of_checkIn tables sym_seg_29))
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_30)
+                (sym.ok_of_checkIn tables sym_seg_31)))
+            (seg_join
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_32)
+                (sym.ok_of_checkIn tables sym_seg_33))
+              (sym.ok_of_checkIn tables sym_seg_34)))
+          (seg_join
+            (seg_join
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_35)
+                (sym.ok_of_checkIn tables sym_seg_36))
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_37)
+                (sym.ok_of_checkIn tables sym_seg_38)))
+            (seg_join
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_39)
+                (sym.ok_of_checkIn tables sym_seg_40))
+              (sym.ok_of_checkIn tables sym_seg_41))))
+        (seg_join
+          (seg_join
+            (seg_join
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_42)
+                (sym.ok_of_checkIn tables sym_seg_43))
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_44)
+                (sym.ok_of_checkIn tables sym_seg_45)))
+            (seg_join
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_46)
+                (sym.ok_of_checkIn tables sym_seg_47))
+              (sym.ok_of_checkIn tables sym_seg_48)))
+          (seg_join
+            (seg_join
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_49)
+                (sym.ok_of_checkIn tables sym_seg_50))
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_51)
+                (sym.ok_of_checkIn tables sym_seg_52)))
+            (seg_join
+              (seg_join
+                (sym.ok_of_checkIn tables sym_seg_53)
+                (sym.ok_of_checkIn tables sym_seg_54))
+              (sym.ok_of_checkIn tables sym_seg_55))))))
 
 theorem rank_valid : rank.Valid tables :=
   forall_lt_of_seg
-    (seg_join (rank.ok_of_checkIn tables rank_seg_0)
-    (seg_join (rank.ok_of_checkIn tables rank_seg_1)
-    (seg_join (rank.ok_of_checkIn tables rank_seg_2)
-    (seg_join (rank.ok_of_checkIn tables rank_seg_3)
-    (seg_join (rank.ok_of_checkIn tables rank_seg_4)
-    (seg_join (rank.ok_of_checkIn tables rank_seg_5)
-    (seg_join (rank.ok_of_checkIn tables rank_seg_6)
-    (seg_join (rank.ok_of_checkIn tables rank_seg_7)
-    (seg_join (rank.ok_of_checkIn tables rank_seg_8)
-    (rank.ok_of_checkIn tables rank_seg_9))))))))))
+    (seg_join
+      (seg_join
+        (seg_join
+          (seg_join
+            (rank.ok_of_checkIn tables rank_seg_0)
+            (rank.ok_of_checkIn tables rank_seg_1))
+          (rank.ok_of_checkIn tables rank_seg_2))
+        (seg_join
+          (rank.ok_of_checkIn tables rank_seg_3)
+          (rank.ok_of_checkIn tables rank_seg_4)))
+      (seg_join
+        (seg_join
+          (seg_join
+            (rank.ok_of_checkIn tables rank_seg_5)
+            (rank.ok_of_checkIn tables rank_seg_6))
+          (rank.ok_of_checkIn tables rank_seg_7))
+        (seg_join
+          (rank.ok_of_checkIn tables rank_seg_8)
+          (rank.ok_of_checkIn tables rank_seg_9))))
 
 theorem colorsym_valid : colorsym.Valid tables :=
   ⟨by decide +kernel,
     forall_lt_of_seg
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_0)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_1)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_2)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_3)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_4)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_5)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_6)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_7)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_8)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_9)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_10)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_11)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_12)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_13)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_14)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_15)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_16)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_17)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_18)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_19)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_20)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_21)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_22)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_23)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_24)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_25)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_26)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_27)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_28)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_29)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_30)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_31)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_32)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_33)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_34)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_35)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_36)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_37)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_38)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_39)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_40)
-      (colorsym.ok_of_checkIn tables colorsym_seg_41))))))))))))))))))))))))))))))))))))))))))⟩
+      (seg_join
+        (seg_join
+          (seg_join
+            (seg_join
+              (seg_join
+                (seg_join
+                  (colorsym.ok_of_checkIn tables colorsym_seg_0)
+                  (colorsym.ok_of_checkIn tables colorsym_seg_1))
+                (colorsym.ok_of_checkIn tables colorsym_seg_2))
+              (seg_join
+                (seg_join
+                  (colorsym.ok_of_checkIn tables colorsym_seg_3)
+                  (colorsym.ok_of_checkIn tables colorsym_seg_4))
+                (colorsym.ok_of_checkIn tables colorsym_seg_5)))
+            (seg_join
+              (seg_join
+                (seg_join
+                  (colorsym.ok_of_checkIn tables colorsym_seg_6)
+                  (colorsym.ok_of_checkIn tables colorsym_seg_7))
+                (colorsym.ok_of_checkIn tables colorsym_seg_8))
+              (seg_join
+                (colorsym.ok_of_checkIn tables colorsym_seg_9)
+                (colorsym.ok_of_checkIn tables colorsym_seg_10))))
+          (seg_join
+            (seg_join
+              (seg_join
+                (seg_join
+                  (colorsym.ok_of_checkIn tables colorsym_seg_11)
+                  (colorsym.ok_of_checkIn tables colorsym_seg_12))
+                (colorsym.ok_of_checkIn tables colorsym_seg_13))
+              (seg_join
+                (colorsym.ok_of_checkIn tables colorsym_seg_14)
+                (colorsym.ok_of_checkIn tables colorsym_seg_15)))
+            (seg_join
+              (seg_join
+                (seg_join
+                  (colorsym.ok_of_checkIn tables colorsym_seg_16)
+                  (colorsym.ok_of_checkIn tables colorsym_seg_17))
+                (colorsym.ok_of_checkIn tables colorsym_seg_18))
+              (seg_join
+                (colorsym.ok_of_checkIn tables colorsym_seg_19)
+                (colorsym.ok_of_checkIn tables colorsym_seg_20)))))
+        (seg_join
+          (seg_join
+            (seg_join
+              (seg_join
+                (seg_join
+                  (colorsym.ok_of_checkIn tables colorsym_seg_21)
+                  (colorsym.ok_of_checkIn tables colorsym_seg_22))
+                (colorsym.ok_of_checkIn tables colorsym_seg_23))
+              (seg_join
+                (seg_join
+                  (colorsym.ok_of_checkIn tables colorsym_seg_24)
+                  (colorsym.ok_of_checkIn tables colorsym_seg_25))
+                (colorsym.ok_of_checkIn tables colorsym_seg_26)))
+            (seg_join
+              (seg_join
+                (seg_join
+                  (colorsym.ok_of_checkIn tables colorsym_seg_27)
+                  (colorsym.ok_of_checkIn tables colorsym_seg_28))
+                (colorsym.ok_of_checkIn tables colorsym_seg_29))
+              (seg_join
+                (colorsym.ok_of_checkIn tables colorsym_seg_30)
+                (colorsym.ok_of_checkIn tables colorsym_seg_31))))
+          (seg_join
+            (seg_join
+              (seg_join
+                (seg_join
+                  (colorsym.ok_of_checkIn tables colorsym_seg_32)
+                  (colorsym.ok_of_checkIn tables colorsym_seg_33))
+                (colorsym.ok_of_checkIn tables colorsym_seg_34))
+              (seg_join
+                (colorsym.ok_of_checkIn tables colorsym_seg_35)
+                (colorsym.ok_of_checkIn tables colorsym_seg_36)))
+            (seg_join
+              (seg_join
+                (seg_join
+                  (colorsym.ok_of_checkIn tables colorsym_seg_37)
+                  (colorsym.ok_of_checkIn tables colorsym_seg_38))
+                (colorsym.ok_of_checkIn tables colorsym_seg_39))
+              (seg_join
+                (colorsym.ok_of_checkIn tables colorsym_seg_40)
+                (colorsym.ok_of_checkIn tables colorsym_seg_41))))))⟩
 
 theorem color0_edge : ∀ e < color0.ne, color0.EdgeOK tables e :=
   forall_lt_of_seg
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_0)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_1)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_2)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_3)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_4)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_5)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_6)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_7)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_8)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_9)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_10)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_11)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_12)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_13)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_14)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_15)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_16)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_17)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_18)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_19)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_20)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_21)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_22)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_23)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_24)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_25)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_26)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_27)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_28)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_29)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_30)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_31)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_32)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_33)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_34)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_35)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_36)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_37)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_38)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_39)
-    (seg_join (color0.ok_of_edgeIn tables color0_edge_seg_40)
-    (color0.ok_of_edgeIn tables color0_edge_seg_41))))))))))))))))))))))))))))))))))))))))))
+    (seg_join
+      (seg_join
+        (seg_join
+          (seg_join
+            (seg_join
+              (seg_join
+                (color0.ok_of_edgeIn tables color0_edge_seg_0)
+                (color0.ok_of_edgeIn tables color0_edge_seg_1))
+              (color0.ok_of_edgeIn tables color0_edge_seg_2))
+            (seg_join
+              (seg_join
+                (color0.ok_of_edgeIn tables color0_edge_seg_3)
+                (color0.ok_of_edgeIn tables color0_edge_seg_4))
+              (color0.ok_of_edgeIn tables color0_edge_seg_5)))
+          (seg_join
+            (seg_join
+              (seg_join
+                (color0.ok_of_edgeIn tables color0_edge_seg_6)
+                (color0.ok_of_edgeIn tables color0_edge_seg_7))
+              (color0.ok_of_edgeIn tables color0_edge_seg_8))
+            (seg_join
+              (color0.ok_of_edgeIn tables color0_edge_seg_9)
+              (color0.ok_of_edgeIn tables color0_edge_seg_10))))
+        (seg_join
+          (seg_join
+            (seg_join
+              (seg_join
+                (color0.ok_of_edgeIn tables color0_edge_seg_11)
+                (color0.ok_of_edgeIn tables color0_edge_seg_12))
+              (color0.ok_of_edgeIn tables color0_edge_seg_13))
+            (seg_join
+              (color0.ok_of_edgeIn tables color0_edge_seg_14)
+              (color0.ok_of_edgeIn tables color0_edge_seg_15)))
+          (seg_join
+            (seg_join
+              (seg_join
+                (color0.ok_of_edgeIn tables color0_edge_seg_16)
+                (color0.ok_of_edgeIn tables color0_edge_seg_17))
+              (color0.ok_of_edgeIn tables color0_edge_seg_18))
+            (seg_join
+              (color0.ok_of_edgeIn tables color0_edge_seg_19)
+              (color0.ok_of_edgeIn tables color0_edge_seg_20)))))
+      (seg_join
+        (seg_join
+          (seg_join
+            (seg_join
+              (seg_join
+                (color0.ok_of_edgeIn tables color0_edge_seg_21)
+                (color0.ok_of_edgeIn tables color0_edge_seg_22))
+              (color0.ok_of_edgeIn tables color0_edge_seg_23))
+            (seg_join
+              (seg_join
+                (color0.ok_of_edgeIn tables color0_edge_seg_24)
+                (color0.ok_of_edgeIn tables color0_edge_seg_25))
+              (color0.ok_of_edgeIn tables color0_edge_seg_26)))
+          (seg_join
+            (seg_join
+              (seg_join
+                (color0.ok_of_edgeIn tables color0_edge_seg_27)
+                (color0.ok_of_edgeIn tables color0_edge_seg_28))
+              (color0.ok_of_edgeIn tables color0_edge_seg_29))
+            (seg_join
+              (color0.ok_of_edgeIn tables color0_edge_seg_30)
+              (color0.ok_of_edgeIn tables color0_edge_seg_31))))
+        (seg_join
+          (seg_join
+            (seg_join
+              (seg_join
+                (color0.ok_of_edgeIn tables color0_edge_seg_32)
+                (color0.ok_of_edgeIn tables color0_edge_seg_33))
+              (color0.ok_of_edgeIn tables color0_edge_seg_34))
+            (seg_join
+              (color0.ok_of_edgeIn tables color0_edge_seg_35)
+              (color0.ok_of_edgeIn tables color0_edge_seg_36)))
+          (seg_join
+            (seg_join
+              (seg_join
+                (color0.ok_of_edgeIn tables color0_edge_seg_37)
+                (color0.ok_of_edgeIn tables color0_edge_seg_38))
+              (color0.ok_of_edgeIn tables color0_edge_seg_39))
+            (seg_join
+              (color0.ok_of_edgeIn tables color0_edge_seg_40)
+              (color0.ok_of_edgeIn tables color0_edge_seg_41))))))
 
 theorem color0_dart : ∀ q < tables.n, color0.DartOK tables q :=
   forall_lt_of_seg
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_0)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_1)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_2)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_3)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_4)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_5)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_6)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_7)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_8)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_9)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_10)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_11)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_12)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_13)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_14)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_15)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_16)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_17)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_18)
-    (seg_join (color0.ok_of_dartIn tables color0_dart_seg_19)
-    (color0.ok_of_dartIn tables color0_dart_seg_20)))))))))))))))))))))
+    (seg_join
+      (seg_join
+        (seg_join
+          (seg_join
+            (seg_join
+              (color0.ok_of_dartIn tables color0_dart_seg_0)
+              (color0.ok_of_dartIn tables color0_dart_seg_1))
+            (color0.ok_of_dartIn tables color0_dart_seg_2))
+          (seg_join
+            (seg_join
+              (color0.ok_of_dartIn tables color0_dart_seg_3)
+              (color0.ok_of_dartIn tables color0_dart_seg_4))
+            (color0.ok_of_dartIn tables color0_dart_seg_5)))
+        (seg_join
+          (seg_join
+            (seg_join
+              (color0.ok_of_dartIn tables color0_dart_seg_6)
+              (color0.ok_of_dartIn tables color0_dart_seg_7))
+            (color0.ok_of_dartIn tables color0_dart_seg_8))
+          (seg_join
+            (color0.ok_of_dartIn tables color0_dart_seg_9)
+            (color0.ok_of_dartIn tables color0_dart_seg_10))))
+      (seg_join
+        (seg_join
+          (seg_join
+            (seg_join
+              (color0.ok_of_dartIn tables color0_dart_seg_11)
+              (color0.ok_of_dartIn tables color0_dart_seg_12))
+            (color0.ok_of_dartIn tables color0_dart_seg_13))
+          (seg_join
+            (color0.ok_of_dartIn tables color0_dart_seg_14)
+            (color0.ok_of_dartIn tables color0_dart_seg_15)))
+        (seg_join
+          (seg_join
+            (seg_join
+              (color0.ok_of_dartIn tables color0_dart_seg_16)
+              (color0.ok_of_dartIn tables color0_dart_seg_17))
+            (color0.ok_of_dartIn tables color0_dart_seg_18))
+          (seg_join
+            (color0.ok_of_dartIn tables color0_dart_seg_19)
+            (color0.ok_of_dartIn tables color0_dart_seg_20)))))
 
 theorem color0_vertex : ∀ f < tables.nv, color0.VertexOK tables f :=
   forall_lt_of_seg
-    (seg_join (color0.ok_of_vertexIn tables color0_vertex_seg_0)
-    (seg_join (color0.ok_of_vertexIn tables color0_vertex_seg_1)
-    (seg_join (color0.ok_of_vertexIn tables color0_vertex_seg_2)
-    (seg_join (color0.ok_of_vertexIn tables color0_vertex_seg_3)
-    (seg_join (color0.ok_of_vertexIn tables color0_vertex_seg_4)
-    (seg_join (color0.ok_of_vertexIn tables color0_vertex_seg_5)
-    (seg_join (color0.ok_of_vertexIn tables color0_vertex_seg_6)
-    (seg_join (color0.ok_of_vertexIn tables color0_vertex_seg_7)
-    (seg_join (color0.ok_of_vertexIn tables color0_vertex_seg_8)
-    (color0.ok_of_vertexIn tables color0_vertex_seg_9))))))))))
+    (seg_join
+      (seg_join
+        (seg_join
+          (seg_join
+            (color0.ok_of_vertexIn tables color0_vertex_seg_0)
+            (color0.ok_of_vertexIn tables color0_vertex_seg_1))
+          (color0.ok_of_vertexIn tables color0_vertex_seg_2))
+        (seg_join
+          (color0.ok_of_vertexIn tables color0_vertex_seg_3)
+          (color0.ok_of_vertexIn tables color0_vertex_seg_4)))
+      (seg_join
+        (seg_join
+          (seg_join
+            (color0.ok_of_vertexIn tables color0_vertex_seg_5)
+            (color0.ok_of_vertexIn tables color0_vertex_seg_6))
+          (color0.ok_of_vertexIn tables color0_vertex_seg_7))
+        (seg_join
+          (color0.ok_of_vertexIn tables color0_vertex_seg_8)
+          (color0.ok_of_vertexIn tables color0_vertex_seg_9))))
 
 theorem color0_star : ∀ f < tables.nv, color0.StarOK tables f :=
   forall_lt_of_seg
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_0)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_1)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_2)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_3)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_4)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_5)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_6)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_7)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_8)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_9)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_10)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_11)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_12)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_13)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_14)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_15)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_16)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_17)
-    (seg_join (color0.ok_of_starIn tables color0_star_seg_18)
-    (color0.ok_of_starIn tables color0_star_seg_19))))))))))))))))))))
+    (seg_join
+      (seg_join
+        (seg_join
+          (seg_join
+            (seg_join
+              (color0.ok_of_starIn tables color0_star_seg_0)
+              (color0.ok_of_starIn tables color0_star_seg_1))
+            (color0.ok_of_starIn tables color0_star_seg_2))
+          (seg_join
+            (color0.ok_of_starIn tables color0_star_seg_3)
+            (color0.ok_of_starIn tables color0_star_seg_4)))
+        (seg_join
+          (seg_join
+            (seg_join
+              (color0.ok_of_starIn tables color0_star_seg_5)
+              (color0.ok_of_starIn tables color0_star_seg_6))
+            (color0.ok_of_starIn tables color0_star_seg_7))
+          (seg_join
+            (color0.ok_of_starIn tables color0_star_seg_8)
+            (color0.ok_of_starIn tables color0_star_seg_9))))
+      (seg_join
+        (seg_join
+          (seg_join
+            (seg_join
+              (color0.ok_of_starIn tables color0_star_seg_10)
+              (color0.ok_of_starIn tables color0_star_seg_11))
+            (color0.ok_of_starIn tables color0_star_seg_12))
+          (seg_join
+            (color0.ok_of_starIn tables color0_star_seg_13)
+            (color0.ok_of_starIn tables color0_star_seg_14)))
+        (seg_join
+          (seg_join
+            (seg_join
+              (color0.ok_of_starIn tables color0_star_seg_15)
+              (color0.ok_of_starIn tables color0_star_seg_16))
+            (color0.ok_of_starIn tables color0_star_seg_17))
+          (seg_join
+            (color0.ok_of_starIn tables color0_star_seg_18)
+            (color0.ok_of_starIn tables color0_star_seg_19)))))
 
 theorem color0_step_0 : ∀ e < color0.ne, color0.etab e < 0 ∨
     (color0.StepOK 0 (color0.left tables e) (color0.right tables e)
@@ -344,13 +607,19 @@ theorem color0_step_0 : ∀ e < color0.ne, color0.etab e < 0 ∨
       color0.StepOK 0 (color0.right tables e) (color0.left tables e)
         (color0.sig e)) :=
   forall_lt_of_seg
-    (seg_join (color0.ok_of_stepIn tables color0_step_0_seg_0)
-    (seg_join (color0.ok_of_stepIn tables color0_step_0_seg_1)
-    (seg_join (color0.ok_of_stepIn tables color0_step_0_seg_2)
-    (seg_join (color0.ok_of_stepIn tables color0_step_0_seg_3)
-    (seg_join (color0.ok_of_stepIn tables color0_step_0_seg_4)
-    (seg_join (color0.ok_of_stepIn tables color0_step_0_seg_5)
-    (color0.ok_of_stepIn tables color0_step_0_seg_6)))))))
+    (seg_join
+      (seg_join
+        (seg_join
+          (color0.ok_of_stepIn tables color0_step_0_seg_0)
+          (color0.ok_of_stepIn tables color0_step_0_seg_1))
+        (seg_join
+          (color0.ok_of_stepIn tables color0_step_0_seg_2)
+          (color0.ok_of_stepIn tables color0_step_0_seg_3)))
+      (seg_join
+        (seg_join
+          (color0.ok_of_stepIn tables color0_step_0_seg_4)
+          (color0.ok_of_stepIn tables color0_step_0_seg_5))
+        (color0.ok_of_stepIn tables color0_step_0_seg_6)))
 
 theorem color0_step_1 : ∀ e < color0.ne, color0.etab e < 1 ∨
     (color0.StepOK 1 (color0.left tables e) (color0.right tables e)
@@ -358,13 +627,19 @@ theorem color0_step_1 : ∀ e < color0.ne, color0.etab e < 1 ∨
       color0.StepOK 1 (color0.right tables e) (color0.left tables e)
         (color0.sig e)) :=
   forall_lt_of_seg
-    (seg_join (color0.ok_of_stepIn tables color0_step_1_seg_0)
-    (seg_join (color0.ok_of_stepIn tables color0_step_1_seg_1)
-    (seg_join (color0.ok_of_stepIn tables color0_step_1_seg_2)
-    (seg_join (color0.ok_of_stepIn tables color0_step_1_seg_3)
-    (seg_join (color0.ok_of_stepIn tables color0_step_1_seg_4)
-    (seg_join (color0.ok_of_stepIn tables color0_step_1_seg_5)
-    (color0.ok_of_stepIn tables color0_step_1_seg_6)))))))
+    (seg_join
+      (seg_join
+        (seg_join
+          (color0.ok_of_stepIn tables color0_step_1_seg_0)
+          (color0.ok_of_stepIn tables color0_step_1_seg_1))
+        (seg_join
+          (color0.ok_of_stepIn tables color0_step_1_seg_2)
+          (color0.ok_of_stepIn tables color0_step_1_seg_3)))
+      (seg_join
+        (seg_join
+          (color0.ok_of_stepIn tables color0_step_1_seg_4)
+          (color0.ok_of_stepIn tables color0_step_1_seg_5))
+        (color0.ok_of_stepIn tables color0_step_1_seg_6)))
 
 theorem color0_step_2 : ∀ e < color0.ne, color0.etab e < 2 ∨
     (color0.StepOK 2 (color0.left tables e) (color0.right tables e)
@@ -372,13 +647,19 @@ theorem color0_step_2 : ∀ e < color0.ne, color0.etab e < 2 ∨
       color0.StepOK 2 (color0.right tables e) (color0.left tables e)
         (color0.sig e)) :=
   forall_lt_of_seg
-    (seg_join (color0.ok_of_stepIn tables color0_step_2_seg_0)
-    (seg_join (color0.ok_of_stepIn tables color0_step_2_seg_1)
-    (seg_join (color0.ok_of_stepIn tables color0_step_2_seg_2)
-    (seg_join (color0.ok_of_stepIn tables color0_step_2_seg_3)
-    (seg_join (color0.ok_of_stepIn tables color0_step_2_seg_4)
-    (seg_join (color0.ok_of_stepIn tables color0_step_2_seg_5)
-    (color0.ok_of_stepIn tables color0_step_2_seg_6)))))))
+    (seg_join
+      (seg_join
+        (seg_join
+          (color0.ok_of_stepIn tables color0_step_2_seg_0)
+          (color0.ok_of_stepIn tables color0_step_2_seg_1))
+        (seg_join
+          (color0.ok_of_stepIn tables color0_step_2_seg_2)
+          (color0.ok_of_stepIn tables color0_step_2_seg_3)))
+      (seg_join
+        (seg_join
+          (color0.ok_of_stepIn tables color0_step_2_seg_4)
+          (color0.ok_of_stepIn tables color0_step_2_seg_5))
+        (color0.ok_of_stepIn tables color0_step_2_seg_6)))
 
 theorem color0_start : ∀ q0 < sym.per,
     q0 % color0.per ≤ tables.nb color0.c q0 % color0.per →

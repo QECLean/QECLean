@@ -35211,10 +35211,12 @@ noncomputable def lrankTab_N9 (k : ℕ) : ℕ := bif Nat.blt k 12 then lrankTab_
 noncomputable def lrankTab_N10 (k : ℕ) : ℕ := bif Nat.blt k 14 then lrankTab_L13 else lrankTab_L14
 
 /-- Blocks 11 to 14 of the table `lrankTab`. -/
-noncomputable def lrankTab_N11 (k : ℕ) : ℕ := bif Nat.blt k 13 then lrankTab_N9 k else lrankTab_N10 k
+noncomputable def lrankTab_N11 (k : ℕ) : ℕ :=
+  bif Nat.blt k 13 then lrankTab_N9 k else lrankTab_N10 k
 
 /-- Blocks 7 to 14 of the table `lrankTab`. -/
-noncomputable def lrankTab_N12 (k : ℕ) : ℕ := bif Nat.blt k 11 then lrankTab_N8 k else lrankTab_N11 k
+noncomputable def lrankTab_N12 (k : ℕ) : ℕ :=
+  bif Nat.blt k 11 then lrankTab_N8 k else lrankTab_N11 k
 
 /-- The blocks of the table `lrankTab`. -/
 noncomputable def lrankTab (k : ℕ) : ℕ := bif Nat.blt k 7 then lrankTab_N5 k else lrankTab_N12 k
@@ -67858,7 +67860,8 @@ noncomputable def csMapTab_N10 (k : ℕ) : ℕ := bif Nat.blt k 14 then csMapTab
 noncomputable def csMapTab_N11 (k : ℕ) : ℕ := bif Nat.blt k 13 then csMapTab_L12 else csMapTab_N10 k
 
 /-- Blocks 10 to 14 of the table `csMapTab`. -/
-noncomputable def csMapTab_N12 (k : ℕ) : ℕ := bif Nat.blt k 12 then csMapTab_N9 k else csMapTab_N11 k
+noncomputable def csMapTab_N12 (k : ℕ) : ℕ :=
+  bif Nat.blt k 12 then csMapTab_N9 k else csMapTab_N11 k
 
 /-- Blocks 16 to 17 of the table `csMapTab`. -/
 noncomputable def csMapTab_N13 (k : ℕ) : ℕ := bif Nat.blt k 17 then csMapTab_L16 else csMapTab_L17
@@ -67873,10 +67876,12 @@ noncomputable def csMapTab_N15 (k : ℕ) : ℕ := bif Nat.blt k 20 then csMapTab
 noncomputable def csMapTab_N16 (k : ℕ) : ℕ := bif Nat.blt k 19 then csMapTab_L18 else csMapTab_N15 k
 
 /-- Blocks 15 to 20 of the table `csMapTab`. -/
-noncomputable def csMapTab_N17 (k : ℕ) : ℕ := bif Nat.blt k 18 then csMapTab_N14 k else csMapTab_N16 k
+noncomputable def csMapTab_N17 (k : ℕ) : ℕ :=
+  bif Nat.blt k 18 then csMapTab_N14 k else csMapTab_N16 k
 
 /-- Blocks 10 to 20 of the table `csMapTab`. -/
-noncomputable def csMapTab_N18 (k : ℕ) : ℕ := bif Nat.blt k 15 then csMapTab_N12 k else csMapTab_N17 k
+noncomputable def csMapTab_N18 (k : ℕ) : ℕ :=
+  bif Nat.blt k 15 then csMapTab_N12 k else csMapTab_N17 k
 
 /-- The blocks of the table `csMapTab`. -/
 noncomputable def csMapTab (k : ℕ) : ℕ := bif Nat.blt k 10 then csMapTab_N8 k else csMapTab_N18 k
@@ -73205,7 +73210,8 @@ noncomputable def csInvTab_N10 (k : ℕ) : ℕ := bif Nat.blt k 14 then csInvTab
 noncomputable def csInvTab_N11 (k : ℕ) : ℕ := bif Nat.blt k 13 then csInvTab_L12 else csInvTab_N10 k
 
 /-- Blocks 10 to 14 of the table `csInvTab`. -/
-noncomputable def csInvTab_N12 (k : ℕ) : ℕ := bif Nat.blt k 12 then csInvTab_N9 k else csInvTab_N11 k
+noncomputable def csInvTab_N12 (k : ℕ) : ℕ :=
+  bif Nat.blt k 12 then csInvTab_N9 k else csInvTab_N11 k
 
 /-- Blocks 16 to 17 of the table `csInvTab`. -/
 noncomputable def csInvTab_N13 (k : ℕ) : ℕ := bif Nat.blt k 17 then csInvTab_L16 else csInvTab_L17
@@ -73220,10 +73226,12 @@ noncomputable def csInvTab_N15 (k : ℕ) : ℕ := bif Nat.blt k 20 then csInvTab
 noncomputable def csInvTab_N16 (k : ℕ) : ℕ := bif Nat.blt k 19 then csInvTab_L18 else csInvTab_N15 k
 
 /-- Blocks 15 to 20 of the table `csInvTab`. -/
-noncomputable def csInvTab_N17 (k : ℕ) : ℕ := bif Nat.blt k 18 then csInvTab_N14 k else csInvTab_N16 k
+noncomputable def csInvTab_N17 (k : ℕ) : ℕ :=
+  bif Nat.blt k 18 then csInvTab_N14 k else csInvTab_N16 k
 
 /-- Blocks 10 to 20 of the table `csInvTab`. -/
-noncomputable def csInvTab_N18 (k : ℕ) : ℕ := bif Nat.blt k 15 then csInvTab_N12 k else csInvTab_N17 k
+noncomputable def csInvTab_N18 (k : ℕ) : ℕ :=
+  bif Nat.blt k 15 then csInvTab_N12 k else csInvTab_N17 k
 
 /-- The blocks of the table `csInvTab`. -/
 noncomputable def csInvTab (k : ℕ) : ℕ := bif Nat.blt k 10 then csInvTab_N8 k else csInvTab_N18 k

@@ -42509,7 +42509,8 @@ noncomputable def lrankTab_N9 (k : ℕ) : ℕ := bif Nat.blt k 13 then lrankTab_
 noncomputable def lrankTab_N10 (k : ℕ) : ℕ := bif Nat.blt k 12 then lrankTab_N8 k else lrankTab_N9 k
 
 /-- Blocks 7 to 13 of the table `lrankTab`. -/
-noncomputable def lrankTab_N11 (k : ℕ) : ℕ := bif Nat.blt k 10 then lrankTab_N7 k else lrankTab_N10 k
+noncomputable def lrankTab_N11 (k : ℕ) : ℕ :=
+  bif Nat.blt k 10 then lrankTab_N7 k else lrankTab_N10 k
 
 /-- The blocks of the table `lrankTab`. -/
 noncomputable def lrankTab (k : ℕ) : ℕ := bif Nat.blt k 7 then lrankTab_N5 k else lrankTab_N11 k
@@ -83676,7 +83677,8 @@ noncomputable def csMapTab_N14 (k : ℕ) : ℕ := bif Nat.blt k 18 then csMapTab
 noncomputable def csMapTab_N15 (k : ℕ) : ℕ := bif Nat.blt k 17 then csMapTab_L16 else csMapTab_N14 k
 
 /-- Blocks 13 to 18 of the table `csMapTab`. -/
-noncomputable def csMapTab_N16 (k : ℕ) : ℕ := bif Nat.blt k 16 then csMapTab_N13 k else csMapTab_N15 k
+noncomputable def csMapTab_N16 (k : ℕ) : ℕ :=
+  bif Nat.blt k 16 then csMapTab_N13 k else csMapTab_N15 k
 
 /-- Blocks 20 to 21 of the table `csMapTab`. -/
 noncomputable def csMapTab_N17 (k : ℕ) : ℕ := bif Nat.blt k 21 then csMapTab_L20 else csMapTab_L21
@@ -83691,13 +83693,16 @@ noncomputable def csMapTab_N19 (k : ℕ) : ℕ := bif Nat.blt k 23 then csMapTab
 noncomputable def csMapTab_N20 (k : ℕ) : ℕ := bif Nat.blt k 25 then csMapTab_L24 else csMapTab_L25
 
 /-- Blocks 22 to 25 of the table `csMapTab`. -/
-noncomputable def csMapTab_N21 (k : ℕ) : ℕ := bif Nat.blt k 24 then csMapTab_N19 k else csMapTab_N20 k
+noncomputable def csMapTab_N21 (k : ℕ) : ℕ :=
+  bif Nat.blt k 24 then csMapTab_N19 k else csMapTab_N20 k
 
 /-- Blocks 19 to 25 of the table `csMapTab`. -/
-noncomputable def csMapTab_N22 (k : ℕ) : ℕ := bif Nat.blt k 22 then csMapTab_N18 k else csMapTab_N21 k
+noncomputable def csMapTab_N22 (k : ℕ) : ℕ :=
+  bif Nat.blt k 22 then csMapTab_N18 k else csMapTab_N21 k
 
 /-- Blocks 13 to 25 of the table `csMapTab`. -/
-noncomputable def csMapTab_N23 (k : ℕ) : ℕ := bif Nat.blt k 19 then csMapTab_N16 k else csMapTab_N22 k
+noncomputable def csMapTab_N23 (k : ℕ) : ℕ :=
+  bif Nat.blt k 19 then csMapTab_N16 k else csMapTab_N22 k
 
 /-- The blocks of the table `csMapTab`. -/
 noncomputable def csMapTab (k : ℕ) : ℕ := bif Nat.blt k 13 then csMapTab_N11 k else csMapTab_N23 k
@@ -90307,7 +90312,8 @@ noncomputable def csInvTab_N14 (k : ℕ) : ℕ := bif Nat.blt k 18 then csInvTab
 noncomputable def csInvTab_N15 (k : ℕ) : ℕ := bif Nat.blt k 17 then csInvTab_L16 else csInvTab_N14 k
 
 /-- Blocks 13 to 18 of the table `csInvTab`. -/
-noncomputable def csInvTab_N16 (k : ℕ) : ℕ := bif Nat.blt k 16 then csInvTab_N13 k else csInvTab_N15 k
+noncomputable def csInvTab_N16 (k : ℕ) : ℕ :=
+  bif Nat.blt k 16 then csInvTab_N13 k else csInvTab_N15 k
 
 /-- Blocks 20 to 21 of the table `csInvTab`. -/
 noncomputable def csInvTab_N17 (k : ℕ) : ℕ := bif Nat.blt k 21 then csInvTab_L20 else csInvTab_L21
@@ -90322,13 +90328,16 @@ noncomputable def csInvTab_N19 (k : ℕ) : ℕ := bif Nat.blt k 23 then csInvTab
 noncomputable def csInvTab_N20 (k : ℕ) : ℕ := bif Nat.blt k 25 then csInvTab_L24 else csInvTab_L25
 
 /-- Blocks 22 to 25 of the table `csInvTab`. -/
-noncomputable def csInvTab_N21 (k : ℕ) : ℕ := bif Nat.blt k 24 then csInvTab_N19 k else csInvTab_N20 k
+noncomputable def csInvTab_N21 (k : ℕ) : ℕ :=
+  bif Nat.blt k 24 then csInvTab_N19 k else csInvTab_N20 k
 
 /-- Blocks 19 to 25 of the table `csInvTab`. -/
-noncomputable def csInvTab_N22 (k : ℕ) : ℕ := bif Nat.blt k 22 then csInvTab_N18 k else csInvTab_N21 k
+noncomputable def csInvTab_N22 (k : ℕ) : ℕ :=
+  bif Nat.blt k 22 then csInvTab_N18 k else csInvTab_N21 k
 
 /-- Blocks 13 to 25 of the table `csInvTab`. -/
-noncomputable def csInvTab_N23 (k : ℕ) : ℕ := bif Nat.blt k 19 then csInvTab_N16 k else csInvTab_N22 k
+noncomputable def csInvTab_N23 (k : ℕ) : ℕ :=
+  bif Nat.blt k 19 then csInvTab_N16 k else csInvTab_N22 k
 
 /-- The blocks of the table `csInvTab`. -/
 noncomputable def csInvTab (k : ℕ) : ℕ := bif Nat.blt k 13 then csInvTab_N11 k else csInvTab_N23 k

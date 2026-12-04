@@ -35,18 +35,25 @@ open ColorSurface StabilizerGroup
 
 theorem tables_valid : tables.Valid :=
   forall_lt_of_seg
-    (seg_join (tables.ok_of_checkIn tables_seg_0)
-    (seg_join (tables.ok_of_checkIn tables_seg_1)
-    (seg_join (tables.ok_of_checkIn tables_seg_2)
-    (seg_join (tables.ok_of_checkIn tables_seg_3)
-    (tables.ok_of_checkIn tables_seg_4)))))
+    (seg_join
+      (seg_join
+        (seg_join
+          (tables.ok_of_checkIn tables_seg_0)
+          (tables.ok_of_checkIn tables_seg_1))
+        (tables.ok_of_checkIn tables_seg_2))
+      (seg_join
+        (tables.ok_of_checkIn tables_seg_3)
+        (tables.ok_of_checkIn tables_seg_4)))
 
 theorem sym_valid : sym.Valid tables :=
   forall_lt_of_seg
-    (seg_join (sym.ok_of_checkIn tables sym_seg_0)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_1)
-    (seg_join (sym.ok_of_checkIn tables sym_seg_2)
-    (sym.ok_of_checkIn tables sym_seg_3))))
+    (seg_join
+      (seg_join
+        (sym.ok_of_checkIn tables sym_seg_0)
+        (sym.ok_of_checkIn tables sym_seg_1))
+      (seg_join
+        (sym.ok_of_checkIn tables sym_seg_2)
+        (sym.ok_of_checkIn tables sym_seg_3)))
 
 theorem rank_valid : rank.Valid tables :=
   forall_lt_of_seg
@@ -55,20 +62,25 @@ theorem rank_valid : rank.Valid tables :=
 theorem colorsym_valid : colorsym.Valid tables :=
   ⟨by decide +kernel,
     forall_lt_of_seg
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_0)
-      (seg_join (colorsym.ok_of_checkIn tables colorsym_seg_1)
-      (colorsym.ok_of_checkIn tables colorsym_seg_2)))⟩
+      (seg_join
+        (seg_join
+          (colorsym.ok_of_checkIn tables colorsym_seg_0)
+          (colorsym.ok_of_checkIn tables colorsym_seg_1))
+        (colorsym.ok_of_checkIn tables colorsym_seg_2))⟩
 
 theorem color1_edge : ∀ e < color1.ne, color1.EdgeOK tables e :=
   forall_lt_of_seg
-    (seg_join (color1.ok_of_edgeIn tables color1_edge_seg_0)
-    (seg_join (color1.ok_of_edgeIn tables color1_edge_seg_1)
-    (color1.ok_of_edgeIn tables color1_edge_seg_2)))
+    (seg_join
+      (seg_join
+        (color1.ok_of_edgeIn tables color1_edge_seg_0)
+        (color1.ok_of_edgeIn tables color1_edge_seg_1))
+      (color1.ok_of_edgeIn tables color1_edge_seg_2))
 
 theorem color1_dart : ∀ q < tables.n, color1.DartOK tables q :=
   forall_lt_of_seg
-    (seg_join (color1.ok_of_dartIn tables color1_dart_seg_0)
-    (color1.ok_of_dartIn tables color1_dart_seg_1))
+    (seg_join
+      (color1.ok_of_dartIn tables color1_dart_seg_0)
+      (color1.ok_of_dartIn tables color1_dart_seg_1))
 
 theorem color1_vertex : ∀ f < tables.nv, color1.VertexOK tables f :=
   forall_lt_of_seg
@@ -76,8 +88,9 @@ theorem color1_vertex : ∀ f < tables.nv, color1.VertexOK tables f :=
 
 theorem color1_star : ∀ f < tables.nv, color1.StarOK tables f :=
   forall_lt_of_seg
-    (seg_join (color1.ok_of_starIn tables color1_star_seg_0)
-    (color1.ok_of_starIn tables color1_star_seg_1))
+    (seg_join
+      (color1.ok_of_starIn tables color1_star_seg_0)
+      (color1.ok_of_starIn tables color1_star_seg_1))
 
 theorem color1_step_0 : ∀ e < color1.ne, color1.etab e < 0 ∨
     (color1.StepOK 0 (color1.left tables e) (color1.right tables e)

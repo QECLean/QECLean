@@ -75,6 +75,18 @@ def pack(values, width):
     return x
 
 
+def join_term(leaves):
+    """The Lean term joining consecutive ranges, as a balanced tree of
+    `seg_join`: a chain nested a few hundred deep exceeds the elaborator's
+    recursion depth."""
+    def tree(lo, hi, ind):
+        if hi - lo == 1:
+            return "(%s)" % leaves[lo]
+        mid = (lo + hi + 1) // 2
+        return "(seg_join\n%s%s\n%s%s)" % (ind, tree(lo, mid, ind + "  "), ind, tree(mid, hi, ind + "  "))
+    return "forall_lt_of_seg\n    " + tree(0, len(leaves), "      ")
+
+
 class Gen:
     def __init__(self, spec, L, name):
         self.spec, self.L, self.name = spec, L, name
@@ -136,7 +148,11 @@ class Gen:
                 nm = "%s_N%d" % (name, counter[0])
                 counter[0] += 1
                 self.emit("/-- Blocks %d to %d of the table `%s`. -/" % (lo, hi - 1, name))
-            self.emit("def %s (k : ℕ) : ℕ := bif Nat.blt k %d then %s else %s" % (nm, mid, left, right))
+            head = "def %s (k : ℕ) : ℕ :=" % nm
+            body = "bif Nat.blt k %d then %s else %s" % (mid, left, right)
+            # 14 more characters for the `noncomputable ` that `write` adds
+            sep = " " if len(head) + len(body) + 15 <= 100 else "\n  "
+            self.emit(head + sep + body)
             self.emit()
             return nm + " k"
         build(0, len(blocks), top=True)
@@ -198,11 +214,7 @@ class Gen:
 
     def joined(self, key, ok):
         """The Lean term proving the condition on [0, total) from the ranges."""
-        names = [nm for nm, _, _ in self.segs[key]]
-        term = "(%s %s)" % (ok, names[-1])
-        for nm in reversed(names[:-1]):
-            term = "(seg_join (%s %s)\n    %s)" % (ok, nm, term)
-        return "forall_lt_of_seg\n    " + term
+        return join_term(["%s %s" % (ok, nm) for nm, _, _ in self.segs[key]])
 
     # ------------------------------------------- triangulation and symmetry
     def base(self):

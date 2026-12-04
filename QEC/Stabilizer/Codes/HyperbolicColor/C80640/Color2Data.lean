@@ -5173,7 +5173,8 @@ noncomputable def c2numTab_N10 (k : ℕ) : ℕ := bif Nat.blt k 14 then c2numTab
 noncomputable def c2numTab_N11 (k : ℕ) : ℕ := bif Nat.blt k 13 then c2numTab_L12 else c2numTab_N10 k
 
 /-- Blocks 10 to 14 of the table `c2numTab`. -/
-noncomputable def c2numTab_N12 (k : ℕ) : ℕ := bif Nat.blt k 12 then c2numTab_N9 k else c2numTab_N11 k
+noncomputable def c2numTab_N12 (k : ℕ) : ℕ :=
+  bif Nat.blt k 12 then c2numTab_N9 k else c2numTab_N11 k
 
 /-- Blocks 15 to 16 of the table `c2numTab`. -/
 noncomputable def c2numTab_N13 (k : ℕ) : ℕ := bif Nat.blt k 16 then c2numTab_L15 else c2numTab_L16
@@ -5185,10 +5186,12 @@ noncomputable def c2numTab_N14 (k : ℕ) : ℕ := bif Nat.blt k 19 then c2numTab
 noncomputable def c2numTab_N15 (k : ℕ) : ℕ := bif Nat.blt k 18 then c2numTab_L17 else c2numTab_N14 k
 
 /-- Blocks 15 to 19 of the table `c2numTab`. -/
-noncomputable def c2numTab_N16 (k : ℕ) : ℕ := bif Nat.blt k 17 then c2numTab_N13 k else c2numTab_N15 k
+noncomputable def c2numTab_N16 (k : ℕ) : ℕ :=
+  bif Nat.blt k 17 then c2numTab_N13 k else c2numTab_N15 k
 
 /-- Blocks 10 to 19 of the table `c2numTab`. -/
-noncomputable def c2numTab_N17 (k : ℕ) : ℕ := bif Nat.blt k 15 then c2numTab_N12 k else c2numTab_N16 k
+noncomputable def c2numTab_N17 (k : ℕ) : ℕ :=
+  bif Nat.blt k 15 then c2numTab_N12 k else c2numTab_N16 k
 
 /-- The blocks of the table `c2numTab`. -/
 noncomputable def c2numTab (k : ℕ) : ℕ := bif Nat.blt k 10 then c2numTab_N8 k else c2numTab_N17 k
@@ -7925,7 +7928,8 @@ noncomputable def c2dartTab_N1 (k : ℕ) : ℕ := bif Nat.blt k 4 then c2dartTab
 noncomputable def c2dartTab_N2 (k : ℕ) : ℕ := bif Nat.blt k 3 then c2dartTab_L2 else c2dartTab_N1 k
 
 /-- Blocks 0 to 4 of the table `c2dartTab`. -/
-noncomputable def c2dartTab_N3 (k : ℕ) : ℕ := bif Nat.blt k 2 then c2dartTab_N0 k else c2dartTab_N2 k
+noncomputable def c2dartTab_N3 (k : ℕ) : ℕ :=
+  bif Nat.blt k 2 then c2dartTab_N0 k else c2dartTab_N2 k
 
 /-- Blocks 6 to 7 of the table `c2dartTab`. -/
 noncomputable def c2dartTab_N4 (k : ℕ) : ℕ := bif Nat.blt k 7 then c2dartTab_L6 else c2dartTab_L7
@@ -7940,7 +7944,8 @@ noncomputable def c2dartTab_N6 (k : ℕ) : ℕ := bif Nat.blt k 10 then c2dartTa
 noncomputable def c2dartTab_N7 (k : ℕ) : ℕ := bif Nat.blt k 9 then c2dartTab_L8 else c2dartTab_N6 k
 
 /-- Blocks 5 to 10 of the table `c2dartTab`. -/
-noncomputable def c2dartTab_N8 (k : ℕ) : ℕ := bif Nat.blt k 8 then c2dartTab_N5 k else c2dartTab_N7 k
+noncomputable def c2dartTab_N8 (k : ℕ) : ℕ :=
+  bif Nat.blt k 8 then c2dartTab_N5 k else c2dartTab_N7 k
 
 /-- The blocks of the table `c2dartTab`. -/
 noncomputable def c2dartTab (k : ℕ) : ℕ := bif Nat.blt k 5 then c2dartTab_N3 k else c2dartTab_N8 k
@@ -53137,7 +53142,8 @@ noncomputable def c2adjTab_N9 (k : ℕ) : ℕ := bif Nat.blt k 13 then c2adjTab_
 noncomputable def c2adjTab_N10 (k : ℕ) : ℕ := bif Nat.blt k 12 then c2adjTab_N8 k else c2adjTab_N9 k
 
 /-- Blocks 7 to 13 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N11 (k : ℕ) : ℕ := bif Nat.blt k 10 then c2adjTab_N7 k else c2adjTab_N10 k
+noncomputable def c2adjTab_N11 (k : ℕ) : ℕ :=
+  bif Nat.blt k 10 then c2adjTab_N7 k else c2adjTab_N10 k
 
 /-- Blocks 0 to 13 of the table `c2adjTab`. -/
 noncomputable def c2adjTab_N12 (k : ℕ) : ℕ := bif Nat.blt k 7 then c2adjTab_N5 k else c2adjTab_N11 k
@@ -53155,10 +53161,12 @@ noncomputable def c2adjTab_N15 (k : ℕ) : ℕ := bif Nat.blt k 18 then c2adjTab
 noncomputable def c2adjTab_N16 (k : ℕ) : ℕ := bif Nat.blt k 20 then c2adjTab_L19 else c2adjTab_L20
 
 /-- Blocks 17 to 20 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N17 (k : ℕ) : ℕ := bif Nat.blt k 19 then c2adjTab_N15 k else c2adjTab_N16 k
+noncomputable def c2adjTab_N17 (k : ℕ) : ℕ :=
+  bif Nat.blt k 19 then c2adjTab_N15 k else c2adjTab_N16 k
 
 /-- Blocks 14 to 20 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N18 (k : ℕ) : ℕ := bif Nat.blt k 17 then c2adjTab_N14 k else c2adjTab_N17 k
+noncomputable def c2adjTab_N18 (k : ℕ) : ℕ :=
+  bif Nat.blt k 17 then c2adjTab_N14 k else c2adjTab_N17 k
 
 /-- Blocks 21 to 22 of the table `c2adjTab`. -/
 noncomputable def c2adjTab_N19 (k : ℕ) : ℕ := bif Nat.blt k 22 then c2adjTab_L21 else c2adjTab_L22
@@ -53167,7 +53175,8 @@ noncomputable def c2adjTab_N19 (k : ℕ) : ℕ := bif Nat.blt k 22 then c2adjTab
 noncomputable def c2adjTab_N20 (k : ℕ) : ℕ := bif Nat.blt k 24 then c2adjTab_L23 else c2adjTab_L24
 
 /-- Blocks 21 to 24 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N21 (k : ℕ) : ℕ := bif Nat.blt k 23 then c2adjTab_N19 k else c2adjTab_N20 k
+noncomputable def c2adjTab_N21 (k : ℕ) : ℕ :=
+  bif Nat.blt k 23 then c2adjTab_N19 k else c2adjTab_N20 k
 
 /-- Blocks 25 to 26 of the table `c2adjTab`. -/
 noncomputable def c2adjTab_N22 (k : ℕ) : ℕ := bif Nat.blt k 26 then c2adjTab_L25 else c2adjTab_L26
@@ -53176,16 +53185,20 @@ noncomputable def c2adjTab_N22 (k : ℕ) : ℕ := bif Nat.blt k 26 then c2adjTab
 noncomputable def c2adjTab_N23 (k : ℕ) : ℕ := bif Nat.blt k 28 then c2adjTab_L27 else c2adjTab_L28
 
 /-- Blocks 25 to 28 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N24 (k : ℕ) : ℕ := bif Nat.blt k 27 then c2adjTab_N22 k else c2adjTab_N23 k
+noncomputable def c2adjTab_N24 (k : ℕ) : ℕ :=
+  bif Nat.blt k 27 then c2adjTab_N22 k else c2adjTab_N23 k
 
 /-- Blocks 21 to 28 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N25 (k : ℕ) : ℕ := bif Nat.blt k 25 then c2adjTab_N21 k else c2adjTab_N24 k
+noncomputable def c2adjTab_N25 (k : ℕ) : ℕ :=
+  bif Nat.blt k 25 then c2adjTab_N21 k else c2adjTab_N24 k
 
 /-- Blocks 14 to 28 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N26 (k : ℕ) : ℕ := bif Nat.blt k 21 then c2adjTab_N18 k else c2adjTab_N25 k
+noncomputable def c2adjTab_N26 (k : ℕ) : ℕ :=
+  bif Nat.blt k 21 then c2adjTab_N18 k else c2adjTab_N25 k
 
 /-- Blocks 0 to 28 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N27 (k : ℕ) : ℕ := bif Nat.blt k 14 then c2adjTab_N12 k else c2adjTab_N26 k
+noncomputable def c2adjTab_N27 (k : ℕ) : ℕ :=
+  bif Nat.blt k 14 then c2adjTab_N12 k else c2adjTab_N26 k
 
 /-- Blocks 30 to 31 of the table `c2adjTab`. -/
 noncomputable def c2adjTab_N28 (k : ℕ) : ℕ := bif Nat.blt k 31 then c2adjTab_L30 else c2adjTab_L31
@@ -53200,10 +53213,12 @@ noncomputable def c2adjTab_N30 (k : ℕ) : ℕ := bif Nat.blt k 33 then c2adjTab
 noncomputable def c2adjTab_N31 (k : ℕ) : ℕ := bif Nat.blt k 35 then c2adjTab_L34 else c2adjTab_L35
 
 /-- Blocks 32 to 35 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N32 (k : ℕ) : ℕ := bif Nat.blt k 34 then c2adjTab_N30 k else c2adjTab_N31 k
+noncomputable def c2adjTab_N32 (k : ℕ) : ℕ :=
+  bif Nat.blt k 34 then c2adjTab_N30 k else c2adjTab_N31 k
 
 /-- Blocks 29 to 35 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N33 (k : ℕ) : ℕ := bif Nat.blt k 32 then c2adjTab_N29 k else c2adjTab_N32 k
+noncomputable def c2adjTab_N33 (k : ℕ) : ℕ :=
+  bif Nat.blt k 32 then c2adjTab_N29 k else c2adjTab_N32 k
 
 /-- Blocks 36 to 37 of the table `c2adjTab`. -/
 noncomputable def c2adjTab_N34 (k : ℕ) : ℕ := bif Nat.blt k 37 then c2adjTab_L36 else c2adjTab_L37
@@ -53212,7 +53227,8 @@ noncomputable def c2adjTab_N34 (k : ℕ) : ℕ := bif Nat.blt k 37 then c2adjTab
 noncomputable def c2adjTab_N35 (k : ℕ) : ℕ := bif Nat.blt k 39 then c2adjTab_L38 else c2adjTab_L39
 
 /-- Blocks 36 to 39 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N36 (k : ℕ) : ℕ := bif Nat.blt k 38 then c2adjTab_N34 k else c2adjTab_N35 k
+noncomputable def c2adjTab_N36 (k : ℕ) : ℕ :=
+  bif Nat.blt k 38 then c2adjTab_N34 k else c2adjTab_N35 k
 
 /-- Blocks 40 to 41 of the table `c2adjTab`. -/
 noncomputable def c2adjTab_N37 (k : ℕ) : ℕ := bif Nat.blt k 41 then c2adjTab_L40 else c2adjTab_L41
@@ -53221,13 +53237,16 @@ noncomputable def c2adjTab_N37 (k : ℕ) : ℕ := bif Nat.blt k 41 then c2adjTab
 noncomputable def c2adjTab_N38 (k : ℕ) : ℕ := bif Nat.blt k 43 then c2adjTab_L42 else c2adjTab_L43
 
 /-- Blocks 40 to 43 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N39 (k : ℕ) : ℕ := bif Nat.blt k 42 then c2adjTab_N37 k else c2adjTab_N38 k
+noncomputable def c2adjTab_N39 (k : ℕ) : ℕ :=
+  bif Nat.blt k 42 then c2adjTab_N37 k else c2adjTab_N38 k
 
 /-- Blocks 36 to 43 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N40 (k : ℕ) : ℕ := bif Nat.blt k 40 then c2adjTab_N36 k else c2adjTab_N39 k
+noncomputable def c2adjTab_N40 (k : ℕ) : ℕ :=
+  bif Nat.blt k 40 then c2adjTab_N36 k else c2adjTab_N39 k
 
 /-- Blocks 29 to 43 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N41 (k : ℕ) : ℕ := bif Nat.blt k 36 then c2adjTab_N33 k else c2adjTab_N40 k
+noncomputable def c2adjTab_N41 (k : ℕ) : ℕ :=
+  bif Nat.blt k 36 then c2adjTab_N33 k else c2adjTab_N40 k
 
 /-- Blocks 45 to 46 of the table `c2adjTab`. -/
 noncomputable def c2adjTab_N42 (k : ℕ) : ℕ := bif Nat.blt k 46 then c2adjTab_L45 else c2adjTab_L46
@@ -53242,10 +53261,12 @@ noncomputable def c2adjTab_N44 (k : ℕ) : ℕ := bif Nat.blt k 48 then c2adjTab
 noncomputable def c2adjTab_N45 (k : ℕ) : ℕ := bif Nat.blt k 50 then c2adjTab_L49 else c2adjTab_L50
 
 /-- Blocks 47 to 50 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N46 (k : ℕ) : ℕ := bif Nat.blt k 49 then c2adjTab_N44 k else c2adjTab_N45 k
+noncomputable def c2adjTab_N46 (k : ℕ) : ℕ :=
+  bif Nat.blt k 49 then c2adjTab_N44 k else c2adjTab_N45 k
 
 /-- Blocks 44 to 50 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N47 (k : ℕ) : ℕ := bif Nat.blt k 47 then c2adjTab_N43 k else c2adjTab_N46 k
+noncomputable def c2adjTab_N47 (k : ℕ) : ℕ :=
+  bif Nat.blt k 47 then c2adjTab_N43 k else c2adjTab_N46 k
 
 /-- Blocks 51 to 52 of the table `c2adjTab`. -/
 noncomputable def c2adjTab_N48 (k : ℕ) : ℕ := bif Nat.blt k 52 then c2adjTab_L51 else c2adjTab_L52
@@ -53254,7 +53275,8 @@ noncomputable def c2adjTab_N48 (k : ℕ) : ℕ := bif Nat.blt k 52 then c2adjTab
 noncomputable def c2adjTab_N49 (k : ℕ) : ℕ := bif Nat.blt k 54 then c2adjTab_L53 else c2adjTab_L54
 
 /-- Blocks 51 to 54 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N50 (k : ℕ) : ℕ := bif Nat.blt k 53 then c2adjTab_N48 k else c2adjTab_N49 k
+noncomputable def c2adjTab_N50 (k : ℕ) : ℕ :=
+  bif Nat.blt k 53 then c2adjTab_N48 k else c2adjTab_N49 k
 
 /-- Blocks 55 to 56 of the table `c2adjTab`. -/
 noncomputable def c2adjTab_N51 (k : ℕ) : ℕ := bif Nat.blt k 56 then c2adjTab_L55 else c2adjTab_L56
@@ -53263,19 +53285,24 @@ noncomputable def c2adjTab_N51 (k : ℕ) : ℕ := bif Nat.blt k 56 then c2adjTab
 noncomputable def c2adjTab_N52 (k : ℕ) : ℕ := bif Nat.blt k 58 then c2adjTab_L57 else c2adjTab_L58
 
 /-- Blocks 55 to 58 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N53 (k : ℕ) : ℕ := bif Nat.blt k 57 then c2adjTab_N51 k else c2adjTab_N52 k
+noncomputable def c2adjTab_N53 (k : ℕ) : ℕ :=
+  bif Nat.blt k 57 then c2adjTab_N51 k else c2adjTab_N52 k
 
 /-- Blocks 51 to 58 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N54 (k : ℕ) : ℕ := bif Nat.blt k 55 then c2adjTab_N50 k else c2adjTab_N53 k
+noncomputable def c2adjTab_N54 (k : ℕ) : ℕ :=
+  bif Nat.blt k 55 then c2adjTab_N50 k else c2adjTab_N53 k
 
 /-- Blocks 44 to 58 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N55 (k : ℕ) : ℕ := bif Nat.blt k 51 then c2adjTab_N47 k else c2adjTab_N54 k
+noncomputable def c2adjTab_N55 (k : ℕ) : ℕ :=
+  bif Nat.blt k 51 then c2adjTab_N47 k else c2adjTab_N54 k
 
 /-- Blocks 29 to 58 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N56 (k : ℕ) : ℕ := bif Nat.blt k 44 then c2adjTab_N41 k else c2adjTab_N55 k
+noncomputable def c2adjTab_N56 (k : ℕ) : ℕ :=
+  bif Nat.blt k 44 then c2adjTab_N41 k else c2adjTab_N55 k
 
 /-- Blocks 0 to 58 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N57 (k : ℕ) : ℕ := bif Nat.blt k 29 then c2adjTab_N27 k else c2adjTab_N56 k
+noncomputable def c2adjTab_N57 (k : ℕ) : ℕ :=
+  bif Nat.blt k 29 then c2adjTab_N27 k else c2adjTab_N56 k
 
 /-- Blocks 60 to 61 of the table `c2adjTab`. -/
 noncomputable def c2adjTab_N58 (k : ℕ) : ℕ := bif Nat.blt k 61 then c2adjTab_L60 else c2adjTab_L61
@@ -53290,10 +53317,12 @@ noncomputable def c2adjTab_N60 (k : ℕ) : ℕ := bif Nat.blt k 63 then c2adjTab
 noncomputable def c2adjTab_N61 (k : ℕ) : ℕ := bif Nat.blt k 65 then c2adjTab_L64 else c2adjTab_L65
 
 /-- Blocks 62 to 65 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N62 (k : ℕ) : ℕ := bif Nat.blt k 64 then c2adjTab_N60 k else c2adjTab_N61 k
+noncomputable def c2adjTab_N62 (k : ℕ) : ℕ :=
+  bif Nat.blt k 64 then c2adjTab_N60 k else c2adjTab_N61 k
 
 /-- Blocks 59 to 65 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N63 (k : ℕ) : ℕ := bif Nat.blt k 62 then c2adjTab_N59 k else c2adjTab_N62 k
+noncomputable def c2adjTab_N63 (k : ℕ) : ℕ :=
+  bif Nat.blt k 62 then c2adjTab_N59 k else c2adjTab_N62 k
 
 /-- Blocks 66 to 67 of the table `c2adjTab`. -/
 noncomputable def c2adjTab_N64 (k : ℕ) : ℕ := bif Nat.blt k 67 then c2adjTab_L66 else c2adjTab_L67
@@ -53302,7 +53331,8 @@ noncomputable def c2adjTab_N64 (k : ℕ) : ℕ := bif Nat.blt k 67 then c2adjTab
 noncomputable def c2adjTab_N65 (k : ℕ) : ℕ := bif Nat.blt k 69 then c2adjTab_L68 else c2adjTab_L69
 
 /-- Blocks 66 to 69 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N66 (k : ℕ) : ℕ := bif Nat.blt k 68 then c2adjTab_N64 k else c2adjTab_N65 k
+noncomputable def c2adjTab_N66 (k : ℕ) : ℕ :=
+  bif Nat.blt k 68 then c2adjTab_N64 k else c2adjTab_N65 k
 
 /-- Blocks 70 to 71 of the table `c2adjTab`. -/
 noncomputable def c2adjTab_N67 (k : ℕ) : ℕ := bif Nat.blt k 71 then c2adjTab_L70 else c2adjTab_L71
@@ -53311,13 +53341,16 @@ noncomputable def c2adjTab_N67 (k : ℕ) : ℕ := bif Nat.blt k 71 then c2adjTab
 noncomputable def c2adjTab_N68 (k : ℕ) : ℕ := bif Nat.blt k 73 then c2adjTab_L72 else c2adjTab_L73
 
 /-- Blocks 70 to 73 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N69 (k : ℕ) : ℕ := bif Nat.blt k 72 then c2adjTab_N67 k else c2adjTab_N68 k
+noncomputable def c2adjTab_N69 (k : ℕ) : ℕ :=
+  bif Nat.blt k 72 then c2adjTab_N67 k else c2adjTab_N68 k
 
 /-- Blocks 66 to 73 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N70 (k : ℕ) : ℕ := bif Nat.blt k 70 then c2adjTab_N66 k else c2adjTab_N69 k
+noncomputable def c2adjTab_N70 (k : ℕ) : ℕ :=
+  bif Nat.blt k 70 then c2adjTab_N66 k else c2adjTab_N69 k
 
 /-- Blocks 59 to 73 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N71 (k : ℕ) : ℕ := bif Nat.blt k 66 then c2adjTab_N63 k else c2adjTab_N70 k
+noncomputable def c2adjTab_N71 (k : ℕ) : ℕ :=
+  bif Nat.blt k 66 then c2adjTab_N63 k else c2adjTab_N70 k
 
 /-- Blocks 75 to 76 of the table `c2adjTab`. -/
 noncomputable def c2adjTab_N72 (k : ℕ) : ℕ := bif Nat.blt k 76 then c2adjTab_L75 else c2adjTab_L76
@@ -53332,10 +53365,12 @@ noncomputable def c2adjTab_N74 (k : ℕ) : ℕ := bif Nat.blt k 78 then c2adjTab
 noncomputable def c2adjTab_N75 (k : ℕ) : ℕ := bif Nat.blt k 80 then c2adjTab_L79 else c2adjTab_L80
 
 /-- Blocks 77 to 80 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N76 (k : ℕ) : ℕ := bif Nat.blt k 79 then c2adjTab_N74 k else c2adjTab_N75 k
+noncomputable def c2adjTab_N76 (k : ℕ) : ℕ :=
+  bif Nat.blt k 79 then c2adjTab_N74 k else c2adjTab_N75 k
 
 /-- Blocks 74 to 80 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N77 (k : ℕ) : ℕ := bif Nat.blt k 77 then c2adjTab_N73 k else c2adjTab_N76 k
+noncomputable def c2adjTab_N77 (k : ℕ) : ℕ :=
+  bif Nat.blt k 77 then c2adjTab_N73 k else c2adjTab_N76 k
 
 /-- Blocks 81 to 82 of the table `c2adjTab`. -/
 noncomputable def c2adjTab_N78 (k : ℕ) : ℕ := bif Nat.blt k 82 then c2adjTab_L81 else c2adjTab_L82
@@ -53344,7 +53379,8 @@ noncomputable def c2adjTab_N78 (k : ℕ) : ℕ := bif Nat.blt k 82 then c2adjTab
 noncomputable def c2adjTab_N79 (k : ℕ) : ℕ := bif Nat.blt k 84 then c2adjTab_L83 else c2adjTab_L84
 
 /-- Blocks 81 to 84 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N80 (k : ℕ) : ℕ := bif Nat.blt k 83 then c2adjTab_N78 k else c2adjTab_N79 k
+noncomputable def c2adjTab_N80 (k : ℕ) : ℕ :=
+  bif Nat.blt k 83 then c2adjTab_N78 k else c2adjTab_N79 k
 
 /-- Blocks 85 to 86 of the table `c2adjTab`. -/
 noncomputable def c2adjTab_N81 (k : ℕ) : ℕ := bif Nat.blt k 86 then c2adjTab_L85 else c2adjTab_L86
@@ -53353,16 +53389,20 @@ noncomputable def c2adjTab_N81 (k : ℕ) : ℕ := bif Nat.blt k 86 then c2adjTab
 noncomputable def c2adjTab_N82 (k : ℕ) : ℕ := bif Nat.blt k 88 then c2adjTab_L87 else c2adjTab_L88
 
 /-- Blocks 85 to 88 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N83 (k : ℕ) : ℕ := bif Nat.blt k 87 then c2adjTab_N81 k else c2adjTab_N82 k
+noncomputable def c2adjTab_N83 (k : ℕ) : ℕ :=
+  bif Nat.blt k 87 then c2adjTab_N81 k else c2adjTab_N82 k
 
 /-- Blocks 81 to 88 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N84 (k : ℕ) : ℕ := bif Nat.blt k 85 then c2adjTab_N80 k else c2adjTab_N83 k
+noncomputable def c2adjTab_N84 (k : ℕ) : ℕ :=
+  bif Nat.blt k 85 then c2adjTab_N80 k else c2adjTab_N83 k
 
 /-- Blocks 74 to 88 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N85 (k : ℕ) : ℕ := bif Nat.blt k 81 then c2adjTab_N77 k else c2adjTab_N84 k
+noncomputable def c2adjTab_N85 (k : ℕ) : ℕ :=
+  bif Nat.blt k 81 then c2adjTab_N77 k else c2adjTab_N84 k
 
 /-- Blocks 59 to 88 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N86 (k : ℕ) : ℕ := bif Nat.blt k 74 then c2adjTab_N71 k else c2adjTab_N85 k
+noncomputable def c2adjTab_N86 (k : ℕ) : ℕ :=
+  bif Nat.blt k 74 then c2adjTab_N71 k else c2adjTab_N85 k
 
 /-- Blocks 90 to 91 of the table `c2adjTab`. -/
 noncomputable def c2adjTab_N87 (k : ℕ) : ℕ := bif Nat.blt k 91 then c2adjTab_L90 else c2adjTab_L91
@@ -53377,10 +53417,12 @@ noncomputable def c2adjTab_N89 (k : ℕ) : ℕ := bif Nat.blt k 93 then c2adjTab
 noncomputable def c2adjTab_N90 (k : ℕ) : ℕ := bif Nat.blt k 95 then c2adjTab_L94 else c2adjTab_L95
 
 /-- Blocks 92 to 95 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N91 (k : ℕ) : ℕ := bif Nat.blt k 94 then c2adjTab_N89 k else c2adjTab_N90 k
+noncomputable def c2adjTab_N91 (k : ℕ) : ℕ :=
+  bif Nat.blt k 94 then c2adjTab_N89 k else c2adjTab_N90 k
 
 /-- Blocks 89 to 95 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N92 (k : ℕ) : ℕ := bif Nat.blt k 92 then c2adjTab_N88 k else c2adjTab_N91 k
+noncomputable def c2adjTab_N92 (k : ℕ) : ℕ :=
+  bif Nat.blt k 92 then c2adjTab_N88 k else c2adjTab_N91 k
 
 /-- Blocks 96 to 97 of the table `c2adjTab`. -/
 noncomputable def c2adjTab_N93 (k : ℕ) : ℕ := bif Nat.blt k 97 then c2adjTab_L96 else c2adjTab_L97
@@ -53389,70 +53431,92 @@ noncomputable def c2adjTab_N93 (k : ℕ) : ℕ := bif Nat.blt k 97 then c2adjTab
 noncomputable def c2adjTab_N94 (k : ℕ) : ℕ := bif Nat.blt k 99 then c2adjTab_L98 else c2adjTab_L99
 
 /-- Blocks 96 to 99 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N95 (k : ℕ) : ℕ := bif Nat.blt k 98 then c2adjTab_N93 k else c2adjTab_N94 k
+noncomputable def c2adjTab_N95 (k : ℕ) : ℕ :=
+  bif Nat.blt k 98 then c2adjTab_N93 k else c2adjTab_N94 k
 
 /-- Blocks 100 to 101 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N96 (k : ℕ) : ℕ := bif Nat.blt k 101 then c2adjTab_L100 else c2adjTab_L101
+noncomputable def c2adjTab_N96 (k : ℕ) : ℕ :=
+  bif Nat.blt k 101 then c2adjTab_L100 else c2adjTab_L101
 
 /-- Blocks 102 to 103 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N97 (k : ℕ) : ℕ := bif Nat.blt k 103 then c2adjTab_L102 else c2adjTab_L103
+noncomputable def c2adjTab_N97 (k : ℕ) : ℕ :=
+  bif Nat.blt k 103 then c2adjTab_L102 else c2adjTab_L103
 
 /-- Blocks 100 to 103 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N98 (k : ℕ) : ℕ := bif Nat.blt k 102 then c2adjTab_N96 k else c2adjTab_N97 k
+noncomputable def c2adjTab_N98 (k : ℕ) : ℕ :=
+  bif Nat.blt k 102 then c2adjTab_N96 k else c2adjTab_N97 k
 
 /-- Blocks 96 to 103 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N99 (k : ℕ) : ℕ := bif Nat.blt k 100 then c2adjTab_N95 k else c2adjTab_N98 k
+noncomputable def c2adjTab_N99 (k : ℕ) : ℕ :=
+  bif Nat.blt k 100 then c2adjTab_N95 k else c2adjTab_N98 k
 
 /-- Blocks 89 to 103 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N100 (k : ℕ) : ℕ := bif Nat.blt k 96 then c2adjTab_N92 k else c2adjTab_N99 k
+noncomputable def c2adjTab_N100 (k : ℕ) : ℕ :=
+  bif Nat.blt k 96 then c2adjTab_N92 k else c2adjTab_N99 k
 
 /-- Blocks 105 to 106 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N101 (k : ℕ) : ℕ := bif Nat.blt k 106 then c2adjTab_L105 else c2adjTab_L106
+noncomputable def c2adjTab_N101 (k : ℕ) : ℕ :=
+  bif Nat.blt k 106 then c2adjTab_L105 else c2adjTab_L106
 
 /-- Blocks 104 to 106 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N102 (k : ℕ) : ℕ := bif Nat.blt k 105 then c2adjTab_L104 else c2adjTab_N101 k
+noncomputable def c2adjTab_N102 (k : ℕ) : ℕ :=
+  bif Nat.blt k 105 then c2adjTab_L104 else c2adjTab_N101 k
 
 /-- Blocks 107 to 108 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N103 (k : ℕ) : ℕ := bif Nat.blt k 108 then c2adjTab_L107 else c2adjTab_L108
+noncomputable def c2adjTab_N103 (k : ℕ) : ℕ :=
+  bif Nat.blt k 108 then c2adjTab_L107 else c2adjTab_L108
 
 /-- Blocks 109 to 110 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N104 (k : ℕ) : ℕ := bif Nat.blt k 110 then c2adjTab_L109 else c2adjTab_L110
+noncomputable def c2adjTab_N104 (k : ℕ) : ℕ :=
+  bif Nat.blt k 110 then c2adjTab_L109 else c2adjTab_L110
 
 /-- Blocks 107 to 110 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N105 (k : ℕ) : ℕ := bif Nat.blt k 109 then c2adjTab_N103 k else c2adjTab_N104 k
+noncomputable def c2adjTab_N105 (k : ℕ) : ℕ :=
+  bif Nat.blt k 109 then c2adjTab_N103 k else c2adjTab_N104 k
 
 /-- Blocks 104 to 110 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N106 (k : ℕ) : ℕ := bif Nat.blt k 107 then c2adjTab_N102 k else c2adjTab_N105 k
+noncomputable def c2adjTab_N106 (k : ℕ) : ℕ :=
+  bif Nat.blt k 107 then c2adjTab_N102 k else c2adjTab_N105 k
 
 /-- Blocks 111 to 112 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N107 (k : ℕ) : ℕ := bif Nat.blt k 112 then c2adjTab_L111 else c2adjTab_L112
+noncomputable def c2adjTab_N107 (k : ℕ) : ℕ :=
+  bif Nat.blt k 112 then c2adjTab_L111 else c2adjTab_L112
 
 /-- Blocks 113 to 114 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N108 (k : ℕ) : ℕ := bif Nat.blt k 114 then c2adjTab_L113 else c2adjTab_L114
+noncomputable def c2adjTab_N108 (k : ℕ) : ℕ :=
+  bif Nat.blt k 114 then c2adjTab_L113 else c2adjTab_L114
 
 /-- Blocks 111 to 114 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N109 (k : ℕ) : ℕ := bif Nat.blt k 113 then c2adjTab_N107 k else c2adjTab_N108 k
+noncomputable def c2adjTab_N109 (k : ℕ) : ℕ :=
+  bif Nat.blt k 113 then c2adjTab_N107 k else c2adjTab_N108 k
 
 /-- Blocks 115 to 116 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N110 (k : ℕ) : ℕ := bif Nat.blt k 116 then c2adjTab_L115 else c2adjTab_L116
+noncomputable def c2adjTab_N110 (k : ℕ) : ℕ :=
+  bif Nat.blt k 116 then c2adjTab_L115 else c2adjTab_L116
 
 /-- Blocks 117 to 118 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N111 (k : ℕ) : ℕ := bif Nat.blt k 118 then c2adjTab_L117 else c2adjTab_L118
+noncomputable def c2adjTab_N111 (k : ℕ) : ℕ :=
+  bif Nat.blt k 118 then c2adjTab_L117 else c2adjTab_L118
 
 /-- Blocks 115 to 118 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N112 (k : ℕ) : ℕ := bif Nat.blt k 117 then c2adjTab_N110 k else c2adjTab_N111 k
+noncomputable def c2adjTab_N112 (k : ℕ) : ℕ :=
+  bif Nat.blt k 117 then c2adjTab_N110 k else c2adjTab_N111 k
 
 /-- Blocks 111 to 118 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N113 (k : ℕ) : ℕ := bif Nat.blt k 115 then c2adjTab_N109 k else c2adjTab_N112 k
+noncomputable def c2adjTab_N113 (k : ℕ) : ℕ :=
+  bif Nat.blt k 115 then c2adjTab_N109 k else c2adjTab_N112 k
 
 /-- Blocks 104 to 118 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N114 (k : ℕ) : ℕ := bif Nat.blt k 111 then c2adjTab_N106 k else c2adjTab_N113 k
+noncomputable def c2adjTab_N114 (k : ℕ) : ℕ :=
+  bif Nat.blt k 111 then c2adjTab_N106 k else c2adjTab_N113 k
 
 /-- Blocks 89 to 118 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N115 (k : ℕ) : ℕ := bif Nat.blt k 104 then c2adjTab_N100 k else c2adjTab_N114 k
+noncomputable def c2adjTab_N115 (k : ℕ) : ℕ :=
+  bif Nat.blt k 104 then c2adjTab_N100 k else c2adjTab_N114 k
 
 /-- Blocks 59 to 118 of the table `c2adjTab`. -/
-noncomputable def c2adjTab_N116 (k : ℕ) : ℕ := bif Nat.blt k 89 then c2adjTab_N86 k else c2adjTab_N115 k
+noncomputable def c2adjTab_N116 (k : ℕ) : ℕ :=
+  bif Nat.blt k 89 then c2adjTab_N86 k else c2adjTab_N115 k
 
 /-- The blocks of the table `c2adjTab`. -/
 noncomputable def c2adjTab (k : ℕ) : ℕ := bif Nat.blt k 59 then c2adjTab_N57 k else c2adjTab_N116 k
@@ -75142,7 +75206,8 @@ noncomputable def c2ballTab_N0 (k : ℕ) : ℕ := bif Nat.blt k 1 then c2ballTab
 noncomputable def c2ballTab_N1 (k : ℕ) : ℕ := bif Nat.blt k 3 then c2ballTab_L2 else c2ballTab_L3
 
 /-- Blocks 0 to 3 of the table `c2ballTab`. -/
-noncomputable def c2ballTab_N2 (k : ℕ) : ℕ := bif Nat.blt k 2 then c2ballTab_N0 k else c2ballTab_N1 k
+noncomputable def c2ballTab_N2 (k : ℕ) : ℕ :=
+  bif Nat.blt k 2 then c2ballTab_N0 k else c2ballTab_N1 k
 
 /-- Blocks 4 to 5 of the table `c2ballTab`. -/
 noncomputable def c2ballTab_N3 (k : ℕ) : ℕ := bif Nat.blt k 5 then c2ballTab_L4 else c2ballTab_L5
@@ -75154,7 +75219,8 @@ noncomputable def c2ballTab_N4 (k : ℕ) : ℕ := bif Nat.blt k 8 then c2ballTab
 noncomputable def c2ballTab_N5 (k : ℕ) : ℕ := bif Nat.blt k 7 then c2ballTab_L6 else c2ballTab_N4 k
 
 /-- Blocks 4 to 8 of the table `c2ballTab`. -/
-noncomputable def c2ballTab_N6 (k : ℕ) : ℕ := bif Nat.blt k 6 then c2ballTab_N3 k else c2ballTab_N5 k
+noncomputable def c2ballTab_N6 (k : ℕ) : ℕ :=
+  bif Nat.blt k 6 then c2ballTab_N3 k else c2ballTab_N5 k
 
 /-- The blocks of the table `c2ballTab`. -/
 noncomputable def c2ballTab (k : ℕ) : ℕ := bif Nat.blt k 4 then c2ballTab_N2 k else c2ballTab_N6 k
@@ -81219,7 +81285,8 @@ noncomputable def c2preOff_N14 (k : ℕ) : ℕ := bif Nat.blt k 18 then c2preOff
 noncomputable def c2preOff_N15 (k : ℕ) : ℕ := bif Nat.blt k 17 then c2preOff_L16 else c2preOff_N14 k
 
 /-- Blocks 13 to 18 of the table `c2preOff`. -/
-noncomputable def c2preOff_N16 (k : ℕ) : ℕ := bif Nat.blt k 16 then c2preOff_N13 k else c2preOff_N15 k
+noncomputable def c2preOff_N16 (k : ℕ) : ℕ :=
+  bif Nat.blt k 16 then c2preOff_N13 k else c2preOff_N15 k
 
 /-- Blocks 20 to 21 of the table `c2preOff`. -/
 noncomputable def c2preOff_N17 (k : ℕ) : ℕ := bif Nat.blt k 21 then c2preOff_L20 else c2preOff_L21
@@ -81234,13 +81301,16 @@ noncomputable def c2preOff_N19 (k : ℕ) : ℕ := bif Nat.blt k 23 then c2preOff
 noncomputable def c2preOff_N20 (k : ℕ) : ℕ := bif Nat.blt k 25 then c2preOff_L24 else c2preOff_L25
 
 /-- Blocks 22 to 25 of the table `c2preOff`. -/
-noncomputable def c2preOff_N21 (k : ℕ) : ℕ := bif Nat.blt k 24 then c2preOff_N19 k else c2preOff_N20 k
+noncomputable def c2preOff_N21 (k : ℕ) : ℕ :=
+  bif Nat.blt k 24 then c2preOff_N19 k else c2preOff_N20 k
 
 /-- Blocks 19 to 25 of the table `c2preOff`. -/
-noncomputable def c2preOff_N22 (k : ℕ) : ℕ := bif Nat.blt k 22 then c2preOff_N18 k else c2preOff_N21 k
+noncomputable def c2preOff_N22 (k : ℕ) : ℕ :=
+  bif Nat.blt k 22 then c2preOff_N18 k else c2preOff_N21 k
 
 /-- Blocks 13 to 25 of the table `c2preOff`. -/
-noncomputable def c2preOff_N23 (k : ℕ) : ℕ := bif Nat.blt k 19 then c2preOff_N16 k else c2preOff_N22 k
+noncomputable def c2preOff_N23 (k : ℕ) : ℕ :=
+  bif Nat.blt k 19 then c2preOff_N16 k else c2preOff_N22 k
 
 /-- The blocks of the table `c2preOff`. -/
 noncomputable def c2preOff (k : ℕ) : ℕ := bif Nat.blt k 13 then c2preOff_N11 k else c2preOff_N23 k
