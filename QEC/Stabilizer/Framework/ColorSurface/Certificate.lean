@@ -12,6 +12,9 @@ public import QEC.Stabilizer.Framework.ColorSurface.Certificate.ColorSym
 public import QEC.Stabilizer.Framework.ColorSurface.Certificate.ColorTablesSound
 public import QEC.Stabilizer.Framework.ColorSurface.Certificate.Instance
 public import QEC.Stabilizer.Framework.ColorSurface.Certificate.RankTables
+public import QEC.Stabilizer.Framework.ColorSurface.Certificate.TwoCycles
+public import QEC.Stabilizer.Framework.ColorSurface.Certificate.ColorTablesRest
+public import QEC.Stabilizer.Framework.ColorSurface.Certificate.ColorTablesRestSound
 
 /-!
 # Kernel-checked distance certificates for color codes on surfaces
@@ -31,4 +34,8 @@ short nontrivial cycles of two restricted lattices:
   explicit logical operator.
 - `RankTables`: the number of logical qubits of a table code from a peeling
   order on its vertices.
+- `TwoCycles`, `ColorTablesRest`, `ColorTablesRestSound`: the same for a
+  distance further above the restricted systole, where the restriction of a
+  minimum-weight logical operator may be a cycle and a second, short one
+  (`lt_chainWeight_of_search_rest`, `Tables.hasCodeDistance_of_colorSym_rest`).
 -/
