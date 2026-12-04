@@ -79,7 +79,9 @@ target `QECHyperbolicLarge` (see "Regenerating and building").
 section), and the mirror partners of `C13680` and `C80640`, which are the same
 codes up to a relabelling of the qubits.
 
-Each has
+## What an instance provides
+
+Each certified instance has
 
 - `triangulation : ColorTriangulation`, the 3-colored triangulation dual to the
   tiling (one qubit per triangle, one X and one Z check per vertex);
@@ -187,8 +189,11 @@ compile is running. Once the instances are built, `lake build` only replays
 them.
 
 Build times on a 16 GB laptop: half a minute (`C1344`) to a few minutes for
-the codes up to 15 000 qubits; the largest take one to two hours each, in
-files of at most a few minutes.
+the codes up to 15 000 qubits (eighteen minutes for all thirteen); four to
+twelve minutes each from `C21120` to `C34944`; about forty minutes each for
+`C78336`, `C80640`, `C97152a` and `C97152b`; one to two hours each for
+`C124800` and `C194304`. No file takes more than five minutes, and most take
+about one.
 
 ## What the certificate does not cover
 
