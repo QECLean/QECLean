@@ -29,13 +29,17 @@ See [RELEASING.md](RELEASING.md) for how to cut a release.
   components or by nested odd cuts (`two_mul_le_fullWeight_of_cuts`), in the
   regime `d - 2 < sys + 3`, or `d - 2 < sys + 5` without cycles of length four
   (`Multigraph.four_lt_card_support`). Long searches are cut into parts
-  (`SearchData.dfsSub_of_children`).
+  (`SearchData.dfsSub_of_children`). The search is ordered by a type that the
+  automorphisms preserve, so that each cycle is found from one rotation
+  (`exists_isAut_res_min`), and a symmetry that permutes the colors
+  (`IsAutPerm`, `ColorSymTables`) reduces the two color certificates to one
+  (`Tables.hasCodeDistance_of_colorSym`).
 - `Framework/ColorSurface/Rank`: the number of logical qubits of a color code
   on a connected surface, `n - 2 (nv - 2)` (`finrank_H1_eq`).
-- `Codes/HyperbolicColor`: 22 semi-hyperbolic color codes of arXiv:2610.03682
+- `Codes/HyperbolicColor`: 24 semi-hyperbolic color codes of arXiv:2610.03682
   as `StabilizerCodeWithDistance n k d`, from `[[1344, 340, 12]]` to
-  `[[80640, 2356, 32]]`, with the exact distances the paper leaves as ranges;
-  the list is in the README of the directory. The five on more than 20 000
+  `[[194304, 7088, 32]]`, with the exact distances the paper leaves as ranges;
+  the list is in the README of the directory. Those on more than 20 000
   qubits are in the separate target `QECHyperbolicLarge`.
 
 ## [0.2.0] — 2026-11-19
