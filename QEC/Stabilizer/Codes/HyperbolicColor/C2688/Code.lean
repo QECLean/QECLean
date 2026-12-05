@@ -10,21 +10,25 @@ tiling `REL788.1` of arXiv:2610.03682 with side length 1, on 2688 qubits.
 The paper quotes it as `[[2688, 1636, 6-8]]` (tiling `14.16.16 (7,8,8)_189`).
 
 `stabilizerCodeWithDistance` gives its parameters `[[2688, 1636, 8]]`.
-Everything is checked by the kernel from the tables of `Data` and
-`Color<c>Data`, in the theorems of the `Check` files:
+Everything is checked by the kernel from the tables of `Data`, in the theorems
+of the `Check` files:
 
-* `tables_valid`, `sym_valid`: the tables describe a colored triangulation
-  with three automorphisms that move every triangle into the base triangle;
+* `good0`: the tables describe the tiling (2688 triangles), a connected colored
+  triangulation in which no two triangles share two sides, with three
+  automorphisms that move every triangle to the triangle `0`. The
+  triangulation of the code is the tiling with every triangle cut into
+  `1 * 1`, computed from these tables, and inherits all of it (`good`),
+  which gives the number of logical qubits;
 * `colorsym_valid`: a symmetry of the triangulation that moves the color `0`
   to the color `2`, so that one color certificate is enough;
 * `color0_valid`: for the color `0`, the
-  tree-cotree certificate and the search over the simple nontrivial cycles of
-  the restricted lattice of length at most `6` through a base edge, each
-  settled by its odd components or by nested odd cuts;
+  tree-cotree certificate of the tiling, which gives signatures that detect
+  the homology of the restricted lattice of the code, and the
+  search over the simple nontrivial cycles of the restricted lattice of length
+  at most `6` through a base edge, each settled by its odd components or by
+  nested odd cuts;
 * `witnessX`, `witnessZ`: a zero-syndrome chain of weight `8` and a
-  zero-syndrome chain meeting it in an odd number of qubits;
-* `rank_valid`: a peeling order on the vertices, which gives the number of
-  logical qubits.
+  zero-syndrome chain meeting it in an odd number of qubits.
 -/
 
 @[expose] public section
@@ -33,78 +37,95 @@ namespace Quantum.Stabilizer.HyperbolicColor.C2688
 
 open ColorSurface StabilizerGroup
 
-theorem tables_valid : tables.Valid :=
+theorem tables0_valid : tables0.Valid :=
   forall_lt_of_seg
     (seg_join
       (seg_join
         (seg_join
-          (tables.ok_of_checkIn tables_seg_0)
-          (tables.ok_of_checkIn tables_seg_1))
-        (tables.ok_of_checkIn tables_seg_2))
+          (tables0.ok_of_checkIn tables0_seg_0)
+          (tables0.ok_of_checkIn tables0_seg_1))
+        (tables0.ok_of_checkIn tables0_seg_2))
       (seg_join
         (seg_join
-          (tables.ok_of_checkIn tables_seg_3)
-          (tables.ok_of_checkIn tables_seg_4))
-        (tables.ok_of_checkIn tables_seg_5)))
+          (tables0.ok_of_checkIn tables0_seg_3)
+          (tables0.ok_of_checkIn tables0_seg_4))
+        (tables0.ok_of_checkIn tables0_seg_5)))
 
-theorem sym_valid : sym.Valid tables :=
+theorem sym0_valid : sym0.Valid tables0 :=
   forall_lt_of_seg
     (seg_join
       (seg_join
         (seg_join
-          (sym.ok_of_checkIn tables sym_seg_0)
-          (sym.ok_of_checkIn tables sym_seg_1))
-        (sym.ok_of_checkIn tables sym_seg_2))
+          (sym0.ok_of_checkIn tables0 sym0_seg_0)
+          (sym0.ok_of_checkIn tables0 sym0_seg_1))
+        (sym0.ok_of_checkIn tables0 sym0_seg_2))
       (seg_join
-        (sym.ok_of_checkIn tables sym_seg_3)
-        (sym.ok_of_checkIn tables sym_seg_4)))
+        (sym0.ok_of_checkIn tables0 sym0_seg_3)
+        (sym0.ok_of_checkIn tables0 sym0_seg_4)))
 
-theorem rank_valid : rank.Valid tables :=
-  forall_lt_of_seg
-    (rank.ok_of_checkIn tables rank_seg_0)
+/-- What the certificates use of the tiling. -/
+theorem good0 : tables0.Good sym0 deg0 16 where
+  valid := tables0_valid
+  sym := sym0_valid
+  pos := by decide
+  vertex := forall_lt_of_seg
+      (Tables.ok_of_vertexIn (D := tables0) vertex0_seg_0)
+  hdeg := forall_lt_of_seg
+      (Tables.ok_of_degIn deg0_seg_0)
+  hm := by decide
+  conn := Tables.gemConnected_of_rank tables0_valid
+    (forall_lt_of_seg
+        (Tables.ok_of_connIn (D := tables0) conn0_seg_0))
+    (by decide)
+  digon := Tables.noDigon_of_digonOK tables0_valid
+    (forall_lt_of_seg
+        (seg_join
+          (Tables.ok_of_digonIn (D := tables0) digon0_seg_0)
+          (Tables.ok_of_digonIn (D := tables0) digon0_seg_1)))
 
-theorem colorsym_valid : colorsym.Valid tables :=
+theorem good : tables.Good sym deg 16 := good0
+
+theorem colorsym0_valid : colorsym0.Valid tables0 :=
   ⟨by decide +kernel,
     forall_lt_of_seg
       (seg_join
         (seg_join
-          (colorsym.ok_of_checkIn tables colorsym_seg_0)
-          (colorsym.ok_of_checkIn tables colorsym_seg_1))
+          (colorsym0.ok_of_checkIn tables0 colorsym0_seg_0)
+          (colorsym0.ok_of_checkIn tables0 colorsym0_seg_1))
         (seg_join
-          (colorsym.ok_of_checkIn tables colorsym_seg_2)
-          (colorsym.ok_of_checkIn tables colorsym_seg_3)))⟩
+          (colorsym0.ok_of_checkIn tables0 colorsym0_seg_2)
+          (colorsym0.ok_of_checkIn tables0 colorsym0_seg_3)))⟩
 
-theorem color0_edge : ∀ e < color0.ne, color0.EdgeOK tables e :=
-  forall_lt_of_seg
-    (seg_join
+theorem colorsym_valid : colorsym.Valid tables :=
+  colorsym0_valid
+
+theorem hom0_valid : hom0.Valid tables0 where
+  hc := by decide
+  ha := by decide
+  hb := by decide
+  hac := by decide
+  hbc := by decide
+  hab := by decide
+  edge := forall_lt_of_seg
       (seg_join
-        (color0.ok_of_edgeIn tables color0_edge_seg_0)
-        (color0.ok_of_edgeIn tables color0_edge_seg_1))
+        (HomTables.ok_of_edgeIn (D := tables0) (H := hom0) hom0_edge_seg_0)
+        (HomTables.ok_of_edgeIn (D := tables0) (H := hom0) hom0_edge_seg_1))
+  dart := forall_lt_of_seg
       (seg_join
-        (color0.ok_of_edgeIn tables color0_edge_seg_2)
-        (color0.ok_of_edgeIn tables color0_edge_seg_3)))
+        (HomTables.ok_of_dartIn (D := tables0) (H := hom0) hom0_dart_seg_0)
+        (HomTables.ok_of_dartIn (D := tables0) (H := hom0) hom0_dart_seg_1))
+  tree := forall_lt_of_seg
+      (HomTables.ok_of_treeIn (D := tables0) (H := hom0) hom0_tree_seg_0)
+  star := forall_lt_of_seg
+      (HomTables.ok_of_starIn (D := tables0) (H := hom0) hom0_star_seg_0)
 
-theorem color0_dart : ∀ q < tables.n, color0.DartOK tables q :=
-  forall_lt_of_seg
-    (seg_join
-      (color0.ok_of_dartIn tables color0_dart_seg_0)
-      (color0.ok_of_dartIn tables color0_dart_seg_1))
+theorem color0_graph : color0.Graph tables :=
+  good.graph (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
-theorem color0_vertex : ∀ f < tables.nv, color0.VertexOK tables f :=
+theorem color0_near_0 :
+    ∀ i < color0.nball, color0.NearOK tables 0 0 (color0.ball i) :=
   forall_lt_of_seg
-    (color0.ok_of_vertexIn tables color0_vertex_seg_0)
-
-theorem color0_star : ∀ f < tables.nv, color0.StarOK tables f :=
-  forall_lt_of_seg
-    (color0.ok_of_starIn tables color0_star_seg_0)
-
-theorem color0_step_0 : ∀ e < color0.ne, color0.etab e < 0 ∨
-    (color0.StepOK 0 (color0.left tables e) (color0.right tables e)
-        (color0.sig e) ∧
-      color0.StepOK 0 (color0.right tables e) (color0.left tables e)
-        (color0.sig e)) :=
-  forall_lt_of_seg
-    (color0.ok_of_stepIn tables color0_step_0_seg_0)
+    (ColorTables.ok_of_nearIn (D := tables) (K := color0) color0_near_0_seg_0)
 
 theorem color0_start : ∀ q0 < sym.per,
     q0 % color0.per ≤ tables.nb color0.c q0 % color0.per →
@@ -113,19 +134,28 @@ theorem color0_start : ∀ q0 < sym.per,
   change q0 < 1 at hq0
   interval_cases q0
   · exact fun _ => color0.startOK_of_searchCheck tables (by decide +kernel)
-      (by decide +kernel) color0_search_0 color0_step_0
+      (by decide +kernel) color0_search_0 color0_near_0
 
-theorem color0_valid : color0.Valid tables sym.per :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
-    Or.inl (by decide), color0_edge, color0_dart, color0_vertex, color0_star,
-    color0_start⟩
+theorem color0_valid : color0.Valid good.valid sym.per where
+  graph := color0_graph
+  hper := by decide
+  hsys := by decide
+  hlim := Or.inl (by decide)
+  nopar := HomTables.noPar tables0_valid hom0_valid
+      (forall_lt_of_seg
+        (HomTables.ok_of_keyIn (D := tables0) (H := hom0) hom0_key_seg_0))
+  detects := HomTables.detects tables0_valid hom0_valid
+  sig_nb := fun _ hq => HomTables.dsig_nb hom0_valid hq
+  slot := forall_lt_of_seg
+      (ColorTables.ok_of_slotIn (K := color0) color0_slot_seg_0)
+  start := color0_start
 
 /-- The colored triangulation: 2688 triangles, 528 vertices. -/
-noncomputable def triangulation : ColorTriangulation := Tables.toTriangulation tables_valid
+noncomputable def triangulation : ColorTriangulation := Tables.toTriangulation good.valid
 
 /-- The checks have rank `528 - 2`: the code has `1636` logical qubits. -/
 theorem finrank_H1 : Module.finrank (ZMod 2) triangulation.homologicalCode.H1 = 1636 :=
-  (Tables.finrank_H1 tables_valid rank_valid (by decide)).trans (by decide)
+  good.finrank_H1.trans (by decide +kernel)
 
 /-- The color code: 2688 qubits, 1636 logical qubits. Its stabilizer group is
 generated by the X check and the Z check of every vertex. -/
@@ -139,8 +169,8 @@ theorem stabilizerCode_toStabilizerGroup :
 
 /-- The lower and the upper bound for the chain-complex form of the code. -/
 theorem triangulation_hasCodeDistance : HasCodeDistance triangulation.stabilizerCode 8 :=
-  Tables.hasCodeDistance_of_colorSym (X := witnessX) (Z := witnessZ) tables_valid
-    sym_valid color0_valid colorsym_valid (by decide +kernel) (by decide) (by decide)
+  Tables.hasCodeDistance_of_colorSym (X := witnessX) (Z := witnessZ) good.valid
+    good.sym color0_valid colorsym_valid (by decide +kernel) (by decide) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 

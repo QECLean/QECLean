@@ -92,10 +92,38 @@ Each certified instance has
 - `hasCodeDistance : HasCodeDistance stabilizerCode d`;
 - `stabilizerCodeWithDistance : StabilizerCodeWithDistance n k d`.
 
-The number of logical qubits is `n − 2 (nv − 2)` for `nv` vertices
-(`ColorTriangulation.finrank_H1_eq`): the checks of the three colors have the
-same sum, and a *peeling order* on the vertices (file `Rank.lean`) shows that
-there is no other relation.
+The number of logical qubits is `n − 2 (nv − 2)` for `nv` vertices: the checks
+of the three colors have the same sum, and on a connected triangulation there
+is no other relation (`ColorTriangulation.finrank_H1_eq_of_connected`).
+
+## Only the tiling is stored
+
+A code of side two or four is the color code of the tiling with every triangle
+cut into four along the midpoints of its sides, once or twice. An instance
+stores the tables of the tiling only. The triangulation of the code is
+*computed* from them (`Tables.subdivide`: the triangle `q` becomes `4 q + i`,
+the corner at its vertex of color `i` for `i < 3` and the center for `i = 3`),
+and what a certificate needs of it is checked on the tiling and passed on by
+theorems (`Tables.Good.subdivide`):
+
+- the tables are valid, and so are the automorphisms, which act on `4 q + i`
+  through `q`, and the symmetry that permutes the colors;
+- the walk around every vertex closes up, after six steps around a midpoint;
+- the triangulation is connected, which gives the number of logical qubits;
+- the restricted lattices have no parallel edges
+  (`Tables.noPar_subdivide`), because no two triangles of the tiling share
+  two sides;
+- signatures that detect the homology of a restricted lattice of the tiling
+  do so in the subdivision, with the signature of a side moved to the side
+  between a center and its corner (`Tables.detects_subdivide`). The
+  tree–cotree certificate (`HomTables`) therefore has the size of the tiling,
+  which is a sixteenth of the code at side four.
+
+The automorphisms are not stored either. The triangles of the tiling are the
+elements of a group, with triangle `0` the identity, and `nb g` is right
+multiplication by the reflection `g`. Left multiplication by `g` is then
+`q ↦ inv (nb g (inv q))`, so one table of inverses gives the three
+automorphisms (`sym0`).
 
 ## How a distance is proved
 
@@ -108,7 +136,7 @@ restricts to a chain `γ` of the restricted lattice `R_c`, with weight
    null-homologous (`boundaries_eq_resBoundaries_inf`), so it is enough to
    bound, for two colors, the zero-syndrome chains with nontrivial restriction.
    When the triangulation has a symmetry that moves one color to another
-   (`IsAutPerm`, checked from the tables of `colorsym`), the bound for one
+   (`IsAutPerm`, checked from the tables of `colorsym0`), the bound for one
    color gives the bound for the other
    (`Tables.hasCodeDistance_of_colorSym`), and only one color is searched.
    Every tiling here has one except that of `C80640`, which carries two
@@ -131,6 +159,14 @@ restricts to a chain `γ` of the restricted lattice `R_c`, with weight
    crosses edges of type at least `t`. Each cycle is then found from one
    rotation instead of all of them, which makes the searches about sixteen
    times smaller.
+
+   The restricted lattice has no table of its own. An edge is named by the
+   smaller of its two triangles, the steps at a vertex are found by walking
+   around it (`Tables.starAdj`), and the search potentials (the distance to
+   the start, and the least length of a way back that is compatible with the
+   signature) are stored on a ball of radius `(d − 2) / 2` around the start
+   only. Outside the ball they take a default value at which the search
+   stops (`NearOK`, `stepOK_of_near`).
 3. A minimum-weight restriction is a single simple cycle as long as
    `d − 2 < sys + g`, where `sys` is the restricted systole and `g` bounds the
    girth of `R_c`: `g = 3` (no parallel edges) always, and `g = 5` when the
@@ -157,11 +193,11 @@ restricts to a chain `γ` of the restricted lattice `R_c`, with weight
 
 ## Files of an instance
 
-- `Data.lean`: the triangulation, its automorphisms, the color-moving
-  symmetry, the peeling order for the rank, the two witnesses;
-- `Color<c>Data.lean`: for the certified color (two of them for `C80640`),
-  the edge numbering and edge types, the signatures with a tree–cotree
-  certificate, and the search potentials;
+- `Data.lean`: the tables of the tiling (`tables0`: neighbors, vertices,
+  colors), the table of group inverses, the sides and the color-moving
+  symmetry of the tiling, the tree–cotree certificate of the certified color
+  (two of them for `C80640`), the definitions of the subdivisions, the search
+  potentials on the ball, and the two witnesses;
 - `Check<k>.lean`: the kernel checks, each a `decide +kernel` on a range of a
   table or on a part of a search;
 - `Code.lean`: the assembly, ending in `stabilizerCodeWithDistance`.
@@ -179,10 +215,13 @@ generator applies them:
 - tables are small blocks behind a tree of definitions, never one big
   number (a lookup then copies one block, not the table);
 - a check over a table is one theorem per range of a few hundred entries
-  (`edgeIn lo hi`, …, joined by `seg_join`);
-- a search costs about 0.4 MB per node, so a search of more than a few
+  (`tables0.checkIn lo hi`, …, joined by `seg_join`);
+- a search costs about 0.7 MB per node, so a search of more than about two
   thousand nodes is cut into the searches below its branches
   (`SearchData.dfsSub`, `searchSub_of_children`), one theorem per part.
+
+A lookup in the tables of a subdivision is a few divisions by four and one
+lookup in the tables of the tiling, and costs little more than a stored one.
 
 ## Regenerating and building
 
@@ -191,30 +230,32 @@ scripts/hypcolor/regen.sh NAME...       # tables and checks, from the tiling
 scripts/hypcolor/build.sh NAME...       # one file at a time, under the guard
 ```
 
-`regen.sh` holds the table of instances (tiling spec, side, the two colors,
-the quoted parameters) and calls `gen.py`, which looks for a color-moving
-symmetry and certifies only the first color when it finds one
-(`HYPCOLOR_TWO=1` forces two color certificates). The tilings are constructed by
-`tools/hypdist` (not part of this repository; set `HYPDIST`). The generator
+`regen.sh` holds the table of instances (tiling spec, side, the quoted
+parameters) and calls `gen.py`. The generator orders the colors by their
+restricted systole and certifies the first one that a symmetry of the tiling
+moves to another color; without such a symmetry it certifies the first two
+(`HYPCOLOR_TWO=1` forces two color certificates). The tilings are constructed
+by `tools/hypdist` (not part of this repository; set `HYPDIST`). The generator
 mirrors the Lean checks in Python and fails early on a bad certificate.
 
-**Always build an instance with `build.sh`**, never through an umbrella on a
-cold cache: Lake would start several check files at once, and each needs
-3–5 GB. `build.sh` runs every file through `guard.sh`, which kills the job
-when the machine runs short of memory and refuses to start while another Lean
-compile is running. Once the instances are built, `lake build` only replays
-them.
+**Build an instance with `build.sh`**, not through an umbrella on a cold
+cache: Lake would start several check files at once. `build.sh` runs every
+file through `guard.sh`, which kills the job when the machine runs short of
+memory and refuses to start while another Lean compile is running. Once the
+instances are built, `lake build` only replays them.
 
-Build times on a 16 GB laptop: half a minute (`C1344`) to a few minutes for
-the codes up to 15 000 qubits (eighteen minutes for all thirteen); four to
-twelve minutes each from `C21120` to `C34944`; about forty minutes each for
-`C78336`, `C80640`, `C97152a` and `C97152b`; one to two hours each for
-`C124800` and `C194304`; about five hours for `C238080`. Up to `C194304` no
-file takes more than five minutes, and most take about one. `C238080` is the
-exception: its color data and a few of its edge and square check files take
-four and a half to five and a half minutes (the generator's estimate for
-these two checks is two to three times too low here), so it needs
-`GUARD_SECS=600`. `BUILD_FROM=Check55` takes up a batch again at that file.
+Measured on a 16 GB laptop, one file at a time with `LEAN_NUM_THREADS=1`
+(sums of the per-file times):
+
+- the thirteen codes of the default umbrella: about 10 minutes together,
+  between 10 s (`C1600`) and 110 s (`C15600`) each;
+- the eleven further codes below 200 000 qubits: about 27 minutes together,
+  the longest being `C97152b` (6 minutes) and `C124800` (4 minutes);
+- `C238080`: 65 minutes, in 66 check files.
+
+No file takes more than 80 s, and none needs more than 4.1 GB, of which about
+2.1 GB is the imported library. The 25 instances are 12 MB of source
+(177 000 lines) in 117 check files.
 
 ## What the certificate does not cover
 

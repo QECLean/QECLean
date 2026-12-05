@@ -210,9 +210,9 @@ def okShort (acc : List ℕ) : Bool :=
 /-- The data of the first search of the base dart `q0`: as `searchData`, with
 the nested cuts of `okCutSkip`. -/
 def searchDataRest (q0 : ℕ) : SearchData where
-  adj := fun v => (K.adj v).filter fun st => Nat.ble (q0 % K.per) (K.etab st.1)
+  adj := fun v => (K.adj D v).filter fun st => Nat.ble (q0 % K.per) (K.etab D st.1)
   sig := K.sig
-  s := K.left D (K.num q0)
+  s := K.left D (K.num D q0)
   d0 := K.d0 (K.sclass q0)
   d1 := K.d1 (K.sclass q0)
   pre := K.pre (K.sclass q0)
@@ -223,16 +223,16 @@ def searchDataRest (q0 : ℕ) : SearchData where
 /-- The first search from the base dart `q0` below a path of branch choices
 (see `SearchData.dfsSub`). -/
 def searchSubRest (q0 : ℕ) (π : List ℕ) : Bool :=
-  (K.searchDataRest D q0).dfsSub π (K.lim - 1) (K.right D (K.num q0)) (K.sig (K.num q0))
-    (1 <<< K.right D (K.num q0)) [K.num q0]
-    (addComp [] (K.faceL D (K.num q0)) (K.faceR D (K.num q0)))
+  (K.searchDataRest D q0).dfsSub π (K.lim - 1) (K.right D (K.num D q0))
+    (K.sig (K.num D q0)) (1 <<< K.right D (K.num D q0)) [K.num D q0]
+    (addComp [] (K.faceL D (K.num D q0)) (K.faceR D (K.num D q0)))
 
 /-- A search below a path succeeds if it succeeds below each of its branches. -/
-theorem searchSubRest_of_children {dmax : ℕ} (hlen : ∀ v, (K.adj v).length ≤ dmax) {q0 : ℕ}
-    {π : List ℕ} (h : ∀ i < dmax, K.searchSubRest D q0 (π ++ [i]) = true) :
+theorem searchSubRest_of_children {q0 : ℕ} {π : List ℕ}
+    (h : ∀ i < K.dmax, K.searchSubRest D q0 (π ++ [i]) = true) :
     K.searchSubRest D q0 π = true :=
   (K.searchDataRest D q0).dfsSub_of_children
-    (fun v => (List.length_filter_le _ _).trans (hlen v)) π _ _ _ _ _ _ h
+    (fun v => (List.length_filter_le _ _).trans (K.length_adj_le D v)) π _ _ _ _ _ _ h
 
 /-- The first searches below several branches of a path at once. -/
 def searchSubsRest (q0 : ℕ) (π is : List ℕ) : Bool :=
@@ -246,13 +246,13 @@ theorem searchSubRest_of_searchSubsRest {q0 : ℕ} {π is : List ℕ}
 /-- The Boolean check of the first search from the base dart `q0`, without
 the potential conditions on the edges. -/
 def searchCheckRest (q0 : ℕ) : Bool :=
-  decide (K.pre (K.sclass q0) (K.left D (K.num q0)) = 0) &&
-    decide (K.d0 (K.sclass q0) (K.left D (K.num q0)) = 0) &&
+  decide (K.pre (K.sclass q0) (K.left D (K.num D q0)) = 0) &&
+    decide (K.d0 (K.sclass q0) (K.left D (K.num D q0)) = 0) &&
     K.searchSubRest D q0 []
 
 theorem searchCheckRest_of_searchSubRest {q0 : ℕ}
-    (hpre : K.pre (K.sclass q0) (K.left D (K.num q0)) = 0)
-    (hd0 : K.d0 (K.sclass q0) (K.left D (K.num q0)) = 0)
+    (hpre : K.pre (K.sclass q0) (K.left D (K.num D q0)) = 0)
+    (hd0 : K.d0 (K.sclass q0) (K.left D (K.num D q0)) = 0)
     (h : K.searchSubRest D q0 [] = true) : K.searchCheckRest D q0 = true := by
   simp only [searchCheckRest, Bool.and_eq_true, decide_eq_true_eq]
   exact ⟨⟨hpre, hd0⟩, h⟩
@@ -260,48 +260,42 @@ theorem searchCheckRest_of_searchSubRest {q0 : ℕ}
 /-- The second search from the base dart `q0`: all the closed walks through
 its edge of at most `lim - sys` edges, through edges of at least its type. -/
 def shortCheck (q0 : ℕ) : Bool :=
-  ((K.searchDataRest D q0).short (K.num q0) (K.okShort D)).dfs (K.lim - K.sys - 1)
-    (K.right D (K.num q0)) 1 (1 <<< K.right D (K.num q0)) [K.num q0] []
+  ((K.searchDataRest D q0).short (K.num D q0) (K.okShort D)).dfs (K.lim - K.sys - 1)
+    (K.right D (K.num D q0)) 1 (1 <<< K.right D (K.num D q0)) [K.num D q0] []
 
 /-- The conditions for the base dart `q0`: valid potentials on the edges of at
 least its type, and two successful searches. -/
 def StartRestOK (q0 : ℕ) : Prop :=
-  K.pre (K.sclass q0) (K.left D (K.num q0)) = 0 ∧
-    K.d0 (K.sclass q0) (K.left D (K.num q0)) = 0 ∧
-    (∀ e < K.ne, K.etab e < q0 % K.per ∨
-      (K.StepOK (K.sclass q0) (K.left D e) (K.right D e) (K.sig e) ∧
-        K.StepOK (K.sclass q0) (K.right D e) (K.left D e) (K.sig e))) ∧
+  K.pre (K.sclass q0) (K.left D (K.num D q0)) = 0 ∧
+    K.d0 (K.sclass q0) (K.left D (K.num D q0)) = 0 ∧
+    (∀ i < K.nball, K.NearOK D (K.sclass q0) (q0 % K.per) (K.ball i)) ∧
     K.searchSubRest D q0 [] = true ∧ K.shortCheck D q0 = true
 
 /-- The conditions for a base dart from its two searches and the potential
-conditions of its class on all edges. -/
-theorem startRestOK_of_searchCheck {q0 j t : ℕ} (hj : K.sclass q0 = j) (ht : q0 % K.per = t)
+conditions of its class at the vertices of the region. -/
+theorem startRestOK_of_searchCheck {q0 j t : ℕ} (hj : K.sclass q0 = j) (ht : t ≤ q0 % K.per)
     (h : K.searchCheckRest D q0 = true) (hshort : K.shortCheck D q0 = true)
-    (hs : ∀ e < K.ne, K.etab e < t ∨
-      (K.StepOK j (K.left D e) (K.right D e) (K.sig e) ∧
-        K.StepOK j (K.right D e) (K.left D e) (K.sig e))) : K.StartRestOK D q0 := by
+    (hs : ∀ i < K.nball, K.NearOK D j t (K.ball i)) : K.StartRestOK D q0 := by
   subst hj
-  subst ht
   simp only [searchCheckRest, Bool.and_eq_true, decide_eq_true_eq] at h
-  exact ⟨h.1.1, h.1.2, hs, h.2, hshort⟩
+  exact ⟨h.1.1, h.1.2, fun i hi => (hs i hi).mono D K ht, h.2, hshort⟩
 
+variable {D} in
 /-- The certificate is valid in the regime of two cycles, with base darts
 `q0 < per`. -/
-structure ValidRest (per : ℕ) : Prop where
-  hc : K.c < 3
-  ha : K.a < 3
-  hb : K.b < 3
-  hac : K.a ≠ K.c
-  hbc : K.b ≠ K.c
-  hab : K.a ≠ K.b
+structure ValidRest (hD : D.Valid) (per : ℕ) : Prop where
+  graph : K.Graph D
   hper : K.per = per
   hsys : K.sys ≤ K.lim + 1
   hlim : K.lim < K.sys + 12
   square : ∀ u < D.nv, K.SquareOK D u
-  edge : ∀ e < K.ne, K.EdgeOK D e
-  dart : ∀ q < D.n, K.DartOK D q
-  vertex : ∀ f < D.nv, K.VertexOK D f
-  star : ∀ f < D.nv, K.StarOK D f
+  /-- The restricted lattice has no parallel edges. -/
+  nopar : (Tables.toTriangulation hD).NoPar ⟨K.c, graph.hc⟩
+  /-- The signatures detect the homology of the restricted lattice. -/
+  detects : (Tables.toTriangulation hD).Detects ⟨K.c, graph.hc⟩ fun q : Fin D.n => K.sig q.val
+  /-- The two triangles of an edge have the same signature. -/
+  sig_nb : ∀ q < D.n, K.sig (D.nb K.c q) = K.sig q
+  slot : ∀ u < D.nv, K.SlotOK u
   start : ∀ q0 < per, q0 % K.per ≤ D.nb K.c q0 % K.per → K.StartRestOK D q0
 
 end ColorTables

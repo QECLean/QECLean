@@ -39,8 +39,24 @@ See [RELEASING.md](RELEASING.md) for how to cut a release.
   most one more short cycle, and two searches certify the bound
   (`lt_chainWeight_of_search_rest`, `ColorTables.ValidRest`,
   `Tables.hasCodeDistance_of_colorSym_rest`).
-- `Framework/ColorSurface/Rank`: the number of logical qubits of a color code
-  on a connected surface, `n - 2 (nv - 2)` (`finrank_H1_eq`).
+- `Framework/ColorSurface/Rank`, `Connected`: the number of logical qubits of
+  a color code on a connected surface, `n - 2 (nv - 2)`, from a peeling order
+  on the vertices (`finrank_H1_eq`) or from connectivity alone
+  (`finrank_H1_eq_of_connected`).
+- `Framework/ColorSurface/Subdivision`: the midpoint subdivision of a colored
+  triangulation (`ColorTriangulation.Subdivision`). Signatures that detect the
+  homology of a restricted lattice do so in the subdivision
+  (`Subdivision.detects`), whose restricted lattices have no parallel edges
+  (`Subdivision.noPar`). On tables the subdivision is computed, not stored
+  (`Tables.subdivide`, `SideTables`), and the certificates of a triangulation
+  pass to it by theorems (`Tables.Good.subdivide`, `Tables.detects_subdivide`,
+  `SymTables.subdivide_valid`, `ColorSymTables.subdivide_valid`), so that a
+  fine-grained code is certified from the tables of its tiling. The
+  per-color certificate (`ColorTables`) names an edge of the restricted
+  lattice by its smaller triangle, finds the steps at a vertex by walking
+  around it (`Tables.starAdj`) and stores the search potentials on a ball
+  around the start only (`NearOK`); the tree–cotree certificate of the
+  tiling is `HomTables`.
 - `Codes/HyperbolicColor`: 25 semi-hyperbolic color codes of arXiv:2610.03682
   as `StabilizerCodeWithDistance n k d`, from `[[1344, 340, 12]]` to
   `[[238080, 9304, 32]]`, with the exact distances the paper leaves as ranges;

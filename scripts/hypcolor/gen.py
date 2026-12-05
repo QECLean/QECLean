@@ -1,23 +1,29 @@
 """Generate the kernel-checked certificate of a semi-hyperbolic color code.
 
-    python3 scripts/hypcolor/gen.py SPEC L NAME OUTDIR c1,c2 "doc line"
+    python3 scripts/hypcolor/gen.py SPEC L NAME OUTDIR "doc line"
 
 SPEC and L are a tiling spec and a side length as in tools/hypdist/codes.txt,
-NAME is the Lean namespace, OUTDIR the directory of the instance, and c1,c2
-the two colors whose restrictions are searched. The construction of the tiling
-is imported from tools/hypdist (HYPDIST environment variable; default: the
-untracked directory of the main checkout). Nothing computed here is trusted:
-every table written is re-checked by the kernel. The asserts and `simulate`
-mirror the Lean checks so that a bad certificate is caught here rather than
-by a slow build.
+NAME is the Lean namespace and OUTDIR the directory of the instance. The
+construction of the tiling is imported from tools/hypdist (HYPDIST environment
+variable; default: the untracked directory of the main checkout). Nothing
+computed here is trusted: every table written is re-checked by the kernel.
+The asserts and `simulate` mirror the Lean checks so that a bad certificate is
+caught here rather than by a slow build.
+
+Only the tiling is written out as tables. A code of side 2 or 4 is the color
+code of the tiling subdivided once or twice: its triangulation is computed in
+Lean from the tables of the tiling (`Tables.subdivide`), and so are the walks
+around its vertices, the adjacency lists of its restricted lattices and the
+signatures of its edges. What is stored at the fine level is the potentials of
+the cycle searches, on the ball around the base that the searches can reach.
 
 Files written to OUTDIR:
 
-  Data.lean          triangulation, symmetry, rank certificate, witnesses
-  Color<c>Data.lean  the certificate of the color c
-  Check<k>.lean      the kernel checks, cut into ranges and packed into files
-                     of bounded estimated running time
-  Code.lean          the assembly: validity, k, the distance
+  Data.lean       the tiling, its symmetries, the tree-cotree certificates,
+                  the potentials of the searches, the witnesses
+  Check<k>.lean   the kernel checks, cut into ranges and packed into files
+                  of bounded estimated running time
+  Code.lean       the assembly: validity, k, the distance
 
 The kernel keeps every intermediate term of one `decide +kernel`, so tables
 are emitted as small blocks behind a tree of definitions, signatures as lists
@@ -36,28 +42,39 @@ from tilings import tiling  # noqa: E402
 from witness import string_logical, left_action, syndrome_zero  # noqa: E402
 
 LEAF_BITS = 65536
-# estimated kernel seconds per item of each check, and per theorem (measured;
-# a table lookup costs about 40 microseconds, decoding an adjacency list a few
-# milliseconds, which dominates the edge and square checks: 5 to 15 ms each)
-RATE = dict(tables=0.0040, sym=0.0040, dart=0.0010, edge=0.010, vertex=0.0010, square=0.012,
-            colorsym=0.0020, star=0.0025, rank=0.0025, step=0.0009, node=0.0015, closed=0.012, cut=0.05)
-THEOREM_SECONDS = 0.7
-# The kernel retains every intermediate term of one theorem: measured megabytes
-# per item. A range is cut so that one theorem stays below SEG_MB.
-MEM = dict(tables=1.0, sym=0.8, dart=0.3, edge=1.2, vertex=0.3, star=0.6, square=1.0, colorsym=0.6,
-           rank=0.3, step=0.18)
+# a table block is written as pieces of 92 hexadecimal digits (`packChunks`)
+CHUNK_BITS = 368
+# estimated kernel seconds per item of each check, and per theorem: the times
+# measured on a 16 GB laptop (per theorem, with `-Dprofiler=true`, on C12180,
+# C12288, C21504, C78336, C97152b and C124800), with a fifth added. A lookup in
+# the table of a subdivision costs little more than one in a stored table.
+RATE = dict(tables=0.0021, sym=0.0018, vertex=0.0021, conn=0.00016, deg=0.00004, digon=0.00016,
+            sides=0.0006, side=0.00013, colorsym=0.00042, edge=0.00026, key=0.00025,
+            dart=0.00016, tree=0.00026, star=0.0025, slot=0.00008, near=0.0025, square=0.0045,
+            node=0.0030, closed=0.014, cut=0.02)
+THEOREM_SECONDS = 0.1
+# The kernel retains every intermediate term of one theorem: megabytes per
+# item. A range is cut so that one theorem stays below SEG_MB.
+MEM = dict(tables=1.0, sym=0.8, vertex=0.6, conn=0.1, deg=0.05, digon=0.2, sides=0.5, side=0.2,
+           colorsym=0.6, edge=0.4, key=0.3, dart=0.3, tree=0.3, star=0.6, slot=0.1, near=2.0,
+           square=4.0)
 SEG_MB = float(os.environ.get("HYPCOLOR_SEG_MB", "450"))
 SEG_SECONDS = float(os.environ.get("HYPCOLOR_SEG", "40"))
-FILE_SECONDS = float(os.environ.get("HYPCOLOR_FILE", "90"))
+FILE_SECONDS = float(os.environ.get("HYPCOLOR_FILE", "75"))
 # A search is cut into subtrees of at most this many nodes, a closed walk
-# counting for 8: the kernel keeps about 0.2 MB per unit until the theorem ends.
-SEARCH_CAP = int(os.environ.get("HYPCOLOR_SEARCH", "5000"))
+# counting for 8: the kernel keeps its terms until the theorem ends.
+SEARCH_CAP = int(os.environ.get("HYPCOLOR_SEARCH", "2000"))
 # In the regime of two cycles (`lim >= sys + 5`) the nested cuts grow large:
 # their cost is counted by the vertices they walk around, this many for the
 # time and memory of one cut of the other regime.
 CUT_UNIT = 25
+REST_CUT_RATE = 0.06
 # estimated kernel seconds for one ball of the shrunk lattice (`okShort`)
-BALL_SECONDS = 0.6
+BALL_SECONDS = 2.0
+# whether the searches from the same vertex share their potentials
+SHARE = int(os.environ.get("HYPCOLOR_SHARE", "1"))
+# the radius of the stored ball, relative to half the length of the walks
+RADIUS = int(os.environ.get("HYPCOLOR_RADIUS", "0"))
 
 
 def weight(nodes, closed, cuts):
@@ -108,27 +125,177 @@ def join_term(leaves):
         if hi - lo == 1:
             return "(%s)" % leaves[lo]
         mid = (lo + hi + 1) // 2
-        return "(seg_join\n%s%s\n%s%s)" % (ind, tree(lo, mid, ind + "  "), ind, tree(mid, hi, ind + "  "))
-    return "forall_lt_of_seg\n    " + tree(0, len(leaves), "      ")
+        nxt = ind + "  " if len(ind) < 12 else ind
+        return "(seg_join\n%s%s\n%s%s)" % (ind, tree(lo, mid, nxt), ind, tree(mid, hi, nxt))
+    out = []
+    for line in ("forall_lt_of_seg\n    " + tree(0, len(leaves), "      ")).split("\n"):
+        body = line.rstrip(")")
+        if len(line) > 96:
+            # the closing parentheses of a deep tree on a line of their own
+            out.append(body + ")")
+            out.append(" " * (len(body) - len(body.lstrip())) + line[len(body) + 1:])
+        else:
+            out.append(line)
+    return "\n".join(out)
+
+
+# ------------------------------------------------- the tiling and its levels
+def relabel(tab):
+    """The group table with its elements renumbered breadth first from the
+    identity: neighbouring triangles get nearby numbers."""
+    order, new = [0], {0: 0}
+    for g in order:
+        for x in range(3):
+            h = tab[g][x]
+            if h not in new:
+                new[h] = len(order)
+                order.append(h)
+    assert len(order) == len(tab)
+    return [[new[tab[g][x]] for x in range(3)] for g in order]
+
+
+class Level:
+    """A triangulation with a numbering of its sides: the mirror of the Lean
+    `Tables` and `SideTables`."""
+
+    def __init__(self, n, nv, nb, tri, col, lrep, deg, ne, snum, sdart, scol):
+        self.n, self.nv, self.nb, self.tri, self.col = n, nv, nb, tri, col
+        self.lrep, self.deg = lrep, deg
+        self.ne, self.snum, self.sdart, self.scol = ne, snum, sdart, scol
+
+    def check(self):
+        """Mirror of `Tables.Valid` (without the ranks), `VertexOK` and
+        `SideTables.Valid`."""
+        n, nv, nb, tri, col = self.n, self.nv, self.nb, self.tri, self.col
+        for q in range(n):
+            for c in range(3):
+                p = nb[q][c]
+                assert p < n and nb[p][c] == q and p != q and col[tri[q][c]] == c
+                assert all(tri[p][a] == tri[q][a] for a in range(3) if a != c)
+                e = self.snum[q][c]
+                assert e < self.ne and self.snum[p][c] == e and self.scol[e] == c
+                assert self.sdart[e] in (q, p)
+        for e in range(self.ne):
+            assert self.sdart[e] < n and self.scol[e] < 3
+            assert self.snum[self.sdart[e]][self.scol[e]] == e
+        cnt = [0] * nv
+        for q in range(n):
+            for c in range(3):
+                cnt[tri[q][c]] += 1
+        for v in range(nv):
+            r, d = self.lrep[v], self.deg[v]
+            assert tri[r][col[v]] == v and d > 0 and d % 2 == 0 and d == cnt[v]
+            for y, z in itertools.permutations([x for x in range(3) if x != col[v]]):
+                q = r
+                for _ in range(d // 2):
+                    q = nb[nb[q][y]][z]
+                assert q == r, "walk around a vertex"
+
+    def subdivide(self):
+        """Mirror of `Tables.subdivide` and `SideTables.subdivide`."""
+        n, nv, ne, snum, sdart, scol = self.n, self.nv, self.ne, self.snum, self.sdart, self.scol
+        N = 4 * n
+        nb, tri, num = [None] * N, [None] * N, [None] * N
+        for q in range(n):
+            for i in range(4):
+                r3, t3, s3 = [0] * 3, [0] * 3, [0] * 3
+                for x in range(3):
+                    if i == 3:
+                        r3[x] = 4 * q + x
+                    elif i == x:
+                        r3[x] = 4 * q + 3
+                    else:
+                        r3[x] = 4 * self.nb[q][3 - x - i] + i
+                    t3[x] = self.tri[q][x] if i == x else nv + snum[q][x]
+                    if i == 3 or i == x:
+                        s3[x] = 3 * q + x
+                    else:
+                        s3[x] = 3 * n + 2 * snum[q][3 - x - i] + (0 if i < x else 1)
+                nb[4 * q + i], tri[4 * q + i], num[4 * q + i] = r3, t3, s3
+        col = self.col + scol
+        lrep = [4 * self.lrep[v] + self.col[v] for v in range(nv)] + [4 * sdart[e] + 3 for e in range(ne)]
+        deg = self.deg + [6] * ne
+        dart2 = [4 * (e // 3) + 3 for e in range(3 * n)]
+        scol2 = [e % 3 for e in range(3 * n)]
+        for f in range(ne):
+            s = scol[f]
+            dart2 += [4 * sdart[f] + 1 - (s + 1) // 2, 4 * sdart[f] + 2 - s // 2]
+            scol2 += [2 - s // 2, 1 - (s + 1) // 2]
+        return Level(N, nv + ne, nb, tri, col, lrep, deg, 3 * n + 2 * ne, num, dart2, scol2)
+
+
+def base_level(code):
+    """The level of the tiling itself, from the construction of hypdist."""
+    n, nv, nb, tri = code.n, code.nv, code.nb, code.tri
+    lrep, deg = [None] * nv, [0] * nv
+    for q in range(n):
+        for c in range(3):
+            v = tri[q][c]
+            deg[v] += 1
+            if lrep[v] is None:
+                lrep[v] = q
+    h = n // 2
+    snum, sdart = [[0] * 3 for _ in range(n)], [0] * (3 * h)
+    for x in range(3):
+        r = 0
+        for q in range(n):
+            if q < nb[q][x]:
+                snum[q][x] = snum[nb[q][x]][x] = x * h + r
+                sdart[x * h + r] = q
+                r += 1
+        assert r == h
+    return Level(n, nv, nb, tri, list(code.vcol), lrep, deg, 3 * h, snum, sdart,
+                 [e // h for e in range(3 * h)])
+
+
+def fine_code(tab, L, lv):
+    """The triangulation of a level as a `Code` of hypdist, for its systoles
+    and its logical operators: triangle `per * g + t` is the triangle `t` of
+    the copy `g` of the base triangle."""
+    code = Code.__new__(Code)
+    code.tab, code.L = tab, L
+    code.n, code.per, code.tri, code.nb = lv.n, L * L, lv.tri, lv.nb
+    code.nv, code.vcol, code.vdeg = lv.nv, lv.col, lv.deg
+    code.chi = lv.nv - lv.n // 2
+    code.b1 = 2 - code.chi
+    code._edges, code._sig = {}, None
+    return code
 
 
 class Gen:
     def __init__(self, spec, L, name):
         self.spec, self.L, self.name = spec, L, name
-        self.code = code = Code(tiling(spec), L)
+        self.tab = tab = relabel(tiling(spec))
+        self.base = lv = base_level(Code(tab, 1))
+        lv.check()
+        self.levels = [lv]
+        while 2 ** (len(self.levels) - 1) < L:
+            lv = lv.subdivide()
+            lv.check()
+            self.levels.append(lv)
+        assert 2 ** (len(self.levels) - 1) == L, "the side is a power of two"
+        self.fine = lv
+        self.code = code = fine_code(tab, L, lv)
         self.n, self.nv, self.per = code.n, code.nv, code.per
-        # a search node updates a mask with one bit per vertex: measured
-        # 1.4 ms per node at 3.5k vertices, 3.5 ms at 47k
-        RATE["node"] = 0.0010 + 5.5e-8 * code.nv
+        self.k = self.n - 2 * (self.nv - 2)
+        assert self.k == 2 * code.b1
+        self.M = max(6, max(self.base.deg))
+        self.dmax = (self.M + 1) // 2
+        self.star = [[] for _ in range(self.nv)]
+        for q in range(self.n):
+            for c in range(3):
+                self.star[lv.tri[q][c]].append(q)
         self.out = []
         self.tabs = {}
-        self.checks = []   # (theorem text, estimated seconds, colors used)
+        self.checks = []   # (theorem text, estimated seconds)
         self.segs = {}     # key -> list of (theorem name, lo, hi)
-        self.sclass = {}   # color -> class of each base dart
         self.wide = {}     # color -> whether the search runs beyond sys + 2
         self.rest = {}     # color -> whether a second cycle is possible (beyond sys + 4)
         self.asm = {}      # color -> the theorems assembling the split searches
         self.need = {}     # color -> the base darts that are searched from
+        self.sclass = {}   # color -> the class of potentials of each base dart
+        self.ctype = {}    # color -> the least type of each class
+        self.sys = {}      # color -> the lower bound on the restricted systole used
 
     # ---------------------------------------------------------- Lean output
     def emit(self, s=""):
@@ -145,8 +312,8 @@ class Gen:
             x = pack(blk, width)
             chunks = []
             while x:
-                chunks.append(x & ((1 << 256) - 1))
-                x >>= 256
+                chunks.append(x & ((1 << CHUNK_BITS) - 1))
+                x >>= CHUNK_BITS
             self.emit("/-- Block %d of the table `%s` (%d-bit entries). -/" % (j, name, width))
             if not chunks:
                 self.emit("def %s_L%d : ℕ := 0" % (name, j))
@@ -183,6 +350,24 @@ class Gen:
             return nm + " k"
         build(0, len(blocks), top=True)
         return width
+
+    def rank_table(self, name, members, size, rows=1):
+        """The sets `members[r]` of numbers below `size` as one table of
+        blocks: 32 membership bits, and above them the number of members of
+        the earlier blocks (`rankAt`). The block of the position `p` of the
+        set `r` is the entry `rows * (p / 32) + r`."""
+        nblk = size // 32 + 1
+        vals = [0] * (nblk * rows)
+        for r, mem in enumerate(members):
+            mask = [0] * nblk
+            for p in mem:
+                assert 0 <= p < size
+                mask[p // 32] |= 1 << (p % 32)
+            base = 0
+            for k in range(nblk):
+                vals[rows * k + r] = (base << 32) | mask[k]
+                base += bin(mask[k]).count("1")
+        self.table(name, vals)
 
     def look(self, name, index, indent="    "):
         width, m = self.tabs[name]
@@ -221,7 +406,7 @@ class Gen:
         self.out = []
         return size
 
-    def segmented(self, key, total, kind, stmt, colors=()):
+    def segmented(self, key, total, kind, stmt):
         """Cut the check `stmt % (lo, hi)` over [0, total) into ranges."""
         rate = RATE[kind]
         size = max(1, min(int(SEG_SECONDS / rate), int(SEG_MB / MEM[kind])))
@@ -231,7 +416,7 @@ class Gen:
             hi = min(total, lo + size)
             nm = "%s_seg_%d" % (key, len(names))
             self.checks.append(("theorem %s :\n    %s = true := by\n  decide +kernel" % (nm, stmt % (lo, hi)),
-                                (hi - lo) * rate + THEOREM_SECONDS, set(colors)))
+                                (hi - lo) * rate + THEOREM_SECONDS))
             names.append((nm, lo, hi))
             lo = hi
             if total == 0:
@@ -242,40 +427,38 @@ class Gen:
         """The Lean term proving the condition on [0, total) from the ranges."""
         return join_term(["%s %s" % (ok, nm) for nm, _, _ in self.segs[key]])
 
-    # ------------------------------------------- triangulation and symmetry
-    def base(self):
-        code, n, nv = self.code, self.n, self.nv
-        wq, wv = bits(n - 1), bits(nv - 1)
-        self.wq, self.wv = wq, wv
-        self.table("nbTab", [code.nb[q][c] for q in range(n) for c in range(3)], wq)
-        self.table("vtxTab", [code.tri[q][c] for q in range(n) for c in range(3)], wv)
-        self.table("colTab", code.vcol, 2)
-        rep = [None] * nv
-        self.star = [[] for _ in range(nv)]
+
+    # ------------------------------------------- the tiling and its symmetry
+    def tiling_tables(self):
+        lv = self.base
+        n, nv, nb, tri = lv.n, lv.nv, lv.nb, lv.tri
+        self.wq, self.wv = wq, wv = bits(n - 1), bits(nv - 1)
+        self.table("nbTab", [nb[q][c] for q in range(n) for c in range(3)], wq)
+        self.table("vtxTab", [tri[q][c] for q in range(n) for c in range(3)], wv)
+        self.table("colTab", lv.col, 2)
+        star = [[] for _ in range(nv)]
         for q in range(n):
             for c in range(3):
-                self.star[code.tri[q][c]].append(q)
-                if rep[code.tri[q][c]] is None:
-                    rep[code.tri[q][c]] = q
-        self.rep = rep
+                star[tri[q][c]].append(q)
         lrank = [[0] * 3 for _ in range(n)]
         for f in range(nv):
-            c = code.vcol[f]
-            dist = {rep[f]: 0}
-            dq = deque([rep[f]])
+            c = lv.col[f]
+            dist = {lv.lrep[f]: 0}
+            dq = deque([lv.lrep[f]])
             while dq:
                 q = dq.popleft()
                 for a in range(3):
-                    if a != c and code.nb[q][a] not in dist:
-                        dist[code.nb[q][a]] = dist[q] + 1
-                        dq.append(code.nb[q][a])
-            assert len(dist) == len(self.star[f])
+                    if a != c and nb[q][a] not in dist:
+                        dist[nb[q][a]] = dist[q] + 1
+                        dq.append(nb[q][a])
+            assert len(dist) == len(star[f])
             for q, d in dist.items():
                 lrank[q][c] = d
         self.table("lrankTab", [lrank[q][c] for q in range(n) for c in range(3)])
-        self.table("lrepTab", rep, wq)
-        self.emit("/-- The triangulation. -/")
-        self.emit("def tables : Tables where")
+        self.table("lrepTab", lv.lrep, wq)
+        self.table("degTab", lv.deg)
+        self.emit("/-- The tiling: %d triangles, %d vertices. -/" % (n, nv))
+        self.emit("def tables0 : Tables where")
         self.emit("  n := %d" % n)
         self.emit("  nv := %d" % nv)
         self.emit("  nb := fun c q => " + self.look("nbTab", "Nat.add (Nat.mul 3 q) c"))
@@ -284,12 +467,15 @@ class Gen:
         self.emit("  lrep := fun f => " + self.look("lrepTab", "f"))
         self.emit("  lrank := fun c q => " + self.look("lrankTab", "Nat.add (Nat.mul 3 q) c"))
         self.emit()
-        self.segmented("tables", n, "tables", "tables.checkIn %d %d")
-
-    def sym(self):
-        code, n, per = self.code, self.n, self.per
-        tab = code.tab
-        N = len(tab)
+        self.emit("/-- The number of triangles around a vertex of the tiling. -/")
+        self.emit("def deg0 (v : ℕ) : ℕ := " + self.look("degTab", "v"))
+        self.emit()
+        self.segmented("tables0", n, "tables", "tables0.checkIn %d %d")
+        self.segmented("vertex0", nv, "vertex", "tables0.vertexIn deg0 %d %d")
+        self.segmented("deg0", nv, "deg", "Tables.degIn deg0 %d %%d %%d" % self.M)
+        self.segmented("digon0", n, "digon", "tables0.digonIn %d %d")
+        # the automorphisms: left multiplication by the three generators
+        tab = self.tab
         auts = []
         for x in range(3):
             img = {0: tab[0][x]}
@@ -300,8 +486,9 @@ class Gen:
                     if tab[g][y] not in img:
                         img[tab[g][y]] = tab[img[g]][y]
                         dq.append(tab[g][y])
-            auts.append([img[g] for g in range(N)])
-        wl = [None] * N
+            auts.append([img[g] for g in range(n)])
+        # the word length: a rank that some generator decreases, on either side
+        wl = [None] * n
         wl[0] = 0
         dq = deque([0])
         while dq:
@@ -310,147 +497,179 @@ class Gen:
                 if wl[tab[g][y]] is None:
                     wl[tab[g][y]] = wl[g] + 1
                     dq.append(tab[g][y])
-        aut = [[auts[x][q // per] * per + q % per for q in range(n)] for x in range(3)]
-        arank = [wl[q // per] for q in range(n)]
         for q in range(n):
-            assert q < per or any(arank[aut[x][q]] < arank[q] for x in range(3))
+            assert q == 0 or any(wl[auts[x][q]] < wl[q] for x in range(3))
+            assert q == 0 or any(wl[nb[q][x]] < wl[q] for x in range(3))
             for x in range(3):
-                assert aut[x][aut[x][q]] == q
-                for c in range(3):
-                    assert aut[x][code.nb[q][c]] == code.nb[aut[x][q]][c]
-        self.table("autTab", [aut[x][q] for q in range(n) for x in range(3)], self.wq)
-        self.table("arankTab", arank)
-        self.emit("/-- Three automorphisms and the orbit certificate. -/")
-        self.emit("def sym : SymTables where")
-        self.emit("  aut := fun g q => " + self.look("autTab", "Nat.add (Nat.mul 3 q) g"))
-        self.emit("  per := %d" % per)
+                assert auts[x][auts[x][q]] == q
+                assert all(auts[x][nb[q][c]] == nb[auts[x][q]][c] for c in range(3))
+        # The triangles are the elements of a group, the neighbors of `q` are
+        # its products `q * x` with three generators, and the automorphisms
+        # are `q ↦ x * q`, which is `(q⁻¹ * x)⁻¹`: one table of inverses.
+        inv = [None] * n
+        inv[0] = 0
+        dq = deque([0])
+        while dq:
+            g = dq.popleft()
+            for y in range(3):
+                if inv[tab[g][y]] is None:
+                    inv[tab[g][y]] = auts[y][inv[g]]
+                    dq.append(tab[g][y])
+        aut3 = [[inv[nb[inv[q]][c]] for q in range(n)] for c in range(3)]
+        assert sorted(aut3) == sorted(auts), "the automorphisms from the inverses"
+        self.table("invTab", inv, wq)
+        self.table("arankTab", wl)
+        self.emit("/-- The inverse of a triangle, for the group structure in which the neighbors")
+        self.emit("of `q` are its products `q * x` with three generators `x`. -/")
+        self.emit("def inv0 (q : ℕ) : ℕ := " + self.look("invTab", "q"))
+        self.emit()
+        self.emit("/-- Three automorphisms of the tiling, `q ↦ x * q`, and the orbit certificate:")
+        self.emit("the rank of a triangle is its distance from the triangle `0`. -/")
+        self.emit("def sym0 : SymTables where")
+        self.emit("  aut := fun g q => inv0 (tables0.nb g (inv0 q))")
+        self.emit("  per := 1")
         self.emit("  arank := fun q => " + self.look("arankTab", "q"))
         self.emit()
-        self.segmented("sym", n, "sym", "sym.checkIn tables %d %d")
+        self.segmented("sym0", n, "sym", "sym0.checkIn tables0 %d %d")
+        self.segmented("conn0", n, "conn", "tables0.connIn sym0.arank %d %d")
+        if self.L > 1:
+            h = n // 2
+            self.rank_table("sideTab", [[q for q in range(n) if q < nb[q][c]] for c in range(3)], n, 3)
+            self.table("sdartTab", lv.sdart, wq)
+            self.emit("/-- The rank of the triangle `p` among the triangles smaller than their")
+            self.emit("neighbor across the side of the color `c`. -/")
+            self.emit("def sideRank (c p : ℕ) : ℕ :=")
+            self.emit("  rankAt (%s)" % self.look("sideTab", "Nat.add (Nat.mul 3 (Nat.div p 32)) c", "      "))
+            self.emit("    (Nat.mod p 32)")
+            self.emit()
+            self.emit("/-- The sides of the tiling: those of the color `c` are numbered from")
+            self.emit("`%d * c`, in the order of their smaller triangles. -/" % h)
+            self.emit("def sides0 : SideTables where")
+            self.emit("  ne := %d" % lv.ne)
+            self.emit("  num := fun c q => Nat.add (Nat.mul %d c) (sideRank c (Nat.min q (tables0.nb c q)))" % h)
+            self.emit("  dart := fun e => " + self.look("sdartTab", "e"))
+            self.emit("  scol := fun e => Nat.div e %d" % h)
+            self.emit()
+            self.segmented("sides0", n, "sides", "sides0.checkIn tables0 %d %d")
+            self.segmented("sides0s", lv.ne, "side", "sides0.sideIn tables0 %d %d")
+        # the levels
+        names = [("tables0", "sides0", "sym0", "deg0")]
+        for i in range(1, len(self.levels)):
+            t, s, y, d = names[-1]
+            last = i == len(self.levels) - 1
+            new = ("tables" if last else "tables%d" % i, "sides%d" % i,
+                   "sym" if last else "sym%d" % i, "deg" if last else "deg%d" % i)
+            self.emit("/-- The tiling subdivided %s. -/" % ("once" if i == 1 else "twice"))
+            self.emit("def %s : Tables := %s.subdivide %s" % (new[0], t, s))
+            self.emit()
+            if not last:
+                self.emit("/-- The sides of the subdivision. -/")
+                self.emit("def %s : SideTables := %s.subdivide %s" % (new[1], s, t))
+                self.emit()
+            self.emit("/-- The automorphisms of the subdivision. -/")
+            self.emit("def %s : SymTables := %s.subdivide" % (new[2], y))
+            self.emit()
+            self.emit("/-- The number of triangles around a vertex of the subdivision. -/")
+            self.emit("def %s : ℕ → ℕ := %s.subDeg %s" % (new[3], t, d))
+            self.emit()
+            names.append(new)
+        if self.L == 1:
+            self.emit("/-- The triangulation of the code is the tiling. -/")
+            self.emit("def tables : Tables := tables0")
+            self.emit()
+            self.emit("/-- Its automorphisms. -/")
+            self.emit("def sym : SymTables := sym0")
+            self.emit()
+            self.emit("/-- The number of triangles around a vertex. -/")
+            self.emit("def deg : ℕ → ℕ := deg0")
+            self.emit()
+            names.append(("tables", None, "sym", "deg"))
+        self.names = names
 
     # ------------------------------------------------- symmetry of the colors
-    def colorsym(self, c):
-        """A symmetry of the triangulation that moves the color `c`, if any:
-        a bijection of the triangles carrying the neighbor across the side of
-        color `x` to the neighbor across the side of color `pi[x]`."""
-        code, n, per, nb = self.code, self.n, self.per, self.code.nb
+    def colorsym(self, c, emit=True):
+        """A symmetry of the tiling that fixes the triangle `0` and moves the
+        color `c`, if any: a bijection of the triangles carrying the neighbor
+        across the side of color `x` to the neighbor across the side of color
+        `pi[x]`. Its subdivisions are symmetries of the fine triangulation."""
+        lv = self.base
+        n, nb = lv.n, lv.nb
         for pi in itertools.permutations(range(3)):
             if pi[c] == c:
                 continue
-            for t in range(per):
-                phi = [None] * n
-                phi[0] = t
-                dq, good, cnt = deque([0]), True, 1
-                while dq and good:
-                    q = dq.popleft()
-                    for x in range(3):
-                        r, img = nb[q][x], nb[phi[q]][pi[x]]
-                        if phi[r] is None:
-                            phi[r] = img
-                            cnt += 1
-                            dq.append(r)
-                        elif phi[r] != img:
-                            good = False
-                            break
-                if good and cnt == n and len(set(phi)) == n:
-                    inv = [0] * n
-                    for q in range(n):
-                        inv[phi[q]] = q
-                    pinv = [pi.index(x) for x in range(3)]
-                    self.table("csMapTab", phi, self.wq)
-                    self.table("csInvTab", inv, self.wq)
-                    self.table("csPermTab", list(pi), 2)
-                    self.table("csPinvTab", pinv, 2)
-                    self.emit("/-- A symmetry of the triangulation that permutes the colors by")
-                    self.emit("`%s`. -/" % " ".join("%d ↦ %d" % (x, pi[x]) for x in range(3)))
-                    self.emit("def colorsym : ColorSymTables where")
-                    self.emit("  map := fun q => " + self.look("csMapTab", "q"))
-                    self.emit("  inv := fun q => " + self.look("csInvTab", "q"))
-                    self.emit("  perm := fun x => " + self.look("csPermTab", "x"))
-                    self.emit("  pinv := fun x => " + self.look("csPinvTab", "x"))
-                    self.emit()
-                    self.segmented("colorsym", n, "colorsym", "colorsym.checkIn tables %d %d")
+            phi = [None] * n
+            phi[0] = 0
+            dq, good, cnt = deque([0]), True, 1
+            while dq and good:
+                q = dq.popleft()
+                for x in range(3):
+                    r, img = nb[q][x], nb[phi[q]][pi[x]]
+                    if phi[r] is None:
+                        phi[r] = img
+                        cnt += 1
+                        dq.append(r)
+                    elif phi[r] != img:
+                        good = False
+                        break
+            if good and cnt == n and len(set(phi)) == n:
+                pinv = [pi.index(x) for x in range(3)]
+                if not emit:
                     return pi
+                # it fixes the triangle `0`, so its order is that of `pi`
+                order = 2 if pinv == list(pi) else 3
+                assert all(phi[phi[q]] == q if order == 2 else phi[phi[phi[q]]] == q for q in range(n))
+                self.table("csMapTab", phi, self.wq)
+                self.table("csPermTab", list(pi), 2)
+                self.table("csPinvTab", pinv, 2)
+                self.emit("/-- The symmetry of the tiling, on its triangles. -/")
+                self.emit("def csMap (q : ℕ) : ℕ := " + self.look("csMapTab", "q"))
+                self.emit()
+                self.emit("/-- A symmetry of the tiling that permutes the colors by")
+                self.emit("`%s`: it has order %d, which gives its inverse. -/"
+                          % (" ".join("%d ↦ %d" % (x, pi[x]) for x in range(3)), order))
+                self.emit("def colorsym0 : ColorSymTables where")
+                self.emit("  map := csMap")
+                self.emit("  inv := %s" % ("csMap" if order == 2 else "fun q => csMap (csMap q)"))
+                self.emit("  perm := fun x => " + self.look("csPermTab", "x"))
+                self.emit("  pinv := fun x => " + self.look("csPinvTab", "x"))
+                self.emit()
+                self.emit("/-- The symmetry of the colors on the triangulation of the code. -/")
+                self.emit("def colorsym : ColorSymTables := colorsym0%s" % (".subdivide" * (len(self.levels) - 1)))
+                self.emit()
+                self.segmented("colorsym0", n, "colorsym", "colorsym0.checkIn tables0 %d %d")
+                return pi
         return None
 
-    # ------------------------------------------------------ rank certificate
-    def rank(self):
-        """A peeling order on the vertices: all but two are numbered, each with
-        a triangle whose other two vertices are unnumbered or numbered earlier."""
-        code, n, nv = self.code, self.n, self.nv
-        z1, z2 = code.tri[0][0], code.tri[0][1]
-        pos, piv, inv = [0] * nv, [0] * nv, [0] * nv
-        done = [False] * nv
-        cnt = [0] * n
-        nxt = 1
-        todo = deque()
-
-        def resolve(f):
-            done[f] = True
-            for q in self.star[f]:
-                cnt[q] += 1
-                if cnt[q] == 2:
-                    todo.append(q)
-        resolve(z1)
-        resolve(z2)
-        while todo:
-            q = todo.popleft()
-            for c in range(3):
-                f = code.tri[q][c]
-                if not done[f]:
-                    pos[f], piv[f], inv[nxt] = nxt, q, f
-                    nxt += 1
-                    resolve(f)
-        assert all(done), "surface not connected"
-        for f in range(nv):
-            if pos[f]:
-                q = piv[f]
-                assert code.tri[q][code.vcol[f]] == f and inv[pos[f]] == f
-                assert all(pos[code.tri[q][c]] < pos[f] for c in range(3) if c != code.vcol[f])
-            else:
-                assert f in (z1, z2)
-        self.k = n - 2 * (nv - 2)
-        assert self.k == 2 * code.b1, (self.k, code.b1)
-        self.table("rposTab", pos, bits(nv))
-        self.table("rpivTab", piv, self.wq)
-        self.table("rinvTab", inv, self.wv)
-        self.emit("/-- A peeling order on the vertices: the rank certificate. -/")
-        self.emit("def rank : RankTables where")
-        self.emit("  pos := fun f => " + self.look("rposTab", "f"))
-        self.emit("  piv := fun f => " + self.look("rpivTab", "f"))
-        self.emit("  inv := fun i => " + self.look("rinvTab", "i"))
-        self.emit("  z1 := %d" % z1)
-        self.emit("  z2 := %d" % z2)
-        self.emit()
-        self.segmented("rank", nv, "rank", "rank.checkIn tables %d %d")
-
-    # ------------------------------------------------------------ one color
-    def color(self, c, lim, sys_):
-        code, n, nv, per = self.code, self.n, self.nv, self.per
+    # ------------------------------------ signatures of the tiling, one color
+    def hom(self, c):
+        """The tree-cotree certificate of the restricted lattice of the color
+        `c` of the tiling. Returns the signature of every triangle."""
+        lv = self.base
+        n, nv, nb, tri = lv.n, lv.nv, lv.nb, lv.tri
         a, b = [x for x in range(3) if x != c]
-        darts = [q for q in range(n) if q < code.nb[q][c]]
-        key = lambda q: (code.tri[q][a], code.tri[q][b])
-        darts.sort(key=key)
+        darts = [q for q in range(n) if q < nb[q][c]]
+        key = lambda q: (tri[q][a], tri[q][b])
         ne = len(darts)
-        assert all(key(darts[i]) < key(darts[i + 1]) for i in range(ne - 1)), "parallel edges"
+        if self.L == 1:
+            # in the order of their ends, which shows that no two are parallel
+            darts.sort(key=key)
+            assert all(key(darts[i]) < key(darts[i + 1]) for i in range(ne - 1)), "parallel edges"
         num = [0] * n
         for e, q in enumerate(darts):
             num[q] = e
-            num[code.nb[q][c]] = e
-        left = [code.tri[q][a] for q in darts]
-        right = [code.tri[q][b] for q in darts]
-        fL = [code.tri[q][c] for q in darts]
-        fR = [code.tri[code.nb[q][c]][c] for q in darts]
+            num[nb[q][c]] = e
+        left = [tri[q][a] for q in darts]
+        right = [tri[q][b] for q in darts]
+        fL = [tri[q][c] for q in darts]
+        fR = [tri[nb[q][c]][c] for q in darts]
         adj = [[] for _ in range(nv)]
         for e in range(ne):
             adj[left[e]].append((e, right[e]))
             adj[right[e]].append((e, left[e]))
-        dmax = max(len(x) for x in adj)
-        base_s = [left[num[q0]] for q0 in range(per)]
         # tree: breadth first from the base
         up, depth, seen = [0] * nv, [0] * nv, [False] * nv
         kind, wit = [None] * ne, [0] * ne
-        for r in base_s + list(range(nv)):
+        for r in [left[num[0]]] + list(range(nv)):
             if seen[r] or not adj[r]:
                 continue
             seen[r] = True
@@ -474,13 +693,8 @@ class Gen:
                 if kind[e] is None:
                     fadj[fL[e]].append((e, fR[e]))
                     fadj[fR[e]].append((e, fL[e]))
-        far = {}
-        dq = deque()
-        for q0 in range(per):
-            f = code.tri[q0][c]
-            if f not in far:
-                far[f] = 0
-                dq.append(f)
+        far = {tri[0][c]: 0}
+        dq = deque([tri[0][c]])
         last = None
         while dq:
             f = dq.popleft()
@@ -491,7 +705,7 @@ class Gen:
                     dq.append(g)
         par, pos, fseen, order = [0] * nv, [0] * nv, [False] * nv, []
         for r in [last] + list(range(nv)):
-            if fseen[r] or code.vcol[r] != c:
+            if fseen[r] or lv.col[r] != c:
                 continue
             fseen[r] = True
             dq = deque([r])
@@ -524,91 +738,32 @@ class Gen:
                     s ^= sig[e]
             sig[e0] = s
         # the walk around each vertex of color c: mirror of `StarOK`
-        deg = [0] * nv
         for f in range(nv):
-            if code.vcol[f] != c:
+            if lv.col[f] != c:
                 continue
-            deg[f] = len(self.star[f])
-            r = self.rep[f]
-            assert code.tri[r][c] == f and deg[f] > 0 and deg[f] % 2 == 0
-            lst, q, x, y = [], r, a, b
-            for _ in range(deg[f]):
+            lst, q, x, y = [], lv.lrep[f], a, b
+            for _ in range(lv.deg[f]):
                 lst.append(q)
-                q = code.nb[q][x]
+                q = nb[q][x]
                 x, y = y, x
-            assert q == r and len(set(lst)) == len(lst), "walk around a vertex"
+            assert q == lv.lrep[f] and len(set(lst)) == len(lst), "walk around a vertex"
             s = 0
             for q in lst:
                 s ^= sig[num[q]]
             assert s == 0, "signature is not a cocycle"
-        # potentials. The reference signatures follow a shortest-path tree from
-        # the start vertex inside a ball and are zero outside it: any labels
-        # give valid potentials, and a closed walk of length at most `lim`
-        # stays within distance lim/2 of its start.
-        cap = lim + 2
-        rpre = lim // 2 + 3
-        ball, bidx = [], [0] * nv
-        d0s, d1s, pres = [], [], []
-        # Symmetry breaking: the type of a triangle is its number modulo `per`
-        # (the automorphisms preserve it), the type of an edge the smaller
-        # type of its two darts. A cycle is moved so that a dart of least type
-        # lies in the base, so the search from the base dart `q0` only crosses
-        # edges of type at least `q0`, and is not needed at all when the other
-        # dart of its edge has a smaller type.
-        etab = [min(q % per, code.nb[q][c] % per) for q in darts]
-        need = [q0 for q0 in range(per) if q0 <= code.nb[q0][c] % per]
-        sclass = [need.index(q0) if q0 in need else 0 for q0 in range(per)]
-        ns = len(need)
-        for t0 in need:
-            s = left[num[t0]]
-            d0, pre = [None] * nv, [0] * nv
-            d0[s] = 0
-            dq = deque([s])
-            full = {s: 0}
-            while dq:
-                u = dq.popleft()
-                for e, v in adj[u]:
-                    if etab[e] >= t0 and d0[v] is None:
-                        d0[v] = d0[u] + 1
-                        full[v] = full[u] ^ sig[e]
-                        if d0[v] <= rpre:
-                            pre[v] = full[v]
-                            if not bidx[v]:
-                                ball.append(v)
-                                bidx[v] = len(ball)
-                        dq.append(v)
-            INF = 10 ** 9
-            d1 = [INF] * nv
-            heap = []
-            for e in range(ne):
-                u, v = left[e], right[e]
-                if etab[e] < t0 or d0[u] is None:
-                    continue
-                if pre[u] ^ sig[e] != pre[v]:
-                    for x, y in ((u, v), (v, u)):
-                        if d0[y] + 1 < d1[x]:
-                            d1[x] = d0[y] + 1
-                            heapq.heappush(heap, (d1[x], x))
-            while heap:
-                d, u = heapq.heappop(heap)
-                if d > d1[u]:
-                    continue
-                for e, v in adj[u]:
-                    if etab[e] >= t0 and pre[u] ^ sig[e] == pre[v] and d + 1 < d1[v]:
-                        d1[v] = d + 1
-                        heapq.heappush(heap, (d + 1, v))
-            d0s.append([cap if x is None else min(x, cap) for x in d0])
-            d1s.append([min(x, cap) for x in d1])
-            pres.append(pre)
-        K = dict(c=c, a=a, b=b, ne=ne, num=num, dart=darts, sig=sig, w=w, adj=adj, lim=lim,
-                 sys=sys_, d0=d0s, d1=d1s, pre=pres, left=left, right=right, fL=fL, fR=fR,
-                 dmax=dmax, sclass=sclass, etab=etab, need=need)
-        stats = self.simulate(K)
-        # ---- Lean
-        t = "c%d" % c
+        t = "h%d" % c
         we = bits(ne - 1)
-        self.table(t + "numTab", num, we)
-        self.table(t + "dartTab", darts, self.wq)
+        if self.L == 1:
+            self.table(t + "numTab", num, we)
+            self.table(t + "dartTab", darts, self.wq)
+            numf = "fun q => " + self.look(t + "numTab", "q")
+            dartf = "fun e => " + self.look(t + "dartTab", "e")
+        else:
+            # the numbering of the sides of the color `c`
+            assert all(num[q] == lv.snum[q][c] - c * ne and lv.sdart[c * ne + num[q]] in (q, nb[q][c])
+                       for q in range(n))
+            numf = "fun q => sideRank %d (Nat.min q (tables0.nb %d q))" % (c, c)
+            dartf = "fun e => sides0.dart (Nat.add %d e)" % (c * ne)
         offs, idxs = [0], []
         for e in range(ne):
             x, i = sig[e], 0
@@ -620,7 +775,6 @@ class Gen:
             offs.append(len(idxs))
         self.table(t + "sigOff", offs)
         self.table(t + "sigIdx", idxs if idxs else [0], bits(w))
-        self.table(t + "degTab", deg)
         self.table(t + "parTab", par)
         self.table(t + "posTab", pos)
         self.table(t + "upTab", up)
@@ -628,61 +782,24 @@ class Gen:
         self.table(t + "kindTab", kind, 2)
         self.table(t + "witTab", wit)
         self.table(t + "loTab", lo if lo else [0], we)
-        rec = 1 + we + self.wv
-        rows = []
-        for v in range(nv):
-            x = 0
-            for i, (e, u) in enumerate(adj[v]):
-                x |= (1 | (e << 1) | (u << (1 + we))) << (rec * i)
-            rows.append(x)
-        self.table(t + "adjTab", rows, dmax * rec)
-        wd = bits(cap)
-        self.table(t + "d0Tab", [x for row in d0s for x in row], wd)
-        self.table(t + "d1Tab", [x for row in d1s for x in row], wd)
-        nb_ = len(ball)
-        poffs, pidxs = [0], []
-        for j in range(ns):
-            for v in ball:
-                x, i = pres[j][v], 0
-                while x:
-                    if x & 1:
-                        pidxs.append(i)
-                    x >>= 1
-                    i += 1
-                poffs.append(len(pidxs))
-        assert all(pres[j][v] == 0 for j in range(ns) for v in range(nv) if not bidx[v])
-        self.table(t + "sclassTab", sclass)
-        self.table(t + "etabTab", etab)
-        self.table(t + "ballTab", bidx)
-        self.table(t + "preOff", poffs)
-        self.table(t + "preIdx", pidxs if pidxs else [0], bits(w))
-        self.emit("/-- The signature of an edge: the OR of its listed bits. -/")
+        self.emit("/-- The signature of an edge of the tiling: the OR of its listed bits. -/")
         self.emit("def %ssig (e : ℕ) : ℕ :=" % t)
         self.emit("  sparseOr (fun p => %s)" % self.look(t + "sigIdx", "p", "      "))
         self.emit("    (Nat.sub (%s)" % self.look(t + "sigOff", "Nat.succ e", "      "))
         self.emit("      (%s))" % self.look(t + "sigOff", "e", "        "))
         self.emit("    (%s) 0" % self.look(t + "sigOff", "e", "      "))
         self.emit()
-        self.emit("/-- The reference signature of a vertex for the search from a base dart:")
-        self.emit("stored for the vertices near the base only, zero elsewhere. -/")
-        self.emit("def %spre (j v : ℕ) : ℕ :=" % t)
-        self.emit("  bif Nat.beq (%s) 0 then 0" % self.look(t + "ballTab", "v", "      "))
-        pix = "Nat.add (Nat.mul %d j) (Nat.pred (%s))" % (nb_, self.look(t + "ballTab", "v", "          "))
-        self.emit("  else sparseOr (fun p => %s)" % self.look(t + "preIdx", "p", "      "))
-        self.emit("    (Nat.sub (%s)" % self.look(t + "preOff", "Nat.succ (%s)" % pix, "      "))
-        self.emit("      (%s))" % self.look(t + "preOff", pix, "        "))
-        self.emit("    (%s) 0" % self.look(t + "preOff", pix, "      "))
-        self.emit()
-        self.emit("/-- The certificate for the color %d. -/" % c)
-        self.emit("def color%d : ColorTables where" % c)
+        self.emit("/-- The restricted lattice of the color %d of the tiling: its %d edges, their" % (c, ne))
+        self.emit("signatures (%d bits) and the tree-cotree certificate. -/" % len(lo))
+        self.emit("def hom%d : HomTables where" % c)
         self.emit("  c := %d" % c)
         self.emit("  a := %d" % a)
         self.emit("  b := %d" % b)
         self.emit("  ne := %d" % ne)
-        self.emit("  num := fun q => " + self.look(t + "numTab", "q"))
-        self.emit("  dart := fun e => " + self.look(t + "dartTab", "e"))
+        self.emit("  num := " + numf)
+        self.emit("  dart := " + dartf)
         self.emit("  sig := %ssig" % t)
-        self.emit("  deg := fun f => " + self.look(t + "degTab", "f"))
+        self.emit("  deg := deg0")
         self.emit("  par := fun f => " + self.look(t + "parTab", "f"))
         self.emit("  pos := fun f => " + self.look(t + "posTab", "f"))
         self.emit("  up := fun v => " + self.look(t + "upTab", "v"))
@@ -690,27 +807,215 @@ class Gen:
         self.emit("  kind := fun e => " + self.look(t + "kindTab", "e"))
         self.emit("  wit := fun e => " + self.look(t + "witTab", "e"))
         self.emit("  loEdge := fun i => " + self.look(t + "loTab", "i"))
-        self.emit("  adj := fun v => unpackAdjGo %d %d %d (%s)" % (we, self.wv, dmax, self.look(t + "adjTab", "v")))
+        self.emit()
+        self.segmented("hom%d_edge" % c, ne, "edge", "hom%d.edgeIn tables0 %%d %%d" % c)
+        self.segmented("hom%d_dart" % c, n, "dart", "hom%d.dartIn tables0 %%d %%d" % c)
+        self.segmented("hom%d_tree" % c, nv, "tree", "hom%d.treeIn tables0 %%d %%d" % c)
+        self.segmented("hom%d_star" % c, nv, "star", "hom%d.starIn tables0 %%d %%d" % c)
+        if self.L == 1:
+            self.segmented("hom%d_key" % c, ne, "key", "hom%d.keyIn tables0 %%d %%d" % c)
+        print("  color %d of the tiling: %d edges, %d signature bits (%d set, at most %d per edge)"
+              % (c, ne, len(lo), len(idxs), max(offs[i + 1] - offs[i] for i in range(ne))))
+        return [sig[num[q]] for q in range(n)]
+
+    # ------------------------------------------------------------ one color
+    def color(self, c, lim, sys_, sig0):
+        """The search certificate of the color `c` on the triangulation of the
+        code, from the signatures `sig0` of the triangles of the tiling."""
+        lv, code = self.fine, self.code
+        n, nv, per, nb, tri = lv.n, lv.nv, self.per, lv.nb, lv.tri
+        a, b = [x for x in range(3) if x != c]
+        dmax = self.dmax
+        nlev = len(self.levels) - 1
+        # mirror of `Tables.subSig`: an edge of a subdivision carries the
+        # signature of the edge of the tiling it lies on, the new edges none
+        sig = [0] * n
+        for q in range(n):
+            p, good = q, True
+            for _ in range(nlev):
+                if p % 4 != 3 and p % 4 != c:
+                    good = False
+                    break
+                p //= 4
+            if good:
+                sig[q] = sig0[p]
+        for q in range(n):
+            assert sig[nb[q][c]] == sig[q]
+        for f in range(nv):
+            if lv.col[f] == c:
+                s = 0
+                for q in self.star[f]:
+                    s ^= sig[q]
+                assert s == 0, "signature is not a cocycle"
+        # mirror of `ColorTables.adj`: the walk around a vertex
+        adj = [None] * nv
+        for v in range(nv):
+            if lv.col[v] == c:
+                continue
+            o = b if lv.col[v] == a else a
+            r, row = lv.lrep[v], []
+            for _ in range(lv.deg[v] // 2):
+                row.append((min(r, nb[r][c]), tri[r][o]))
+                r = nb[nb[r][c]][o]
+            assert r == lv.lrep[v] and len(row) <= dmax
+            adj[v] = row
+        left = [t[a] for t in tri]
+        right = [t[b] for t in tri]
+        fL = [t[c] for t in tri]
+        fR = [tri[nb[q][c]][c] for q in range(n)]
+        # Symmetry breaking: the type of a triangle is its number modulo `per`
+        # (the automorphisms preserve it), the type of an edge the smaller
+        # type of its two darts. A cycle is moved so that a dart of least type
+        # lies in the base, so the search from the base dart `q0` only crosses
+        # edges of type at least `q0`, and is not needed at all when the other
+        # dart of its edge has a smaller type.
+        etab = [min(q % per, nb[q][c] % per) for q in range(n)]
+        need = [q0 for q0 in range(per) if q0 <= nb[q0][c] % per]
+        # the searches from the same vertex share their potentials, which are
+        # those of the least type among them
+        group, ctype, sclass, srcs = {}, [], [0] * per, []
+        for q0 in need:
+            s = left[min(q0, nb[q0][c])]
+            key = 0 if SHARE == 2 else s if SHARE else q0
+            if key not in group:
+                group[key] = len(ctype)
+                ctype.append(q0)
+                srcs.append([])
+            sclass[q0] = group[key]
+            if s not in srcs[group[key]]:
+                srcs[group[key]].append(s)
+        ns = len(ctype)
+        # Potentials, stored on the ball of radius `rad` around the base, with
+        # the value `cap` (and the reference signature zero) outside it: a
+        # closed walk of length at most `lim` stays within lim / 2 of its
+        # start, and with `rad = lim / 2` the search is cut exactly where the
+        # potentials of the whole lattice would cut it. The reference
+        # signatures follow a shortest-path tree.
+        rad = max(1, lim // 2 + RADIUS)
+        cap = rad + 1
+        big = lim + 2
+        dists, fulls = [], []
+        for t0, src in zip(ctype, srcs):
+            dist, full = {s: 0 for s in src}, {s: 0 for s in src}
+            dq = deque(src)
+            while dq:
+                u = dq.popleft()
+                if dist[u] == rad:
+                    continue
+                for e, v in adj[u]:
+                    if etab[e] >= t0 and v not in dist:
+                        dist[v] = dist[u] + 1
+                        full[v] = full[u] ^ sig[e]
+                        dq.append(v)
+            dists.append(dist)
+            fulls.append(full)
+        ball = sorted(set().union(*dists))
+        nball = len(ball)
+        slot = [0] * nv
+        for i, u in enumerate(ball):
+            slot[u] = i + 1
+        d0s, d1s, pres = [], [], []
+        for t0, dist, full in zip(ctype, dists, fulls):
+            d0, d1, pre = [cap] * nv, [cap] * nv, [0] * nv
+            for u, d in dist.items():
+                d0[u], pre[u] = d, full[u]
+            heap = []
+            for u in ball:
+                best = big
+                for e, v in adj[u]:
+                    if etab[e] < t0:
+                        continue
+                    if not slot[v]:
+                        best = min(best, cap + 1)
+                    elif pre[u] ^ sig[e] != pre[v]:
+                        best = min(best, d0[v] + 1)
+                d1[u] = best
+                heapq.heappush(heap, (best, u))
+            while heap:
+                d, u = heapq.heappop(heap)
+                if d > d1[u]:
+                    continue
+                for e, v in adj[u]:
+                    if etab[e] >= t0 and slot[v] and pre[u] ^ sig[e] == pre[v] and d + 1 < d1[v]:
+                        d1[v] = d + 1
+                        heapq.heappush(heap, (d + 1, v))
+            d0s.append(d0)
+            d1s.append(d1)
+            pres.append(pre)
+        K = dict(c=c, a=a, b=b, sig=sig, adj=adj, lim=lim, sys=sys_, d0=d0s, d1=d1s, pre=pres,
+                 left=left, right=right, fL=fL, fR=fR, dmax=dmax, sclass=sclass, etab=etab,
+                 need=need, ball=ball, ctype=ctype)
+        stats = self.simulate(K)
+        # ---- Lean
+        t = "c%d" % c
+        self.rank_table(t + "slotTab", [ball], nv)
+        self.table(t + "ballTab", ball, bits(nv - 1))
+        self.table(t + "sclassTab", sclass)
+        wd = bits(big)
+        self.table(t + "d0Tab", [d0s[j][u] for j in range(ns) for u in ball], wd)
+        self.table(t + "d1Tab", [d1s[j][u] for j in range(ns) for u in ball], wd)
+        # the reference signatures: the distinct ones, as lists of set bits
+        ids, vals, pid = {0: 0}, [0], []
+        for j in range(ns):
+            for u in ball:
+                x = pres[j][u]
+                if x not in ids:
+                    ids[x] = len(vals)
+                    vals.append(x)
+                pid.append(ids[x])
+        poffs, pidxs = [0], []
+        for x in vals:
+            i = 0
+            while x:
+                if x & 1:
+                    pidxs.append(i)
+                x >>= 1
+                i += 1
+            poffs.append(len(pidxs))
+        self.table(t + "preId", pid)
+        self.table(t + "preOff", poffs)
+        self.table(t + "preIdx", pidxs if pidxs else [0])
+        self.emit("/-- A reference signature: the OR of its listed bits. -/")
+        self.emit("def %spre (i : ℕ) : ℕ :=" % t)
+        self.emit("  sparseOr (fun p => %s)" % self.look(t + "preIdx", "p", "      "))
+        self.emit("    (Nat.sub (%s)" % self.look(t + "preOff", "Nat.succ i", "      "))
+        self.emit("      (%s))" % self.look(t + "preOff", "i", "        "))
+        self.emit("    (%s) 0" % self.look(t + "preOff", "i", "      "))
+        self.emit()
+        sg = "hom%d.dsig" % c
+        for _ in range(nlev):
+            sg = "Tables.subSig %d (%s)" % (c, sg) if " " in sg else "Tables.subSig %d %s" % (c, sg)
+        self.emit("/-- The certificate for the color %d: the %d families of potentials of the" % (c, ns))
+        self.emit("searches, on the %d vertices within %d steps of the base. -/" % (nball, rad))
+        self.emit("def color%d : ColorTables where" % c)
+        self.emit("  c := %d" % c)
+        self.emit("  a := %d" % a)
+        self.emit("  b := %d" % b)
+        self.emit("  sig := %s" % sg)
+        self.emit("  deg := deg")
+        self.emit("  dmax := %d" % dmax)
         self.emit("  lim := %d" % lim)
         self.emit("  sys := %d" % sys_)
         self.emit("  per := %d" % per)
-        self.emit("  etab := fun e => " + self.look(t + "etabTab", "e"))
-        idx = "Nat.add (Nat.mul %d j) v" % nv
         self.emit("  sclass := fun q0 => " + self.look(t + "sclassTab", "q0"))
-        self.emit("  d0 := fun j v => " + self.look(t + "d0Tab", idx))
-        self.emit("  d1 := fun j v => " + self.look(t + "d1Tab", idx))
-        self.emit("  pre := %spre" % t)
+        self.emit("  slot := fun u => rankSlot (%s) (Nat.mod u 32)" % self.look(t + "slotTab", "Nat.div u 32"))
+        self.emit("  nball := %d" % nball)
+        self.emit("  ball := fun i => " + self.look(t + "ballTab", "i"))
+        self.emit("  cap := %d" % cap)
+        idx = "Nat.add (Nat.mul %d j) i" % nball
+        self.emit("  d0t := fun j i => " + self.look(t + "d0Tab", idx))
+        self.emit("  d1t := fun j i => " + self.look(t + "d1Tab", idx))
+        self.emit("  pret := fun j i => %spre (%s)" % (t, self.look(t + "preId", idx)))
         self.emit()
-        cs = (c,)
-        self.segmented("color%d_edge" % c, ne, "edge", "color%d.edgeIn tables %%d %%d" % c, cs)
-        self.segmented("color%d_dart" % c, n, "dart", "color%d.dartIn tables %%d %%d" % c, cs)
-        self.segmented("color%d_vertex" % c, nv, "vertex", "color%d.vertexIn tables %%d %%d" % c, cs)
-        self.segmented("color%d_star" % c, nv, "star", "color%d.starIn tables %%d %%d" % c, cs)
+        self.segmented("color%d_slot" % c, nv, "slot", "color%d.slotIn %%d %%d" % c)
         self.wide[c] = lim >= sys_ + 3
         self.rest[c] = lim >= sys_ + 5
+        if self.rest[c]:
+            # the nested cuts of this regime walk around `CUT_UNIT` vertices per unit
+            RATE["cut"] = REST_CUT_RATE
         R = "Rest" if self.rest[c] else ""
         if self.wide[c]:
-            self.segmented("color%d_square" % c, nv, "square", "color%d.squareIn tables %%d %%d" % c, cs)
+            self.segmented("color%d_square" % c, nv, "square", "color%d.squareIn tables %%d %%d" % c)
         asm = []
         for q0 in need:
             def walk(t):
@@ -722,7 +1027,7 @@ class Gen:
                         "-- %d nodes, %d closed walks, %d cuts\ntheorem %s :\n%s\n  decide +kernel"
                         % (t[2], t[3], t[4], nm,
                            search_stmt("color%d.searchSub%s" % (c, R), q0, t[1], None, " = true := by")),
-                        est, {c}))
+                        est))
                     return nm
                 # the small subtrees below this node are checked together
                 names, bins = {}, []
@@ -735,6 +1040,7 @@ class Gen:
                         bins[-1][1].append(k)
                     else:
                         names[k[1][-1]] = walk(k)
+                haves = []
                 for gi, (_, ks) in enumerate(bins):
                     gn = "%s_g%d" % (nm, gi)
                     tot = [sum(k[j] for k in ks) for j in (2, 3, 4)]
@@ -743,29 +1049,27 @@ class Gen:
                         "-- %d nodes, %d closed walks, %d cuts\ntheorem %s :\n%s\n  decide +kernel"
                         % (tot[0], tot[1], tot[2], gn,
                            search_stmt("color%d.searchSubs%s" % (c, R), q0, t[1],
-                                       [k[1][-1] for k in ks], " = true := by")), est, {c}))
+                                       [k[1][-1] for k in ks], " = true := by")), est))
+                    # the children of a group, by their index
+                    lemma = "        color%d.searchSub%s_of_searchSubs%s tables" % (c, R, R)
+                    arg = " %s (i := i) hi\n" % gn
+                    if len(lemma) + len(arg) > 100:
+                        arg = "\n         " + arg
+                    haves.append("      have g%d := fun i hi =>\n%s%s" % (gi, lemma, arg))
                     for k in ks:
-                        names[k[1][-1]] = ("color%d.searchSub%s_of_searchSubs%s tables %s (by decide)"
-                                           % (c, R, R, gn))
+                        names[k[1][-1]] = "g%d %d (by decide)" % (gi, k[1][-1])
                 names = [names[i] for i in range(len(t[2]))]
                 lines, cur = [], "      exacts ["
                 for i, x in enumerate(names):
                     piece = x + ("," if i + 1 < len(names) else "]")
-                    if len(piece) > 88:
-                        # a long name: the lemma on one line, its arguments on the next
-                        head, tail = piece.split(" tables ", 1)
-                        if cur.strip():
-                            lines.append(cur.rstrip())
-                        lines.append("        " + head + " tables")
-                        cur = "          " + tail + " "
-                        continue
                     if len(cur) + len(piece) + 1 > 98:
                         lines.append(cur.rstrip())
                         cur = "        "
                     cur += piece + " "
                 lines.append(cur.rstrip())
-                body = ("color%d.searchSub%s_of_children tables color%d_adj_length fun i hi => by\n"
-                        "      interval_cases i\n%s" % (c, R, c, "\n".join(lines)))
+                body = ("color%d.searchSub%s_of_children tables fun i hi => by\n"
+                        "      have hi' : i < %d := hi\n%s"
+                        "      interval_cases i\n%s" % (c, R, dmax, "".join(haves), "\n".join(lines)))
                 if t[1]:
                     asm.append("theorem %s :\n%s\n  %s\n"
                                % (nm, search_stmt("color%d.searchSub%s" % (c, R), q0, t[1], None,
@@ -780,7 +1084,7 @@ class Gen:
                 est = search_seconds(*stats[q0]) + THEOREM_SECONDS
                 self.checks.append(("-- %d nodes, %d closed walks, %d cuts\n" % stats[q0] +
                                     "theorem color%d_search_%d : color%d.searchCheck%s tables %d = true := by\n  decide +kernel"
-                                    % (c, q0, c, R, q0), est, {c}))
+                                    % (c, q0, c, R, q0), est))
             else:
                 walk(tree)
             if self.rest[c]:
@@ -788,48 +1092,48 @@ class Gen:
                 est = sn[0] * RATE["node"] + sn[2] * BALL_SECONDS + THEOREM_SECONDS
                 self.checks.append(("-- %d nodes, %d closed walks, %d balls\n" % sn +
                                     "theorem color%d_short_%d : color%d.shortCheck tables %d = true := by\n  decide +kernel"
-                                    % (c, q0, c, q0), est, {c}))
-        if asm:
-            asm.insert(0, "theorem color%d_adj_length : ∀ v, (color%d.adj v).length ≤ %d :=\n"
-                          "  fun _ => length_unpackAdjGo_le _ _ _ _\n" % (c, c, dmax))
+                                    % (c, q0, c, q0), est))
         self.asm[c] = "\n".join(asm) + ("\n" if asm else "")
-        for j, t0 in enumerate(need):
-            self.segmented("color%d_step_%d" % (c, j), ne, "step",
-                           "color%d.stepIn tables %d %d %%d %%d" % (c, j, t0), cs)
-        self.sclass[c] = sclass
+        for j, t0 in enumerate(ctype):
+            self.segmented("color%d_near_%d" % (c, j), nball, "near",
+                           "color%d.nearIn tables %d %d %%d %%d" % (c, j, t0))
         self.need[c] = need
-        print("  color %d: ne=%d w=%d dmax=%d sig bits %d (max %d) pre %s; dfs nodes %d, closed walks %d"
-              % (c, ne, w, dmax, len(idxs), max(offs[i + 1] - offs[i] for i in range(ne)),
-                 "ball %d/%d bits" % (nb_, len(pidxs)), sum(x[0] for x in stats),
-                 sum(x[1] for x in stats)))
-        print("    per start (nodes, closed):", " ".join("%d/%d" % st[:2] for st in stats),
-              " walks settled by nested cuts so far:", getattr(self, "cuts", 0))
+        self.sclass[c] = sclass
+        self.ctype[c] = ctype
+        self.sys[c] = sys_
+        print("  color %d: lim=%d sys=%d dmax=%d; ball %d vertices, %d reference"
+              " signatures (%d bits); dfs nodes %d, closed walks %d, cuts %d"
+              % (c, lim, sys_, dmax, nball, len(vals), len(pidxs), sum(x[0] for x in stats),
+                 sum(x[1] for x in stats), sum(x[2] for x in stats)))
+        print("    per start (nodes/closed):", " ".join("%d/%d" % st[:2] for st in stats if st[0]))
         if self.rest[c]:
             print("    short searches (nodes, closed, balls):",
                   " ".join("%d/%d/%d" % K["short"][q0] for q0 in need))
 
     # --------------------------------------- mirror of the Lean-side search
     def simulate(self, K):
-        nv, per = self.nv, self.per
-        ne, left, right, sig, adj = K["ne"], K["left"], K["right"], K["sig"], K["adj"]
+        nv, per, nb = self.nv, self.per, self.fine.nb
+        left, right, sig, adj = K["left"], K["right"], K["sig"], K["adj"]
         lim, sys_ = K["lim"], K["sys"]
         rest = lim >= sys_ + 5
         assert sys_ <= lim + 1 and lim < sys_ + (12 if rest else 5), (lim, sys_)
         if lim >= sys_ + 3:
             # mirror of `SquareOK`: no vertex is reached twice in two steps
             for u in range(nv):
-                if self.code.vcol[u] == K["a"]:
+                if self.fine.col[u] == K["a"]:
                     two = [w for e, v in adj[u] for e2, w in adj[v] if e2 != e]
                     assert len(set(two)) == len(two), "cycle of length four"
         stats, plans, shorts = [], [], {}
         etab, need = K["etab"], K["need"]
-        for t0, d0, d1, pre in zip(need, K["d0"], K["d1"], K["pre"]):
-            for e in range(ne):
-                if etab[e] < t0:
-                    continue
-                for u, v in ((left[e], right[e]), (right[e], left[e])):
-                    assert d0[u] <= d0[v] + 1
-                    assert d1[u] <= (d1[v] if pre[u] ^ sig[e] == pre[v] else d0[v]) + 1
+        # mirror of `NearOK` at the vertices of the ball
+        for t0, d0, d1, pre in zip(K["ctype"], K["d0"], K["d1"], K["pre"]):
+            for x in K["ball"]:
+                for e, y in adj[x]:
+                    if etab[e] < t0:
+                        continue
+                    for u, v in ((x, y), (y, x)):
+                        assert d0[u] <= d0[v] + 1, "distance potential"
+                        assert d1[u] <= (d1[v] if pre[u] ^ sig[e] == pre[v] else d0[v]) + 1, "second potential"
         for q0 in range(per):
             if q0 not in need:
                 stats.append((0, 0, 0))
@@ -837,11 +1141,11 @@ class Gen:
                 continue
             j = K["sclass"][q0]
             d0, d1, pre = K["d0"][j], K["d1"][j], K["pre"][j]
-            e0 = K["num"][q0]
+            e0 = min(q0, nb[q0][K["c"]])
             s, v0 = left[e0], right[e0]
             assert pre[s] == 0 and d0[s] == 0
             # mirror of the filter in `ColorTables.searchData`
-            fadj = [[(e, u) for e, u in row if etab[e] >= q0] for row in adj]
+            fadj = [row and [(e, u) for e, u in row if etab[e] >= q0] for row in adj]
             cnt = [0, 0, 0]
 
             def ok(acc):
@@ -876,7 +1180,7 @@ class Gen:
                         nxt = set(cut)
                         for f in cut:
                             for q in self.star[f]:
-                                g = self.code.tri[self.code.nb[q][K["c"]]][K["c"]]
+                                g = self.fine.tri[self.fine.nb[q][K["c"]]][K["c"]]
                                 nxt |= comp.get(lab(g), {g})
                         if sum(1 for e in acc if K["fL"][e] in nxt) % 2 != 1:
                             good = False
@@ -951,7 +1255,7 @@ class Gen:
         """Mirror of `okCutSkip`: 0, or 1 + the work of the cuts in units of
         one cut of the other regime."""
         fL, fR, c, lim = K["fL"], K["fR"], K["c"], K["lim"]
-        tri, nb = self.code.tri, self.code.nb
+        tri, nb = self.fine.tri, self.fine.nb
         comps = []                      # mirror of `addComp`: newest first
         for e in reversed(acc):
             a, b = fL[e], fR[e]
@@ -992,8 +1296,8 @@ class Gen:
         of at most `lim - sys` edges, each checked as by `okShort`. Returns
         (nodes, closed walks, balls computed)."""
         left, right, fL, fR, c = K["left"], K["right"], K["fL"], K["fR"], K["c"]
-        tri, nb = self.code.tri, self.code.nb
-        e0 = K["num"][q0]
+        tri, nb = self.fine.tri, self.fine.nb
+        e0 = min(q0, nb[q0][c])
         s, v0 = left[e0], right[e0]
         balls, cnt = {}, [0, 0]
 
@@ -1063,149 +1367,212 @@ class Gen:
 
 def main():
     spec, L, name, outdir = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
-    colors = [int(x) for x in sys.argv[5].split(",")]
-    quoted = sys.argv[6] if len(sys.argv) > 6 else ""
+    quoted = sys.argv[5] if len(sys.argv) > 5 else ""
+    g = Gen(spec, L, name)
+    code = g.code
+    dres, dstr, sres, sshr = code.bounds()
+    lim = dstr - 2
+    print("%s L=%d: n=%d nv=%d b1=%d per=%d (tiling: %d triangles, %d vertices) dres=%d dstring=%d"
+          " R-systoles %s" % (spec, L, code.n, code.nv, code.b1, code.per, g.base.n, g.base.nv,
+                              dres, dstr, sres))
+    # the colors with the longest restricted systoles are the cheapest
+    order = sorted(range(3), key=lambda c: (-sres[c], c))
+    # with a symmetry of the tiling that moves a color, its certificate is enough
+    pi = None
+    if not os.environ.get("HYPCOLOR_TWO"):
+        for c in order:
+            pi = g.colorsym(c, emit=False)
+            if pi is not None:
+                order = [c] + [x for x in order if x != c]
+                break
     os.makedirs(outdir, exist_ok=True)
     for fn in os.listdir(outdir):
         if fn.endswith(".lean"):
             os.remove(os.path.join(outdir, fn))
-    g = Gen(spec, L, name)
-    code = g.code
-    dres, dstr, sres, sshr = code.bounds()
-    print("%s L=%d: n=%d nv=%d b1=%d per=%d dres=%d dstring=%d R-systoles %s" % (
-        spec, L, code.n, code.nv, code.b1, code.per, dres, dstr, sres))
     mod = "QEC.Stabilizer.Codes.HyperbolicColor.%s." % name
     lib = "QEC.Stabilizer.Framework.ColorSurface.Certificate."
+    rest = lim >= min(sres[order[0]], lim + 1) + 5
     total = 0
     g.header("Tables of the color code `%s`, side length %d" % (spec, L),
-             "The triangulation\n(%d triangles, %d vertices), its symmetries, the rank certificate and the\nwitnesses of the distance %d." % (code.n, code.nv, dstr),
-             [lib + "Instance", lib + "RankTables"])
-    g.base()
-    g.sym()
-    g.rank()
-    # with a symmetry that moves the first color, its certificate is enough
-    pi = None if os.environ.get("HYPCOLOR_TWO") else g.colorsym(colors[0])
+             "The tiling\n(%d triangles, %d vertices), its symmetries, the signatures of its edges, the\n"
+             "potentials of the cycle searches and the witnesses of the distance %d."
+             % (g.base.n, g.base.nv, dstr),
+             [lib + "Instance", lib + "Level"] + ([lib + "ColorTablesRestSound"] if rest else []))
+    g.tiling_tables()
     if pi is not None:
-        colors = colors[:1]
+        g.colorsym(order[0])
+    colors = order[:1] if pi is not None else order[:2]
+    for c in colors:
+        # a systole beyond `lim + 1` is not needed: there is no cycle to settle
+        g.color(c, lim, min(sres[c], lim + 1), g.hom(c))
     g.witness(dstr)
     total += g.write(outdir, "Data.lean")
-    for c in colors:
-        rest = dstr - 2 >= sres[c] + 5
-        g.header("Certificate of the color %d of the color code `%s`, side length %d" % (c, spec, L),
-                 "The edge numbering,\nthe signatures with their tree-cotree certificate, and the potentials of\nthe cycle searches.",
-                 [lib + "Instance"] + ([lib + "ColorTablesRestSound"] if rest else []))
-        g.color(c, dstr - 2, sres[c])
-        total += g.write(outdir, "Color%dData.lean" % c)
     # pack the checks into files of bounded estimated time
-    files, cur, cur_t, cur_c = [], [], 0.0, set()
-    for text, est, cs in g.checks:
+    files, cur, cur_t = [], [], 0.0
+    for text, est in g.checks:
         if cur and cur_t + est > FILE_SECONDS:
-            files.append((cur, cur_t, cur_c))
-            cur, cur_t, cur_c = [], 0.0, set()
+            files.append((cur, cur_t))
+            cur, cur_t = [], 0.0
         cur.append(text)
         cur_t += est
-        cur_c |= cs
-    files.append((cur, cur_t, cur_c))
-    for i, (texts, est, cs) in enumerate(files):
+    files.append((cur, cur_t))
+    for i, (texts, est) in enumerate(files):
         g.header("Kernel checks %d of the color code `%s`, side length %d" % (i + 1, spec, L),
                  "Each theorem is one\nrange of a check; see `Code` for what they establish. Estimated time %d s." % est,
-                 [mod + "Data"] + [mod + "Color%dData" % c for c in sorted(cs)])
+                 [mod + "Data"])
         for t in texts:
             g.emit(t)
             g.emit()
         total += g.write(outdir, "Check%02d.lean" % (i + 1))
     # assembly
     c1 = colors[0]
-    P = dict(name=name, spec=spec, L=L, n=code.n, nv=code.nv, d=dstr, lim=dstr - 2, c1=c1,
-             quoted=quoted, k=g.k)
+    nlev = len(g.levels) - 1
+    P = dict(name=name, spec=spec, L=L, n=code.n, nv=code.nv, d=dstr, lim=lim, c1=c1,
+             quoted=quoted, k=g.k, M=g.M, n0=g.base.n, nv0=g.base.nv)
     P["imports"] = "\n".join("public import %sCheck%02d" % (mod, i + 1) for i in range(len(files)))
-    P["tables_valid"] = g.joined("tables", "tables.ok_of_checkIn")
-    P["sym_valid"] = g.joined("sym", "sym.ok_of_checkIn tables")
-    P["rank_valid"] = g.joined("rank", "rank.ok_of_checkIn tables")
-    P["searchdoc"] = ("  tree-cotree certificate and the search over the simple nontrivial cycles of\n"
-                      "  the restricted lattice of length at most `%d` through a base edge, each\n"
-                      "  settled by its odd components or by nested odd cuts;" % (dstr - 2))
-    if g.rest[c1]:
+    J = lambda key, ok: g.joined(key, ok)
+    P["tables0"] = J("tables0", "tables0.ok_of_checkIn")
+    P["sym0"] = J("sym0", "sym0.ok_of_checkIn tables0")
+    P["vertex0"] = J("vertex0", "Tables.ok_of_vertexIn (D := tables0)").replace("\n", "\n  ")
+    P["deg0"] = J("deg0", "Tables.ok_of_degIn").replace("\n", "\n  ")
+    P["conn0"] = J("conn0", "Tables.ok_of_connIn (D := tables0)").replace("\n", "\n    ")
+    P["digon0"] = J("digon0", "Tables.ok_of_digonIn (D := tables0)").replace("\n", "\n    ")
+    levels = ""
+    if L > 1:
+        levels += ("theorem sides0_valid : sides0.Valid tables0 :=\n  ⟨%s,\n    %s⟩\n\n"
+                   % (J("sides0", "SideTables.ok_of_checkIn (D := tables0) (S := sides0)").replace("\n", "\n  "),
+                      J("sides0s", "SideTables.ok_of_sideIn (D := tables0) (S := sides0)").replace("\n", "\n  ")))
+    for i in range(1, nlev + 1):
+        t, s, y, d = g.names[i - 1]
+        t2, s2, y2, d2 = g.names[i]
+        if i > 1:
+            ps = g.names[i - 2][1]
+            pt = g.names[i - 2][0]
+            levels += ("theorem %s_valid : %s.Valid %s :=\n  SideTables.subdivide_valid %s_valid\n\n"
+                       % (s, s, t, ps))
+        levels += ("/-- What the certificates use of the tiling subdivided %s. -/\n"
+                   "theorem good%s : %s.Good %s %s %d :=\n  good%s.subdivide %s_valid\n\n"
+                   % ("once" if i == 1 else "twice", "" if i == nlev else str(i), t2, y2, d2, g.M,
+                      i - 1, s))
+    if L == 1:
+        levels += "theorem good : tables.Good sym deg %d := good0\n\n" % g.M
+    P["levels"] = levels
+    prev = "good%d" % (nlev - 1) if nlev else None           # the level below the finest
+    sprev = g.names[nlev - 1][1] if nlev else None
+    tprev = g.names[nlev - 1][0] if nlev else None
+    P["searchdoc"] = ("  search over the simple nontrivial cycles of the restricted lattice of length\n"
+                      "  at most `%d` through a base edge, each settled by its odd components or by\n"
+                      "  nested odd cuts;" % lim)
+    if rest:
         assert pi is not None, "two searches: only with a symmetry of the colors"
         P["searchdoc"] = (
-            "  tree-cotree certificate and two searches through a base edge of the\n"
-            "  restricted lattice: over the simple nontrivial cycles of length at most\n"
-            "  `%d`, each settled by its odd components or by nested cuts, and over all\n"
-            "  the cycles of length at most `%d`, each shown to lie in a small ball. The\n"
-            "  restriction of a chain of weight at most `%d` consists of one of the\n"
-            "  former and at most one of the latter, and the bounds allow for it;"
-            % (dstr - 2, dstr - 2 - sres[c1], dstr - 2))
+            "  two searches through a base edge of the restricted lattice: over the simple\n"
+            "  nontrivial cycles of length at most `%d`, each settled by its odd components\n"
+            "  or by nested cuts, and over all the cycles of length at most `%d`, each\n"
+            "  shown to lie in a small ball. The restriction of a chain of weight at most\n"
+            "  `%d` consists of one of the former and at most one of the latter, and the\n"
+            "  bounds allow for it;" % (lim, lim - g.sys[c1], lim))
+    tail = ("\n    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide)\n"
+            "    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)")
     if pi is None:
         c2 = colors[1]
         P["colordoc"] = ("* `color%d_valid`, `color%d_valid`: for the colors `%d` and `%d`, the"
                          % (c1, c2, c1, c2))
         P["extra"] = ""
-        P["distance"] = ("Tables.hasCodeDistance (X := witnessX) (Z := witnessZ) tables_valid sym_valid\n"
+        P["distance"] = ("Tables.hasCodeDistance (X := witnessX) (Z := witnessZ) good.valid good.sym\n"
                          "    color%d_valid color%d_valid (by decide) (by decide) (by decide) (by decide)"
-                         % (c1, c2))
+                         % (c1, c2)) + tail
     else:
         P["colordoc"] = ("* `colorsym_valid`: a symmetry of the triangulation that moves the color `%d`\n"
                          "  to the color `%d`, so that one color certificate is enough;\n"
                          "* `color%d_valid`: for the color `%d`, the" % (c1, pi[c1], c1, c1))
-        P["extra"] = ("theorem colorsym_valid : colorsym.Valid tables :=\n"
+        sub = "colorsym0_valid"
+        for i in range(nlev):
+            sub = "ColorSymTables.subdivide_valid (S := %s) %s" % (g.names[i][1], "(%s)" % sub if " " in sub else sub)
+        P["extra"] = ("theorem colorsym0_valid : colorsym0.Valid tables0 :=\n"
                       "  ⟨by decide +kernel,\n    %s⟩\n\n"
-                      % g.joined("colorsym", "colorsym.ok_of_checkIn tables").replace("\n", "\n  "))
-        P["distance"] = ("Tables.hasCodeDistance_of_colorSym%s (X := witnessX) (Z := witnessZ) tables_valid\n"
-                         "    sym_valid color%d_valid colorsym_valid (by decide +kernel) (by decide) (by decide)"
-                         % ("_rest" if g.rest[c1] else "", c1))
+                      "theorem colorsym_valid : colorsym.Valid tables :=\n  %s\n\n"
+                      % (J("colorsym0", "colorsym0.ok_of_checkIn tables0").replace("\n", "\n  "),
+                         sub.replace(" (ColorSymTables", "\n    (ColorSymTables")))
+        P["distance"] = ("Tables.hasCodeDistance_of_colorSym%s (X := witnessX) (Z := witnessZ) good.valid\n"
+                         "    good.sym color%d_valid colorsym_valid (by decide +kernel) (by decide) (by decide)"
+                         % ("_rest" if g.rest[c1] else "", c1)) + tail
     blocks = []
     for c in colors:
         Q = dict(c=c, per=code.per)
-        for part in ("edge", "dart", "vertex", "star"):
-            Q[part] = g.joined("color%d_%s" % (c, part), "color%d.ok_of_%sIn tables" % (c, part))
+        for part in ("edge", "dart", "tree", "star"):
+            Q[part] = J("hom%d_%s" % (c, part), "HomTables.ok_of_%sIn (D := tables0) (H := hom%d)" % (part, c)
+                        ).replace("\n", "\n  ")
+        det = "HomTables.detects tables0_valid hom%d_valid" % c
+        sg = "hom%d.dsig" % c
+        for i in range(1, nlev + 1):
+            det = ("Tables.detects_subdivide (c := ⟨%d, by decide⟩) (ω := %s)\n%sgood%d.valid %s_valid good%s.valid\n%s(%s)"
+                   % (c, sg, "      " + "  " * (nlev - i), i - 1, g.names[i - 1][1], "" if i == nlev else str(i),
+                      "      " + "  " * (nlev - i), det))
+            psg = sg
+            sg = "Tables.subSig %d %s" % (c, "(%s)" % sg if " " in sg else sg)
+        Q["detects"] = det
+        if L == 1:
+            Q["nopar"] = ("HomTables.noPar tables0_valid hom%d_valid\n      (%s)"
+                          % (c, J("hom%d_key" % c, "HomTables.ok_of_keyIn (D := tables0) (H := hom%d)" % c
+                                     ).replace("\n", "\n    ")))
+            Q["signb"] = "fun _ hq => HomTables.dsig_nb hom%d_valid hq" % c
+        else:
+            Q["nopar"] = ("Tables.noPar_subdivide %s.valid %s_valid good.valid\n      (%s.digon ⟨%d, by decide⟩)"
+                          % (prev, sprev, prev, c))
+            Q["signb"] = ("fun q _ =>\n    Tables.subSig_nb %s %s (c := %d) (by decide) %s q"
+                          % (tprev, sprev, c, "(%s)" % psg if " " in psg else psg))
+        Q["slot"] = J("color%d_slot" % c, "ColorTables.ok_of_slotIn (K := color%d)" % c).replace("\n", "\n  ")
         Q["hlim"] = "Or.inl (by decide)"
         Q["square"] = g.asm[c]
         if g.wide[c]:
             Q["hlim"] = "Or.inr ⟨by decide, color%d_square⟩" % c
             Q["square"] += ("theorem color%d_square : ∀ u < tables.nv, color%d.SquareOK tables u :=\n  %s\n\n"
-                           % (c, c, g.joined("color%d_square" % c, "color%d.ok_of_squareIn tables" % c)))
+                            % (c, c, J("color%d_square" % c,
+                                       "ColorTables.ok_of_squareIn (D := tables) (K := color%d)" % c)))
         Q["cases"] = "\n".join(
             (("  · exact fun _ => color%d.startRestOK_of_searchCheck tables (by decide +kernel)\n"
-              "      (by decide +kernel) color%d_search_%d color%d_short_%d color%d_step_%d"
+              "      (by decide +kernel) color%d_search_%d color%d_short_%d color%d_near_%d"
               % (c, c, q0, c, q0, c, g.sclass[c][q0])) if g.rest[c] else
              ("  · exact fun _ => color%d.startOK_of_searchCheck tables (by decide +kernel)\n"
-              "      (by decide +kernel) color%d_search_%d color%d_step_%d"
+              "      (by decide +kernel) color%d_search_%d color%d_near_%d"
               % (c, c, q0, c, g.sclass[c][q0]))) if q0 in g.need[c] else
             "  · exact fun h => absurd h (by decide +kernel)"
             for q0 in range(code.per))
-        Q["steps"] = "\n".join(STEP_BLOCK % dict(c=c, j=j, t=t0, proof=g.joined(
-            "color%d_step_%d" % (c, j), "color%d.ok_of_stepIn tables" % c))
-            for j, t0 in enumerate(g.need[c]))
+        Q["nears"] = "\n".join(NEAR_BLOCK % dict(c=c, j=j, t=t0, proof=J(
+            "color%d_near_%d" % (c, j), "ColorTables.ok_of_nearIn (D := tables) (K := color%d)" % c))
+            for j, t0 in enumerate(g.ctype[c]))
         blocks.append((COLOR_BLOCK_REST if g.rest[c] else COLOR_BLOCK) % Q)
     P["blocks"] = "\n".join(blocks)
     with open(os.path.join(outdir, "Code.lean"), "w") as f:
         f.write(CODE_TEMPLATE % P)
-    est_total = sum(e for _, e, _ in g.checks)
-    print("wrote %s: %d check files, %.1f MB, estimated %d s of kernel checks (largest file %d s), k = %d"
-          % (outdir, len(files), total / 1e6, est_total, max(e for _, e, _ in files), g.k))
+    total += len((CODE_TEMPLATE % P).encode())
+    est_total = sum(e for _, e in g.checks)
+    print("wrote %s: %d check files, %.2f MB, estimated %d s of kernel checks (largest file %d s), k = %d"
+          % (outdir, len(files), total / 1e6, est_total, max(e for _, e in files), g.k))
 
 
-STEP_BLOCK = """theorem color%(c)d_step_%(j)d : ∀ e < color%(c)d.ne, color%(c)d.etab e < %(t)d ∨
-    (color%(c)d.StepOK %(j)d (color%(c)d.left tables e) (color%(c)d.right tables e)
-        (color%(c)d.sig e) ∧
-      color%(c)d.StepOK %(j)d (color%(c)d.right tables e) (color%(c)d.left tables e)
-        (color%(c)d.sig e)) :=
+NEAR_BLOCK = """theorem color%(c)d_near_%(j)d :
+    ∀ i < color%(c)d.nball, color%(c)d.NearOK tables %(j)d %(t)d (color%(c)d.ball i) :=
   %(proof)s
 """
 
-COLOR_BLOCK = """theorem color%(c)d_edge : ∀ e < color%(c)d.ne, color%(c)d.EdgeOK tables e :=
-  %(edge)s
+COLOR_BLOCK = """theorem hom%(c)d_valid : hom%(c)d.Valid tables0 where
+  hc := by decide
+  ha := by decide
+  hb := by decide
+  hac := by decide
+  hbc := by decide
+  hab := by decide
+  edge := %(edge)s
+  dart := %(dart)s
+  tree := %(tree)s
+  star := %(star)s
 
-theorem color%(c)d_dart : ∀ q < tables.n, color%(c)d.DartOK tables q :=
-  %(dart)s
+theorem color%(c)d_graph : color%(c)d.Graph tables :=
+  good.graph (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
 
-theorem color%(c)d_vertex : ∀ f < tables.nv, color%(c)d.VertexOK tables f :=
-  %(vertex)s
-
-theorem color%(c)d_star : ∀ f < tables.nv, color%(c)d.StarOK tables f :=
-  %(star)s
-
-%(square)s%(steps)s
+%(square)s%(nears)s
 theorem color%(c)d_start : ∀ q0 < sym.per,
     q0 %% color%(c)d.per ≤ tables.nb color%(c)d.c q0 %% color%(c)d.per →
       color%(c)d.StartOK tables q0 := by
@@ -1214,24 +1581,23 @@ theorem color%(c)d_start : ∀ q0 < sym.per,
   interval_cases q0
 %(cases)s
 
-theorem color%(c)d_valid : color%(c)d.Valid tables sym.per :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
-    %(hlim)s, color%(c)d_edge, color%(c)d_dart, color%(c)d_vertex, color%(c)d_star,
-    color%(c)d_start⟩
+theorem color%(c)d_valid : color%(c)d.Valid good.valid sym.per where
+  graph := color%(c)d_graph
+  hper := by decide
+  hsys := by decide
+  hlim := %(hlim)s
+  nopar := %(nopar)s
+  detects := %(detects)s
+  sig_nb := %(signb)s
+  slot := %(slot)s
+  start := color%(c)d_start
 """
 
-_VALID = """theorem color%(c)d_valid : color%(c)d.Valid tables sym.per :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
-    %(hlim)s, color%(c)d_edge, color%(c)d_dart, color%(c)d_vertex, color%(c)d_star,
-    color%(c)d_start⟩
-"""
-assert _VALID in COLOR_BLOCK and "color%(c)d.StartOK tables q0" in COLOR_BLOCK
-COLOR_BLOCK_REST = COLOR_BLOCK.replace("color%(c)d.StartOK tables q0", "color%(c)d.StartRestOK tables q0").replace(
-    _VALID, """theorem color%(c)d_valid : color%(c)d.ValidRest tables sym.per :=
-  ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
-    by decide, color%(c)d_square, color%(c)d_edge, color%(c)d_dart, color%(c)d_vertex,
-    color%(c)d_star, color%(c)d_start⟩
-""")
+assert "color%(c)d.StartOK tables q0" in COLOR_BLOCK and "  hlim := %(hlim)s\n" in COLOR_BLOCK
+COLOR_BLOCK_REST = COLOR_BLOCK.replace(
+    "color%(c)d.StartOK tables q0", "color%(c)d.StartRestOK tables q0").replace(
+    "color%(c)d.Valid good.valid sym.per", "color%(c)d.ValidRest good.valid sym.per").replace(
+    "  hlim := %(hlim)s\n", "  hlim := by decide\n  square := color%(c)d_square\n")
 
 CODE_TEMPLATE = """module
 
@@ -1245,17 +1611,21 @@ tiling `%(spec)s` of arXiv:2610.03682 with side length %(L)d, on %(n)d qubits.
 %(quoted)s
 
 `stabilizerCodeWithDistance` gives its parameters `[[%(n)d, %(k)d, %(d)d]]`.
-Everything is checked by the kernel from the tables of `Data` and
-`Color<c>Data`, in the theorems of the `Check` files:
+Everything is checked by the kernel from the tables of `Data`, in the theorems
+of the `Check` files:
 
-* `tables_valid`, `sym_valid`: the tables describe a colored triangulation
-  with three automorphisms that move every triangle into the base triangle;
+* `good0`: the tables describe the tiling (%(n0)d triangles), a connected colored
+  triangulation in which no two triangles share two sides, with three
+  automorphisms that move every triangle to the triangle `0`. The
+  triangulation of the code is the tiling with every triangle cut into
+  `%(L)d * %(L)d`, computed from these tables, and inherits all of it (`good`),
+  which gives the number of logical qubits;
 %(colordoc)s
+  tree-cotree certificate of the tiling, which gives signatures that detect
+  the homology of the restricted lattice of the code, and the
 %(searchdoc)s
 * `witnessX`, `witnessZ`: a zero-syndrome chain of weight `%(d)d` and a
-  zero-syndrome chain meeting it in an odd number of qubits;
-* `rank_valid`: a peeling order on the vertices, which gives the number of
-  logical qubits.
+  zero-syndrome chain meeting it in an odd number of qubits.
 -/
 
 @[expose] public section
@@ -1264,22 +1634,33 @@ namespace Quantum.Stabilizer.HyperbolicColor.%(name)s
 
 open ColorSurface StabilizerGroup
 
-theorem tables_valid : tables.Valid :=
-  %(tables_valid)s
+theorem tables0_valid : tables0.Valid :=
+  %(tables0)s
 
-theorem sym_valid : sym.Valid tables :=
-  %(sym_valid)s
+theorem sym0_valid : sym0.Valid tables0 :=
+  %(sym0)s
 
-theorem rank_valid : rank.Valid tables :=
-  %(rank_valid)s
+/-- What the certificates use of the tiling. -/
+theorem good0 : tables0.Good sym0 deg0 %(M)d where
+  valid := tables0_valid
+  sym := sym0_valid
+  pos := by decide
+  vertex := %(vertex0)s
+  hdeg := %(deg0)s
+  hm := by decide
+  conn := Tables.gemConnected_of_rank tables0_valid
+    (%(conn0)s)
+    (by decide)
+  digon := Tables.noDigon_of_digonOK tables0_valid
+    (%(digon0)s)
 
-%(extra)s%(blocks)s
+%(levels)s%(extra)s%(blocks)s
 /-- The colored triangulation: %(n)d triangles, %(nv)d vertices. -/
-noncomputable def triangulation : ColorTriangulation := Tables.toTriangulation tables_valid
+noncomputable def triangulation : ColorTriangulation := Tables.toTriangulation good.valid
 
 /-- The checks have rank `%(nv)d - 2`: the code has `%(k)d` logical qubits. -/
 theorem finrank_H1 : Module.finrank (ZMod 2) triangulation.homologicalCode.H1 = %(k)d :=
-  (Tables.finrank_H1 tables_valid rank_valid (by decide)).trans (by decide)
+  good.finrank_H1.trans (by decide +kernel)
 
 /-- The color code: %(n)d qubits, %(k)d logical qubits. Its stabilizer group is
 generated by the X check and the Z check of every vertex. -/
@@ -1294,8 +1675,6 @@ theorem stabilizerCode_toStabilizerGroup :
 /-- The lower and the upper bound for the chain-complex form of the code. -/
 theorem triangulation_hasCodeDistance : HasCodeDistance triangulation.stabilizerCode %(d)d :=
   %(distance)s
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 /-- The color code has distance `%(d)d`. -/
 theorem hasCodeDistance : HasCodeDistance stabilizerCode %(d)d :=
@@ -1310,4 +1689,6 @@ end Quantum.Stabilizer.HyperbolicColor.%(name)s
 """
 
 if __name__ == "__main__":
+    import signal
+    signal.alarm(int(os.environ.get("HYPCOLOR_ALARM", "280")))
     main()

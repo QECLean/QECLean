@@ -720,8 +720,8 @@ through a base edge of at most `lim - sys` edges. Every zero-syndrome chain
 whose restriction to `c` is not a boundary has weight more than `lim`. -/
 theorem lt_chainWeight_of_search_rest [Fintype E] [DecidableEq E] {a b : Fin 3} (hac : a ≠ c)
     (hbc : b ≠ c) (hab : a ≠ b)
-    (σ : EdgeSection T c E) (sig : E → ℕ) (C : TreeCotree (T.restricted a b σ) sig)
-    (hsigF : ∀ i t, sigBit sig i ((T.restricted a b σ).faceBd t) = 0)
+    (σ : EdgeSection T c E) (sig : E → ℕ)
+    (hdet : ∀ y ∈ T.resCycles c, y ∉ T.resBoundaries c → ∃ i, sigBit sig i (σ.chain y) ≠ 0)
     (B : T.Q → Prop) (ty : T.Q → ℕ)
     (hB : ∀ q, ∃ φ, T.IsAut φ ∧ B (φ q) ∧ ∀ q', ty (φ q') = ty q')
     (encV : T.V → ℕ) (encE : E → ℕ) {lim sys : ℕ}
@@ -796,7 +796,6 @@ theorem lt_chainWeight_of_search_rest [Fintype E] [DecidableEq E] {a b : Fin 3} 
       ∃ W : List (E × T.V), (W.map Prod.fst).Nodup ∧ Multigraph.chainOf W = σ.chain y ∧
         W.length = T.resWeight c y ∧ WalkBoundRest σ lim sys W := by
     intro y hy hynb hyw hind q0 hq0 hres hmin
-    have hbd : S.bd (σ.chain y) = 0 := (bd_chain_eq_zero_iff σ hac hbc hab y).2 hy
     obtain ⟨p, e', hW2, hvn, hen, hch, hallow⟩ := walk y hy hind q0 hres hmin
     set e0 := σ.num q0 with he0def
     set W : List (E × T.V) := (e0, S.right e0) :: p ++ [(e', S.left e0)] with hWdef
@@ -805,12 +804,7 @@ theorem lt_chainWeight_of_search_rest [Fintype E] [DecidableEq E] {a b : Fin 3} 
     have hlen : W.length = T.resWeight c y := by
       rw [σ.resWeight_eq_card, ← hch, Multigraph.card_support_chainOf hnd]
     have hsig : walkSig sig W ≠ 0 := by
-      have hex : ∃ i, sigBit sig i (σ.chain y) ≠ 0 := by
-        by_contra hno
-        push Not at hno
-        obtain ⟨t, ht⟩ := C.exists_faceBd_eq (bd_faceBd σ hac hbc) hsigF hbd hno
-        exact hynb ((mem_resBoundaries_iff (a := a) (b := b) σ y).2 ⟨t, ht⟩)
-      obtain ⟨i, hi⟩ := hex
+      obtain ⟨i, hi⟩ := hdet y hy hynb
       exact walkSig_ne_zero_of_sigBit sig (hch ▸ hi)
     obtain ⟨D, hEnc, hDsig, hdfs, hok⟩ := hsearch q0 hq0 (hmin _ (hresnb y q0 hres))
     have hDs : (fun e => D.sig (encE e)) = sig := funext hDsig

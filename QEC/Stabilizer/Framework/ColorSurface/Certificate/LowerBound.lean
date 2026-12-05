@@ -9,8 +9,9 @@ public import QEC.Stabilizer.Framework.ColorSurface.Certificate.RestrictedGraph
 every zero-syndrome chain whose restriction to the color `c` is not a boundary
 has weight more than `lim`. Its hypotheses are
 
-* a tree–cotree certificate for signatures on the restricted lattice `R_c`,
-  so that signatures detect the nontrivial cycles;
+* signatures on the edges of the restricted lattice `R_c` that detect its
+  nontrivial cycles (`hdet`; see `exists_sigBit_ne_zero_of_detects` for a
+  tree–cotree certificate and `ColorTriangulation.Detects` for subdivisions);
 * automorphisms moving every dart into a base set `B`, and a type `ty` of
   darts that they preserve;
 * for every base dart whose type is at most that of the other dart of its
@@ -370,8 +371,8 @@ docstring for the hypotheses. Every zero-syndrome chain whose restriction to
 theorem lt_chainWeight_of_search [Fintype E] [DecidableEq E] {a b : Fin 3} (hac : a ≠ c)
     (hbc : b ≠ c)
     (hab : a ≠ b)
-    (σ : EdgeSection T c E) (sig : E → ℕ) (C : TreeCotree (T.restricted a b σ) sig)
-    (hsigF : ∀ i t, sigBit sig i ((T.restricted a b σ).faceBd t) = 0)
+    (σ : EdgeSection T c E) (sig : E → ℕ)
+    (hdet : ∀ y ∈ T.resCycles c, y ∉ T.resBoundaries c → ∃ i, sigBit sig i (σ.chain y) ≠ 0)
     (B : T.Q → Prop) (ty : T.Q → ℕ)
     (hB : ∀ q, ∃ φ, T.IsAut φ ∧ B (φ q) ∧ ∀ q', ty (φ q') = ty q')
     (encV : T.V → ℕ) (encE : E → ℕ) {lim sys : ℕ}
@@ -419,12 +420,7 @@ theorem lt_chainWeight_of_search [Fintype E] [DecidableEq E] {a b : Fin 3} (hac 
       ext e
       simp [Multigraph.chainOf_apply_of_nodup hnd]
     have hsig : walkSig sig W ≠ 0 := by
-      have hex : ∃ i, sigBit sig i (σ.chain y) ≠ 0 := by
-        by_contra hno
-        push Not at hno
-        obtain ⟨t, ht⟩ := C.exists_faceBd_eq (bd_faceBd σ hac hbc) hsigF hbd hno
-        exact hynb ((mem_resBoundaries_iff (a := a) (b := b) σ y).2 ⟨t, ht⟩)
-      obtain ⟨i, hi⟩ := hex
+      obtain ⟨i, hi⟩ := hdet y hy hynb
       exact walkSig_ne_zero_of_sigBit sig (hch ▸ hi)
     obtain ⟨D, hEnc, hDsig, hdfs, hok⟩ := hsearch q0 hq0 (hmin _ (hresnb q0 hres))
     -- every edge of the walk has both darts of at least the type of `q0`

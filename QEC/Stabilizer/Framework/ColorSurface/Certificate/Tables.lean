@@ -194,11 +194,40 @@ theorem testBit_xorBelow {n : ℕ} (hn : n ≤ 2 ^ 32) (g : ℕ → ℕ) (j : �
   simp only [Finset.mem_filter, Finset.mem_Ico, Finset.mem_range]
   omega
 
-/-- A number assembled from 256-bit pieces, least significant first. Large
-tables are written this way to respect the line limit. -/
+/-- A number assembled from 368-bit pieces (92 hexadecimal digits), least
+significant first. Large tables are written this way to respect the line
+limit. -/
 def packChunks : List ℕ → ℕ
   | [] => 0
-  | c :: cs => Nat.lor c (Nat.shiftLeft (packChunks cs) 256)
+  | c :: cs => Nat.lor c (Nat.shiftLeft (packChunks cs) 368)
+
+/-- The numbers of set bits of the numbers below `256`, in 4-bit entries. -/
+def pop8Tab : ℕ := packChunks [
+    0x54435443433254434332433232216554544354434332544343324332322154434332433232214332322132212110,
+    0x65545443655454435443433265545443544343325443433243323221766565546554544365545443544343326554,
+    0x877676657665655476656554655454437665655465545443655454435443433276656554]
+
+/-- The number of set bits of a number below `256`. -/
+def pop8 (x : ℕ) : ℕ := Nat.land (Nat.shiftRight pop8Tab (Nat.mul 4 x)) 15
+
+/-- The number of set bits of a number below `2 ^ 32`. -/
+def pop32 (x : ℕ) : ℕ :=
+  Nat.add (Nat.add (pop8 (Nat.land x 255)) (pop8 (Nat.land (Nat.shiftRight x 8) 255)))
+    (Nat.add (pop8 (Nat.land (Nat.shiftRight x 16) 255))
+      (pop8 (Nat.land (Nat.shiftRight x 24) 255)))
+
+/-- The rank of the position `r < 32` in a block of a set of numbers: the
+block `w` is the 32 bits of its members, and above them the number of members
+of the earlier blocks. A set is stored this way in place of the table of the
+ranks of its members. -/
+def rankAt (w r : ℕ) : ℕ :=
+  Nat.add (Nat.shiftRight w 32)
+    (pop32 (Nat.land (Nat.land w 4294967295) (Nat.pred (Nat.shiftLeft 1 r))))
+
+/-- One more than the rank of the position `r < 32` in a block of a set of
+numbers if it is a member (see `rankAt`), and zero if not. -/
+def rankSlot (w r : ℕ) : ℕ :=
+  bif Nat.beq (Nat.land (Nat.shiftRight w r) 1) 0 then 0 else Nat.succ (rankAt w r)
 
 /-! ## Tables -/
 

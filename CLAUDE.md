@@ -58,7 +58,9 @@ build/MCP workflow. Volatile or topic-scoped knowledge lives elsewhere:
   with `scripts/hypcolor/build.sh NAME`, one file at a time). Read before touching
   `Framework/ColorSurface/Certificate/` or adding an instance: the kernel keeps
   every intermediate term of a `decide`, so checks must use a few big-number
-  operations per step and small table blocks.
+  operations per step and small table blocks. An instance stores the tables
+  of its tiling only; a code of side two or four is a computed subdivision
+  (`Tables.subdivide`) that inherits the certificates by theorems.
 
 ## Project tour
 
@@ -99,8 +101,10 @@ QEC/
     │   ├── ColorSurface/        # Color codes on 3-colored triangulations of
     │   │                        # closed surfaces: restriction to one color,
     │   │                        # the two-color stabilizer criterion, distance
-    │   │                        # theorems, and Certificate/ (kernel-checked
-    │   │                        # cycle-search certificates on packed tables)
+    │   │                        # theorems, midpoint subdivision, and
+    │   │                        # Certificate/ (kernel-checked cycle-search
+    │   │                        # certificates on packed tables, which a
+    │   │                        # subdivision inherits from its tiling)
     │   └── Concatenation/       # CSS concatenation [[n₁n₂, k₂, ≥ d₁d₂]]
     ├── Geometry/            # Lattice-family-agnostic primitives:
     │                        # FinPeriodic, GridIndexing, CellComplexTypes
@@ -119,8 +123,9 @@ QEC/
         │                        # StabilizerCode, Distance{,X,Z} (9 files)
         ├── Color/               # Triangular honeycomb color codes (see its README)
         ├── HyperbolicColor/     # Semi-hyperbolic color codes with certified
-        │                        # distances (generated tables, checks and Code.lean per
-        │                        # code; see its README and scripts/hypcolor/)
+        │                        # distances (per code: the generated tables of its
+        │                        # tiling, checks and Code.lean; see its README and
+        │                        # scripts/hypcolor/)
         ├── Iceberg/             # [[2m, 2m − 2, 2]] family: N.lean + NLogicals.lean
         ├── Repetition/          # Three.lean (3-qubit) + N.lean (parametric),
         │                        # each + <Code>Logicals.lean (as in Small/)

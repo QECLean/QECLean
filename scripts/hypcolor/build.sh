@@ -24,7 +24,7 @@ for name in "$@"; do
   echo "=== $name $(date +%H:%M:%S)"
   t00=$(date +%s)
   from=0
-  for f in $H/$name/Data.lean $H/$name/Color*Data.lean $H/$name/Check*.lean $H/$name/Code.lean; do
+  for f in $H/$name/Data.lean $H/$name/Check*.lean $H/$name/Code.lean; do
     if [ -n "$BUILD_FROM" ] && [ "$from" != 1 ]; then
       [ "$(basename "${f%.lean}")" = "$BUILD_FROM" ] || continue
       from=1

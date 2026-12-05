@@ -17,8 +17,8 @@ public import QEC.Stabilizer.Codes.HyperbolicColor.C238080.Code
 # The large semi-hyperbolic color codes
 
 The codes of `QEC/Stabilizer/Codes/HyperbolicColor/` on more than 20 000
-qubits, from `[[21120, 444, 32]]` upwards. Their kernel checks take several
-hours in total, so they are not part of the default target:
+qubits, from `[[21120, 444, 32]]` upwards. Their kernel checks take about an
+hour and a half in total, so they are not part of the default target:
 `QEC.Stabilizer.Codes.HyperbolicColor` imports only the thirteen smaller codes.
 
 Do not `lake build QECHyperbolicLarge` on a cold cache: Lake would run several
