@@ -11,6 +11,7 @@ public import QEC.Stabilizer.Codes.HyperbolicColor.C97152a.Code
 public import QEC.Stabilizer.Codes.HyperbolicColor.C97152b.Code
 public import QEC.Stabilizer.Codes.HyperbolicColor.C124800.Code
 public import QEC.Stabilizer.Codes.HyperbolicColor.C194304.Code
+public import QEC.Stabilizer.Codes.HyperbolicColor.C238080.Code
 
 /-!
 # The large semi-hyperbolic color codes

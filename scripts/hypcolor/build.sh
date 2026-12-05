@@ -11,6 +11,8 @@
 # With BUILD_NEED_AC=1 every file waits until the machine is on AC power with
 # the lid open, so an unattended batch neither drains the battery nor runs in
 # the short wake-ups of a closed laptop.
+# With BUILD_FROM=Check55 the files before that one (in the order above) are
+# skipped: for taking up a batch again without visiting the files already built.
 ready() {
   [ "${BUILD_NEED_AC:-0}" = 1 ] || return 0
   pmset -g batt | grep -q "AC Power" || return 1
@@ -21,7 +23,12 @@ H=QEC/Stabilizer/Codes/HyperbolicColor
 for name in "$@"; do
   echo "=== $name $(date +%H:%M:%S)"
   t00=$(date +%s)
+  from=0
   for f in $H/$name/Data.lean $H/$name/Color*Data.lean $H/$name/Check*.lean $H/$name/Code.lean; do
+    if [ -n "$BUILD_FROM" ] && [ "$from" != 1 ]; then
+      [ "$(basename "${f%.lean}")" = "$BUILD_FROM" ] || continue
+      from=1
+    fi
     mod=$(echo "${f%.lean}" | tr / .)
     est=$(grep -o "Estimated time [0-9]* s" "$f" | grep -o "[0-9]*")
     t0=$(date +%s)

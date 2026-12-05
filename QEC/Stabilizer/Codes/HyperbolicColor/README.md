@@ -68,6 +68,8 @@ Side 4:
   `[[124800, 1954, 46]]`.
 - `C194304`: `12.16.16 PGL(2,23)`; quoted `[[194304, 7088, 30–32]]`;
   certified `[[194304, 7088, 32]]`.
+- `C238080`: `16.16.16 PSL(2,31)`; quoted `[[238080, 9304, 20–32]]`;
+  certified `[[238080, 9304, 32]]`.
 
 The thirteen codes up to 15 600 qubits are imported by
 `QEC.Stabilizer.Codes.HyperbolicColor`; the larger ones are in the separate
@@ -75,9 +77,8 @@ target `QECHyperbolicLarge` (see "Regenerating and building").
 
 ## Not certified
 
-`16.16.16 PSL(2,31)`, side 4, quoted `[[238080, 9304, 20–32]]` (see the last
-section), and the mirror partners of `C13680` and `C80640`, which are the same
-codes up to a relabelling of the qubits.
+The mirror partners of `C13680` and `C80640`, which are the same codes up to a
+relabelling of the qubits. Every other code of the list is certified.
 
 ## What an instance provides
 
@@ -135,7 +136,23 @@ restricts to a chain `γ` of the restricted lattice `R_c`, with weight
    girth of `R_c`: `g = 3` (no parallel edges) always, and `g = 5` when the
    certificate also checks that no vertex lies on a cycle of length four
    (`SquareOK`; used by `C97152b`, where `d = sys + 6`).
-4. The upper bound is an explicit zero-syndrome list of `d` qubits together
+4. `C238080` is further from its restricted systole: `d − 2 = sys + 10`. The
+   restricted lattice is bipartite and has no cycle of length four, so its
+   girth is at least six, and for `d − 2 < sys + 12` a minimum-weight
+   restriction is one nontrivial simple cycle `W` and at most one more simple
+   cycle `β` of at most `d − 2 − sys` edges (`lt_chainWeight_of_search_rest`,
+   file `TwoCycles.lean`). Two searches are certified:
+   - the search of step 2, in which each walk `W` is settled by a bound that
+     holds whatever `β` is: the odd components as before, or nested sets of
+     vertices, each the previous one with all its neighbors, of which enough
+     are closed odd cuts of `W` (`okCutSkip`). A second cycle of `b` edges
+     that lies in a ball of radius `b / 4` of the shrunk lattice spoils at
+     most `b / 2` of the cuts, and it adds `b` to the weight
+     (`length_add_two_mul_card_le_chainWeight`);
+   - a search over all the cycles of at most `d − 2 − sys` edges through a
+     base edge, which checks that each has an even number `b` of edges and
+     lies in such a ball (`okShort`).
+5. The upper bound is an explicit zero-syndrome list of `d` qubits together
    with a zero-syndrome list meeting it in an odd number of qubits.
 
 ## Files of an instance
@@ -192,12 +209,17 @@ Build times on a 16 GB laptop: half a minute (`C1344`) to a few minutes for
 the codes up to 15 000 qubits (eighteen minutes for all thirteen); four to
 twelve minutes each from `C21120` to `C34944`; about forty minutes each for
 `C78336`, `C80640`, `C97152a` and `C97152b`; one to two hours each for
-`C124800` and `C194304`. No file takes more than five minutes, and most take
-about one.
+`C124800` and `C194304`; about five hours for `C238080`. Up to `C194304` no
+file takes more than five minutes, and most take about one. `C238080` is the
+exception: its color data and a few of its edge and square check files take
+four and a half to five and a half minutes (the generator's estimate for
+these two checks is two to three times too low here), so it needs
+`GUARD_SECS=600`. `BUILD_FROM=Check55` takes up a batch again at that file.
 
 ## What the certificate does not cover
 
-`[[238080, 9304, 20–32]]` (`16.16.16 PSL(2,31)`, side 4) has restricted
-systole 20 and distance 32. With `d − 2 = sys + 10` the restriction of a
-minimum-weight logical operator can consist of several cycles, which the
-single-cycle search does not see. Its distance is not formalized.
+The certificates cover `d − 2 < sys + 5` (one cycle) and, with two searches,
+`d − 2 < sys + 12` (a cycle and a short second one); the second regime is
+implemented only for a tiling with a color-moving symmetry. A code whose
+distance is further above its restricted systole, where the restriction can
+consist of three cycles or of two long ones, would need a new argument.

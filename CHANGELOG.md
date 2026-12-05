@@ -41,9 +41,9 @@ See [RELEASING.md](RELEASING.md) for how to cut a release.
   `Tables.hasCodeDistance_of_colorSym_rest`).
 - `Framework/ColorSurface/Rank`: the number of logical qubits of a color code
   on a connected surface, `n - 2 (nv - 2)` (`finrank_H1_eq`).
-- `Codes/HyperbolicColor`: 24 semi-hyperbolic color codes of arXiv:2610.03682
+- `Codes/HyperbolicColor`: 25 semi-hyperbolic color codes of arXiv:2610.03682
   as `StabilizerCodeWithDistance n k d`, from `[[1344, 340, 12]]` to
-  `[[194304, 7088, 32]]`, with the exact distances the paper leaves as ranges;
+  `[[238080, 9304, 32]]`, with the exact distances the paper leaves as ranges;
   the list is in the README of the directory. Those on more than 20 000
   qubits are in the separate target `QECHyperbolicLarge`.
 
