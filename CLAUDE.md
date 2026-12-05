@@ -51,6 +51,16 @@ build/MCP workflow. Volatile or topic-scoped knowledge lives elsewhere:
 - **[`QEC/Stabilizer/Codes/Color/README.md`](QEC/Stabilizer/Codes/Color/README.md)**
   — the triangular color-code family: interface, construction, and the shape
   of the distance proof.
+- **[`QEC/Stabilizer/Codes/HyperbolicColor/README.md`](QEC/Stabilizer/Codes/HyperbolicColor/README.md)**
+  — the semi-hyperbolic color codes: which are certified, how a distance
+  certificate works, how to regenerate one, and the memory guard to run the
+  kernel checks under (`scripts/hypcolor/guard.sh`; build an instance only
+  with `scripts/hypcolor/build.sh NAME`, one file at a time). Read before touching
+  `Framework/ColorSurface/Certificate/` or adding an instance: the kernel keeps
+  every intermediate term of a `decide`, so checks must use a few big-number
+  operations per step and small table blocks. An instance stores the tables
+  of its tiling only; a code of side two or four is a computed subdivision
+  (`Tables.subdivide`) that inherits the certificates by theorems.
 
 ## Project tour
 
@@ -112,6 +122,10 @@ QEC/
         │                        # BoundaryMaps, ChainComplex, N, H1Dimension,
         │                        # StabilizerCode, Distance{,X,Z} (9 files)
         ├── Color/               # Triangular honeycomb color codes (see its README)
+        ├── HyperbolicColor/     # Semi-hyperbolic color codes with certified
+        │                        # distances (per code: the generated tables of its
+        │                        # tiling, checks and Code.lean; see its README and
+        │                        # scripts/hypcolor/)
         ├── Iceberg/             # [[2m, 2m − 2, 2]] family: N.lean + NLogicals.lean
         ├── Repetition/          # Three.lean (3-qubit) + N.lean (parametric),
         │                        # each + <Code>Logicals.lean (as in Small/)
@@ -532,7 +546,9 @@ lake build && lake build QECLight && lake build QECBlueprint \
 ```
 
 - **`QECLight`** (root `QECLight.lean`) re-lists the `Codes` umbrella minus
-  `BivariateBicycle`. Deliberately outside `defaultTargets`, so a module added
+  `BivariateBicycle` and `HyperbolicColor` (whose kernel checks need too much
+  memory for the hosted environments). Deliberately outside `defaultTargets`,
+  so a module added
   to or removed from `Codes/` breaks it invisibly. Checked by the `hosted-env`
   workflow.
 - **`Playground.lean`** `#check`s a few showcase declarations against

@@ -46,6 +46,14 @@ name = "QECLight"
 [[lean_lib]]
 name = "QECBlueprint"
 
+# The semi-hyperbolic color codes on more than 20 000 qubits (root module
+# `QECHyperbolicLarge.lean`). Deliberately NOT in `defaultTargets`: their kernel
+# checks take an hour and a half, and up to 4 GB a file. Build the instances
+# one file at a time with `scripts/hypcolor/build.sh` first; see
+# QEC/Stabilizer/Codes/HyperbolicColor.
+[[lean_lib]]
+name = "QECHyperbolicLarge"
+
 [[lean_lib]]
 name = "Foundations"
 srcDir = "QEC"

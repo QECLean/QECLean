@@ -57,6 +57,11 @@ See [RELEASING.md](RELEASING.md) for how to cut a release.
   around it (`Tables.starAdj`) and stores the search potentials on a ball
   around the start only (`NearOK`); the tree–cotree certificate of the
   tiling is `HomTables`.
+- `Codes/HyperbolicColor`: 25 semi-hyperbolic color codes of arXiv:2610.03682
+  as `StabilizerCodeWithDistance n k d`, from `[[1344, 340, 12]]` to
+  `[[238080, 9304, 32]]`, with the exact distances the paper leaves as ranges;
+  the list is in the README of the directory. Those on more than 20 000
+  qubits are in the separate target `QECHyperbolicLarge`.
 
 ## [0.2.0] — 2026-11-19
 
