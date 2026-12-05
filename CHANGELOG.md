@@ -34,6 +34,11 @@ See [RELEASING.md](RELEASING.md) for how to cut a release.
   (`exists_isAut_res_min`), and a symmetry that permutes the colors
   (`IsAutPerm`, `ColorSymTables`) reduces the two color certificates to one
   (`Tables.hasCodeDistance_of_colorSym`).
+  Further above the systole, for `d - 2 < sys + 12` in a bipartite restricted
+  lattice without cycles of length four, the restriction is a cycle and at
+  most one more short cycle, and two searches certify the bound
+  (`lt_chainWeight_of_search_rest`, `ColorTables.ValidRest`,
+  `Tables.hasCodeDistance_of_colorSym_rest`).
 - `Framework/ColorSurface/Rank`: the number of logical qubits of a color code
   on a connected surface, `n - 2 (nv - 2)` (`finrank_H1_eq`).
 - `Codes/HyperbolicColor`: 24 semi-hyperbolic color codes of arXiv:2610.03682
