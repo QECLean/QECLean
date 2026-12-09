@@ -51,6 +51,15 @@ build/MCP workflow. Volatile or topic-scoped knowledge lives elsewhere:
 - **[`QEC/Stabilizer/Codes/Color/README.md`](QEC/Stabilizer/Codes/Color/README.md)**
   — the triangular color-code family: interface, construction, and the shape
   of the distance proof.
+- **[`QEC/Stabilizer/Framework/ColorSurface/README.md`](QEC/Stabilizer/Framework/ColorSurface/README.md)**
+  — color codes on triangulated closed surfaces: how a distance certificate
+  works, how it passes to a midpoint subdivision, and which declarations the
+  instances are assembled from (the certified semi-hyperbolic codes are in
+  `Codes/HyperbolicColor`, next entry). Read before touching
+  `Framework/ColorSurface/Certificate/`: the kernel keeps every intermediate
+  term of a `decide`, so a Boolean check must use a few big-number operations
+  per step and small table blocks, and a check that reduces badly only fails
+  in the instances.
 - **[`QEC/Stabilizer/Codes/HyperbolicColor/README.md`](QEC/Stabilizer/Codes/HyperbolicColor/README.md)**
   — the semi-hyperbolic color codes: which are certified, how a distance
   certificate works, how to regenerate one, and the memory guard to run the
