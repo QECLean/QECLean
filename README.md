@@ -31,6 +31,7 @@ Our central abstraction is the dependent type `Code[[n, k, d]]`, which is a $[[n
 
 | Code | Parameters | Where |
 |---|---|---|
+| Semi-hyperbolic color codes, 25 instances (downstream) | up to `[[238080, 9304, 32]]` | [hyperbolic-color-distance-lean](https://github.com/QECLean/hyperbolic-color-distance-lean) |
 | Bravyi360 (downstream) | `[[360, 12, 24]]` | [bb-distance-lean](https://github.com/QECLean/bb-distance-lean) |
 | Toric code, `L ≥ 2` | `[[2L², 2, L]]` | `Codes/Toric/` |
 | Mitten (downstream) | `[[150, 30, 10]]` | [mitten-distance-lean](https://github.com/QECLean/mitten-distance-lean) |

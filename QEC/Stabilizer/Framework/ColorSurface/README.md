@@ -12,7 +12,9 @@ Import `QEC.Stabilizer.Framework.ColorSurface`. The namespace is
 **This directory holds no code instance.** The certified codes (the
 semi-hyperbolic color codes of arXiv:2610.03682, up to `[[238080, 9304, 32]]`)
 are generated files with heavy kernel checks, and are kept in the downstream
-repository `hyperbolic-color-distance-lean`, which pins this library, in the
+repository
+[hyperbolic-color-distance-lean](https://github.com/QECLean/hyperbolic-color-distance-lean),
+which pins this library, in the
 same way as [bb-distance-lean](https://github.com/QECLean/bb-distance-lean)
 holds the bivariate bicycle case studies. What a downstream instance uses of
 this directory is listed under "The interface of an instance" below; treat
