@@ -3,6 +3,7 @@ module
 public import QEC.Stabilizer.Foundations.PauliGroupSingle
 public import QEC.Stabilizer.Foundations.PauliGroup.NQubitOperator
 public import QEC.Stabilizer.Foundations.PauliGroup.NQubitElement
+public import QEC.Stabilizer.Foundations.PauliGroup.WeightList
 public import QEC.Stabilizer.Foundations.PauliGroup.Notation
 public import QEC.Stabilizer.Foundations.PauliGroup.TransversalConjugation
 public import QEC.Stabilizer.Foundations.PauliGroup.Commutation
@@ -15,6 +16,8 @@ public import QEC.Stabilizer.Foundations.PauliGroup.Representation
 - `NQubitOperator`: n-qubit Pauli operators, their matrices, support and
   weight.
 - `NQubitElement`: the group `NQubitPauliGroupElement n`.
+- `WeightList`: the Pauli weight as a list sum, for kernel checks of weight
+  bounds on literal generator lists.
 - `Notation`: the scoped literal notation `σ[XZIX]` and `P[XZIX]`
   (`open scoped Pauli`).
 - `Representation`: the matrix and gate representation, and its faithfulness.

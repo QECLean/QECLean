@@ -16,6 +16,11 @@ See [RELEASING.md](RELEASING.md) for how to cut a release.
 
 ### Added
 
+- `Foundations/PauliGroup/WeightList`: `NQubitPauliGroupElement.weightList`, the
+  Pauli weight as a list sum over `List.finRange n`, with
+  `weight_eq_weightList` and `weight_le_of_weightList`. It lets the kernel check
+  weight bounds on literal generator lists with `decide +kernel` where reducing
+  `weight` itself exceeds the kernel's recursion depth.
 - `Framework/ColorSurface`: color codes on 3-colored triangulations of closed
   surfaces (`ColorTriangulation`). The restriction of a chain to one color and
   the weight identity; a chain is a stabilizer iff two of its restrictions are
